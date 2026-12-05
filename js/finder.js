@@ -1164,7 +1164,9 @@ const finder = (() => {
   }
 
   function start() {
-    if (myBar.size === 0 && !tavernMode) {
+    // Match what the My Bar label counts, or a bar made of custom bottles reads
+    // as "My Bar (140 items)" while this still demands you set one up.
+    if (myBar.size === 0 && customBar.length === 0 && !tavernMode) {
       state.pendingStart = true;
       showStep('step-barcheck');
       return;
