@@ -38,10 +38,13 @@ const adminApp = (() => {
     };
   }
 
+  // GitHub's contents API and Safari both cache this GET. A stale file id makes
+  // the next write a conflict, so publishing twice in a row used to fail until
+  // the cache expired. Bust it every time.
   async function getFileSha() {
     const r = await fetch(
-      `${GITHUB_API}/repos/${REPO}/contents/${FILE_PATH}?ref=${BRANCH}`,
-      { headers: ghHeaders() }
+      `${GITHUB_API}/repos/${REPO}/contents/${FILE_PATH}?ref=${BRANCH}&t=${Date.now()}`,
+      { headers: ghHeaders(), cache: 'no-store' }
     );
     if (!r.ok) return null;
     const d = await r.json();
@@ -51,7 +54,7 @@ const adminApp = (() => {
   async function readCurrentInventory() {
     try {
       const r = await fetch(
-        `${GITHUB_API}/repos/${REPO}/contents/${FILE_PATH}?ref=${BRANCH}`,
+        `${GITHUB_API}/repos/${REPO}/contents/${FILE_PATH}?ref=${BRANCH}&t=${Date.now()}`,
         { headers: ghHeaders() }
       );
       if (!r.ok) return;
@@ -429,6 +432,8 @@ const adminApp = (() => {
 
   async function publish() {
     const btn = document.getElementById('publish-btn');
+    const msg = document.getElementById('publish-msg');
+    msg.textContent = '';
     btn.textContent = 'Publishing…';
     btn.disabled = true;
     try {
@@ -436,26 +441,41 @@ const adminApp = (() => {
       // stocked: they have no other way to learn about anything hand-added here.
       const content = { items: [...tonight], custom: adminCustomItems };
       const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(content, null, 2))));
-      const sha = await getFileSha();
-      const body = {
-        message: 'Update tavern inventory',
-        content: encoded,
-        branch: BRANCH
+      const send = async () => {
+        const sha = await getFileSha();
+        const body = { message: 'Update tavern inventory', content: encoded, branch: BRANCH };
+        if (sha) body.sha = sha;
+        return fetch(`${GITHUB_API}/repos/${REPO}/contents/${FILE_PATH}`,
+                     { method: 'PUT', headers: ghHeaders(), body: JSON.stringify(body) });
       };
-      if (sha) body.sha = sha;
 
-      const r = await fetch(
-        `${GITHUB_API}/repos/${REPO}/contents/${FILE_PATH}`,
-        { method: 'PUT', headers: ghHeaders(), body: JSON.stringify(body) }
-      );
-      if (!r.ok) throw new Error();
+      let r = await send();
+      // A conflict means the file moved under us; one fresh read usually settles it.
+      if (r.status === 409 || r.status === 422) r = await send();
+
+      if (!r.ok) {
+        let detail = '';
+        try { detail = (await r.json()).message || ''; } catch(e) {}
+        throw new Error(
+          r.status === 401 || r.status === 403
+            ? 'Your GitHub token was rejected. Tap Reset Setup and paste a new one.'
+            : r.status === 409 || r.status === 422
+              ? 'The inventory changed elsewhere. Reload the page and publish again.'
+              : `GitHub said ${r.status}${detail ? ': ' + detail : ''}`);
+      }
+
       localStorage.setItem('terribleTavernBar', JSON.stringify([...tonight]));
       localStorage.setItem('terribleTavernCustomBar', JSON.stringify(adminCustomItems));
+      msg.textContent = '';
       btn.textContent = '✓ Published! Live in ~1 min';
-      setTimeout(() => { btn.textContent = 'Publish Tonight\'s Bar'; btn.disabled = false; }, 3000);
+      setTimeout(() => { btn.textContent = 'Publish Tonight\'s Bar'; btn.disabled = false; }, 6000);
     } catch(e) {
-      btn.textContent = 'Failed — try again';
+      // Say what actually went wrong; "try again" alone sent us guessing.
+      btn.textContent = 'Publish Tonight\'s Bar';
       btn.disabled = false;
+      msg.textContent = e.message && !/^\s*$/.test(e.message)
+        ? e.message
+        : 'Could not reach GitHub — check your connection and try again.';
     }
   }
 
@@ -583,8 +603,8 @@ const adminApp = (() => {
     btn.textContent = 'Adding…'; btn.disabled = true;
     try {
       // Re-read before writing so a drink added elsewhere is not overwritten.
-      const cur = await fetch(`${GITHUB_API}/repos/${REPO}/contents/${RECIPE_FILE}?ref=${BRANCH}`,
-                              { headers: ghHeaders() });
+      const cur = await fetch(`${GITHUB_API}/repos/${REPO}/contents/${RECIPE_FILE}?ref=${BRANCH}&t=${Date.now()}`,
+                              { headers: ghHeaders(), cache: 'no-store' });
       if (!cur.ok) throw new Error('read');
       const meta = await cur.json();
       const book = JSON.parse(decodeURIComponent(escape(atob(meta.content.replace(/\n/g, '')))));
