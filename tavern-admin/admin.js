@@ -432,7 +432,9 @@ const adminApp = (() => {
     btn.textContent = 'Publishing…';
     btn.disabled = true;
     try {
-      const content = { items: [...tonight] };
+      // Custom bottles ride along, or guests see a smaller bar than is really
+      // stocked: they have no other way to learn about anything hand-added here.
+      const content = { items: [...tonight], custom: adminCustomItems };
       const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(content, null, 2))));
       const sha = await getFileSha();
       const body = {

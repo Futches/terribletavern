@@ -68,21 +68,28 @@ const finder = (() => {
     spiritSubs = await ssRes.json();
     easySubs = await esRes.json();
 
+    const cleanCustom = list => (list || []).filter(i => i && i.name && i.category && i.category !== 'undefined');
+    const ownCustom = () => cleanCustom(JSON.parse(localStorage.getItem('terribleTavernCustomBar') || '[]'));
+
     if (tavernMode) {
       try {
         const r = await fetch('../data/tavern-tonight.json?t=' + Date.now());
         const d = await r.json();
         myBar = new Set(d.items || []);
+        // The tavern's own custom bottles, never the visitor's. A guest's saved
+        // bar must not make the tavern look like it stocks something it doesn't.
+        customBar = cleanCustom(d.custom);
         const banner = document.getElementById('tavern-banner');
         if (banner) banner.style.display = 'block';
       } catch(e) {
         tavernMode = false;
         myBar = new Set(JSON.parse(localStorage.getItem('terribleTavernBar') || '[]'));
+        customBar = ownCustom();
       }
     } else {
       myBar = new Set(JSON.parse(localStorage.getItem('terribleTavernBar') || '[]'));
+      customBar = ownCustom();
     }
-    customBar = JSON.parse(localStorage.getItem('terribleTavernCustomBar') || '[]').filter(i => i && i.name && i.category && i.category !== 'undefined');
     updateMyBarLabel();
   }
 
@@ -592,22 +599,31 @@ const finder = (() => {
         items.forEach(item => {
           const chip = document.createElement('div');
           if (item.isCustom) {
-            chip.className = 'mybar-chip custom-bar-chip' + (item.checked ? ' checked' : '');
-            chip.innerHTML = `<span class="custom-chip-label">${item.name}</span><span class="custom-chip-x">×</span>`;
-            chip.querySelector('.custom-chip-label').addEventListener('click', () => {
-              const ci = customBar.find(c => c.name === item.name);
-              if (ci) { ci.checked = !(ci.checked !== false); localStorage.setItem('terribleTavernCustomBar', JSON.stringify(customBar)); }
-              updateCount(); renderChips();
-            });
-            chip.querySelector('.custom-chip-x').addEventListener('click', e => { e.stopPropagation(); showCustomChipMenu(e, item.name); });
+            chip.className = 'mybar-chip custom-bar-chip' + (item.checked ? ' checked' : '')
+                           + (tavernMode ? ' readonly' : '');
+            chip.innerHTML = tavernMode
+              ? `<span class="custom-chip-label">${item.name}</span>`
+              : `<span class="custom-chip-label">${item.name}</span><span class="custom-chip-x">×</span>`;
+            // Browsing someone else's bar must never edit your own saved one.
+            if (!tavernMode) {
+              chip.querySelector('.custom-chip-label').addEventListener('click', () => {
+                const ci = customBar.find(c => c.name === item.name);
+                if (ci) { ci.checked = !(ci.checked !== false); localStorage.setItem('terribleTavernCustomBar', JSON.stringify(customBar)); }
+                updateCount(); renderChips();
+              });
+              chip.querySelector('.custom-chip-x').addEventListener('click', e => { e.stopPropagation(); showCustomChipMenu(e, item.name); });
+            }
           } else {
-            chip.className = 'mybar-chip' + (myBar.has(item.name) ? ' checked' : '');
+            chip.className = 'mybar-chip' + (myBar.has(item.name) ? ' checked' : '')
+                           + (tavernMode ? ' readonly' : '');
             chip.textContent = item.name;
-            chip.addEventListener('click', () => {
-              if (myBar.has(item.name)) { myBar.delete(item.name); chip.classList.remove('checked'); }
-              else { myBar.add(item.name); chip.classList.add('checked'); }
-              updateCount();
-            });
+            if (!tavernMode) {
+              chip.addEventListener('click', () => {
+                if (myBar.has(item.name)) { myBar.delete(item.name); chip.classList.remove('checked'); }
+                else { myBar.add(item.name); chip.classList.add('checked'); }
+                updateCount();
+              });
+            }
           }
           chips.appendChild(chip);
         });

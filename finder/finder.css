@@ -573,6 +573,8 @@
   transition: all 0.15s;
   user-select: none;
 }
+/* Viewing the tavern's bar: nothing here is yours to change. */
+.mybar-chip.readonly { cursor: default; }
 .mybar-chip.checked {
   background: rgba(216,67,21,0.2);
   border-color: var(--color-rust);
