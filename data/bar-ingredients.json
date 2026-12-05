@@ -7,17 +7,27 @@
           "name": "Bourbon",
           "match": [
             "bourbon"
+          ],
+          "base": [
+            "bourbon",
+            "whiskey"
           ]
         },
         {
           "name": "Gin",
           "match": [
             "gin"
+          ],
+          "base": [
+            "gin"
           ]
         },
         {
           "name": "Vodka",
           "match": [
+            "vodka"
+          ],
+          "base": [
             "vodka"
           ]
         },
@@ -28,6 +38,9 @@
             "light rum",
             "silver rum",
             "blanco rum"
+          ],
+          "base": [
+            "rum"
           ]
         },
         {
@@ -36,6 +49,9 @@
             "blanco tequila",
             "silver tequila",
             "plata"
+          ],
+          "base": [
+            "tequila"
           ]
         },
         {
@@ -43,6 +59,9 @@
           "match": [
             "whiskey",
             "whisky"
+          ],
+          "base": [
+            "whiskey"
           ]
         }
       ],
@@ -128,6 +147,10 @@
           "name": "Rye Whiskey",
           "match": [
             "rye"
+          ],
+          "base": [
+            "rye",
+            "whiskey"
           ]
         },
         {
@@ -135,6 +158,10 @@
           "match": [
             "scotch",
             "islay"
+          ],
+          "base": [
+            "scotch",
+            "whiskey"
           ]
         },
         {
@@ -146,17 +173,26 @@
             "rhum",
             "blackstrap rum",
             "demerara rum"
+          ],
+          "base": [
+            "rum"
           ]
         },
         {
           "name": "Reposado Tequila",
           "match": [
             "reposado"
+          ],
+          "base": [
+            "tequila"
           ]
         },
         {
           "name": "Mezcal",
           "match": [
+            "mezcal"
+          ],
+          "base": [
             "mezcal"
           ]
         },
@@ -166,6 +202,10 @@
             "cognac",
             "brandy",
             "armagnac"
+          ],
+          "base": [
+            "brandy",
+            "cognac"
           ]
         }
       ],
@@ -376,6 +416,9 @@
           "name": "Irish Whiskey",
           "match": [
             "irish whiskey"
+          ],
+          "base": [
+            "whiskey"
           ]
         },
         {
@@ -384,6 +427,9 @@
             "japanese whisky",
             "suntory",
             "nikka"
+          ],
+          "base": [
+            "whiskey"
           ]
         },
         {
@@ -391,6 +437,9 @@
           "match": [
             "añejo",
             "anejo"
+          ],
+          "base": [
+            "tequila"
           ]
         },
         {
@@ -418,6 +467,9 @@
             "spiced rum",
             "captain morgan",
             "kraken"
+          ],
+          "base": [
+            "rum"
           ]
         },
         {
@@ -425,6 +477,9 @@
           "match": [
             "coconut rum",
             "malibu"
+          ],
+          "base": [
+            "rum"
           ]
         },
         {
@@ -434,6 +489,9 @@
             "151",
             "hamilton 151",
             "wray"
+          ],
+          "base": [
+            "rum"
           ]
         },
         {
@@ -444,6 +502,9 @@
             "clement",
             "neisson",
             "agricole"
+          ],
+          "base": [
+            "rum"
           ]
         },
         {
@@ -452,18 +513,27 @@
             "applejack",
             "apple brandy",
             "laird's"
+          ],
+          "base": [
+            "brandy"
           ]
         },
         {
           "name": "Calvados",
           "match": [
             "calvados"
+          ],
+          "base": [
+            "brandy"
           ]
         },
         {
           "name": "Old Tom Gin",
           "match": [
             "old tom"
+          ],
+          "base": [
+            "gin"
           ]
         },
         {
@@ -471,6 +541,9 @@
           "match": [
             "genever",
             "jenever"
+          ],
+          "base": [
+            "gin"
           ]
         },
         {
@@ -478,6 +551,9 @@
           "match": [
             "navy strength",
             "perry's tot"
+          ],
+          "base": [
+            "gin"
           ]
         },
         {

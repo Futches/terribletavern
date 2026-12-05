@@ -45,7 +45,6 @@ const finder = (() => {
   let state = { mode: null, mood: [], spirit: [], sequence: [], pendingStart: false };
   const MAX_SELECT = 3;
   let results = [];
-  let lastFilterWasUnmakeable = false;
   let lastMenu = [];
   let searchMode = 'name';       // 'name' | 'ingredient'
   let recipeIngIndex = [];       // lazily built, powers ingredient autocomplete
@@ -111,6 +110,101 @@ const finder = (() => {
     return re.test(lower);
   }
 
+  // Liquor families a recipe can name. A recipe asking for a specific bottle is
+  // satisfied by owning that family, flagged so the UI can offer guidance.
+  const BASE_SPIRITS = ['gin','rum','tequila','vodka','whiskey','whisky','bourbon','rye','scotch','mezcal','brandy','cognac'];
+  // Liqueurs whose names contain a family word but which no bottle of that
+  // family substitutes for.
+  const NOT_A_BASE_SPIRIT = ['sloe gin'];
+
+  // Which families the bar currently covers, e.g. Set{'gin','rum'}.
+  function ownedBaseSpirits() {
+    const owned = new Set();
+    try {
+      for (const tier of Object.values(barIngredients)) {
+        if (!tier.categories) continue;
+        for (const items of Object.values(tier.categories)) {
+          for (const item of items) {
+            if (!item.base || !myBar.has(item.name)) continue;
+            item.base.forEach(b => owned.add(b === 'whisky' ? 'whiskey' : b));
+          }
+        }
+      }
+    } catch(e) { /* fall through to an empty set */ }
+    return owned;
+  }
+
+  // Words that do not make a pour a different bottle.
+  const GENERIC_SPIRIT_WORDS = /\b(dry|london|good|quality|your|any|favou?rite|preferred|plain|standard|regular|decent|nice|oz|ml|fresh|chilled)\b/g;
+
+  // "gin" is the bare family. "Hendrick's Neptunia gin" names a bottle.
+  function namesSpecificBottle(lower, family) {
+    const rest = stripQuantity(lower)
+      .replace(new RegExp('(?<![a-z])' + family + '(?:s|es)?(?![a-z])', 'ig'), ' ')
+      .replace(GENERIC_SPIRIT_WORDS, ' ')
+      .replace(/[^a-z]+/g, ' ')
+      .trim();
+    return rest.length > 2;
+  }
+
+  // How an ingredient is covered: 'exact' (you have this), 'base' (you have the
+  // family but not this bottle), or null (you don't have it).
+  function ingredientMatch(ingStr) {
+    if (myBar.size === 0 && customBar.length === 0) return { via: 'exact' };
+    const lower = ingStr.toLowerCase();
+
+    // Owning generic "Gin" matches the word gin inside "Hendrick's Neptunia gin",
+    // so a bare family word alone is not proof you have the bottle being asked for.
+    let matchedSpecific = false;
+    let familyWord = null;
+    try {
+      for (const tier of Object.values(barIngredients)) {
+        if (!tier.categories) continue;
+        for (const items of Object.values(tier.categories)) {
+          for (const item of items) {
+            if (!myBar.has(item.name)) continue;
+            for (const kw of item.match) {
+              if (!keywordMatches(kw, lower)) continue;
+              if (BASE_SPIRITS.includes(kw)) familyWord = kw === 'whisky' ? 'whiskey' : kw;
+              else matchedSpecific = true;
+            }
+          }
+        }
+      }
+    } catch(e) { return { via: null }; }
+    for (const custom of customBar) {
+      if (custom.checked === false) continue;
+      if (keywordMatches(custom.name.toLowerCase(), lower)) matchedSpecific = true;
+    }
+    if (matchedSpecific) return { via: 'exact' };
+    if (familyWord) {
+      return namesSpecificBottle(lower, familyWord)
+        ? { via: 'base', base: familyWord }
+        : { via: 'exact' };
+    }
+
+    // Nothing matched by name — the bar may still cover the family under another
+    // bottle, e.g. "coconut rum" when all you own is White Rum.
+    if (NOT_A_BASE_SPIRIT.some(x => keywordMatches(x, lower))) return { via: null };
+    const owned = ownedBaseSpirits();
+    for (const word of BASE_SPIRITS) {
+      if (!keywordMatches(word, lower)) continue;
+      const family = word === 'whisky' ? 'whiskey' : word;
+      if (!owned.has(family)) continue;
+      // A recipe that just says "tequila" is satisfied outright by the blanco on
+      // the shelf; only a named bottle or variant warrants guidance.
+      return namesSpecificBottle(lower, family)
+        ? { via: 'base', base: family }
+        : { via: 'exact' };
+    }
+    return { via: null };
+  }
+
+  // True when the bar covers this ingredient at all, exactly or by family.
+  function ingredientAvailable(ingStr) {
+    return ingredientMatch(ingStr).via !== null;
+  }
+
   // Check if a drink ingredient string matches a bar item's keywords
   function ingredientInBar(ingStr) {
     if (myBar.size === 0 && customBar.length === 0) return true;
@@ -136,7 +230,7 @@ const finder = (() => {
   function drinkMakeability(drink) {
     if (myBar.size === 0 && customBar.length === 0) return { makeable: false, missing: [] };
     const ings = parseIngredients(drink.ingredients);
-    const missing = ings.filter(i => !ingredientInBar(i));
+    const missing = ings.filter(i => !ingredientAvailable(i));
     return { makeable: missing.length === 0, missing };
   }
 
@@ -156,7 +250,7 @@ const finder = (() => {
     const barIsSetUp = myBar.size > 0 || customBar.length > 0;
     if (!barIsSetUp) return { eligible: true, makeable: true, substituted: false, missing: [] };
     const ings = parseIngredients(drink.ingredients);
-    const missing = ings.filter(i => !ingredientInBar(i));
+    const missing = ings.filter(i => !ingredientAvailable(i));
     if (missing.length === 0) return { eligible: true, makeable: true, substituted: false, missing: [] };
     const allSubbable = missing.every(m => isEasilySubstitutable(m));
     return { eligible: allSubbable, makeable: false, substituted: allSubbable, missing };
@@ -272,26 +366,23 @@ const finder = (() => {
       () => filterWith(state.mood, state.spirit, state.sequence, false, barIsSetUp),
       () => filterWith(state.mood, state.spirit, [],             false, barIsSetUp),
       () => filterWith([],         state.spirit, [],             false, barIsSetUp),
-      () => filterWith(state.mood, [],            [],             false, barIsSetUp),
-      () => filterWith([],         [],            [],             false, barIsSetUp),
-      // Last resort: relax makeability so the user still gets a result,
-      // but the caller is told via lastFilterWasUnmakeable.
+      // Everything below relaxes makeability, but the spirit still holds. Asking
+      // for rum and being handed a tequila drink is never an improvement on being
+      // told you cannot make a rum drink right now.
       () => filterWith(state.mood, state.spirit, state.sequence, true,  false),
       () => filterWith(state.mood, state.spirit, [],             true,  false),
       () => filterWith(state.mood, state.spirit, state.sequence, false, false),
       () => filterWith(state.mood, state.spirit, [],             false, false),
       () => filterWith([],         state.spirit, [],             false, false),
+      // Only reachable when no spirit was chosen ("Surprise me"), since any
+      // chosen spirit has drinks and the attempt above would have matched.
       () => filterWith(state.mood, [],            [],             false, false),
       () => filterWith([],         [],            [],             false, false),
     ];
-    for (let idx = 0; idx < attempts.length; idx++) {
-      const r = attempts[idx]();
-      if (r.length > 0) {
-        lastFilterWasUnmakeable = barIsSetUp && idx >= 7;
-        return r;
-      }
+    for (const attempt of attempts) {
+      const r = attempt();
+      if (r.length > 0) return r;
     }
-    lastFilterWasUnmakeable = false;
     return [];
   }
 
@@ -352,7 +443,7 @@ const finder = (() => {
     if (barIsSetUp && makeable) {
       badge.className = 'makeable-badge';
       badge.innerHTML = '<span class="makeable-check">✓</span> Makeable';
-    } else if (barIsSetUp && lastFilterWasUnmakeable) {
+    } else if (barIsSetUp) {
       badge.className = 'makeable-badge missing';
       badge.innerHTML = `<span class="makeable-check unmakeable">✗</span> Missing: ${missing.join(', ')}`;
     } else {
@@ -366,7 +457,8 @@ const finder = (() => {
 
     ingredients.forEach(ing => {
       const sub = lookupSub(ing);
-      const have = ingredientInBar(ing);
+      const match = ingredientMatch(ing);
+      const have = match.via !== null;
       const li = document.createElement('li');
       li.className = 'ingredient-item';
 
@@ -378,11 +470,14 @@ const finder = (() => {
       name.textContent = ing;
       row.appendChild(name);
 
-      if (sub) {
+      // You own the family but not this bottle: the drink is still on, but say so
+      // and push them toward the guidance instead of leaving it to be noticed.
+      const needsSub = barIsSetUp && match.via === 'base';
+      if (sub || needsSub) {
         const btn = document.createElement('button');
-        btn.className = 'sub-toggle';
-        btn.textContent = 'No this?';
-        btn.addEventListener('click', () => openNoThisModal(ing, sub));
+        btn.className = 'sub-toggle' + (needsSub ? ' needs-sub' : '');
+        btn.textContent = needsSub ? 'Use what you have' : 'No this?';
+        btn.addEventListener('click', () => openNoThisModal(ing, sub, needsSub ? match.base : null));
         row.appendChild(btn);
       }
       li.appendChild(row);
@@ -888,20 +983,35 @@ const finder = (() => {
     renderResult();
   }
 
-  function openNoThisModal(ingredientName, quickSub) {
+  // baseSpirit is set when the bar covers the family but not this exact bottle.
+  function openNoThisModal(ingredientName, quickSub, baseSpirit) {
     const titleEl = document.getElementById('spirit-sub-title');
     const contentEl = document.getElementById('spirit-sub-content');
     titleEl.textContent = ingredientName;
+
+    // Longest key wins, so "Barr Hill Tom Cat Aged Gin" beats a bare "gin" entry.
     let detail = null;
-    for (const [name, data] of Object.entries(spiritSubs)) {
-      if (ingredientName.toLowerCase().includes(name.toLowerCase())) {
-        detail = data.note;
-        break;
-      }
-    }
+    Object.entries(spiritSubs)
+      .filter(([name]) => ingredientName.toLowerCase().includes(name.toLowerCase()))
+      .sort((a, b) => b[0].length - a[0].length)
+      .slice(0, 1)
+      .forEach(([, data]) => { detail = data.note; });
+
     let html = '';
-    if (detail) html += `<p style="margin-bottom:16px;">${detail}</p>`;
-    html += `<p style="border-top:1px solid rgba(245,230,211,0.1);padding-top:12px;"><span style="color:var(--color-rust);letter-spacing:0.1em;font-size:0.72rem;">ALTERNATIVE</span><br>${quickSub || 'None'}</p>`;
+    if (baseSpirit) {
+      html += `<p class="sub-standin"><strong>You have ${baseSpirit}, just not this bottle.</strong> `
+            + `The drink still works — here's how to get closest.</p>`;
+    }
+    if (detail) {
+      html += `<p style="margin-bottom:16px;">${detail}</p>`;
+    } else if (baseSpirit) {
+      html += `<p style="margin-bottom:16px;">Any ${baseSpirit} you have will carry this drink. `
+            + `The recipe was built around a particular bottle, so expect the character to shift toward `
+            + `whatever you pour — taste it and adjust the sweet or citrus a touch if it lands off balance.</p>`;
+    }
+    html += `<p style="border-top:1px solid rgba(245,230,211,0.1);padding-top:12px;">`
+          + `<span style="color:var(--color-rust);letter-spacing:0.1em;font-size:0.72rem;">ALTERNATIVE</span><br>`
+          + `${quickSub || `Any ${baseSpirit || 'comparable bottle'}.`}</p>`;
     contentEl.innerHTML = html;
     document.getElementById('spirit-sub-modal').style.display = 'flex';
   }

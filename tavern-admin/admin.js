@@ -87,14 +87,21 @@ const adminApp = (() => {
     return raw.split(/,(?![^(]*\))/).map(s => s.trim()).filter(Boolean);
   }
 
+  // Keep in step with stripQuantity in js/finder.js — the two autocompletes must
+  // offer the same names, or custom items added here match recipes differently
+  // than the same item added on the guest side.
+  function stripQuantity(ing) {
+    return ing
+      .replace(/^\d[\d./\-\s]*(oz|ml|dashes?|tsp|tbsp|cups?|rinse|splash|drops?|parts?|bar\s?spoons?|pinch|scoop|whole|large|small|medium|leaves?|slices?|wedges?|sprigs?)?\.?\s*/i, '')
+      .replace(/^(top with|fresh|frozen|muddled|dried|ground|crushed|cracked|grated|sliced|cubed|chilled|warm|hot)\s+/i, '')
+      .trim();
+  }
+
   function buildRecipeIngredientIndex() {
     const seen = new Set();
     cocktails.forEach(drink => {
       parseIngredients(drink.ingredients).forEach(ing => {
-        const name = ing
-          .replace(/^\d[\d./\s]*(oz|ml|dashes?|tsp|tbsp|cups?|rinse|splash|drops?|parts?|bar\s?spoons?|pinch|scoop|whole|large|small|medium)\.?\s*/i, '')
-          .replace(/^(fresh|frozen|muddled|dried|ground|crushed|cracked|grated|sliced|cubed|chilled|warm|hot)\s+/i, '')
-          .trim();
+        const name = stripQuantity(ing);
         if (name && name.length > 2) seen.add(name);
       });
     });

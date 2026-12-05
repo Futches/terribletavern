@@ -1025,6 +1025,27 @@
   border-color: var(--color-rust);
 }
 
+/* You own the family but not this bottle — the guidance is worth noticing, so
+   this reads as an invitation rather than the muted default. */
+.sub-toggle.needs-sub {
+  color: var(--color-cream);
+  border-color: var(--color-rust);
+  background: rgba(216, 67, 21, 0.18);
+}
+.sub-toggle.needs-sub:active {
+  background: rgba(216, 67, 21, 0.32);
+}
+
+/* Lead line of the substitution modal when standing in a base spirit. */
+.sub-standin {
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(245, 230, 211, 0.1);
+  color: var(--color-cream);
+  line-height: 1.6;
+}
+.sub-standin strong { color: var(--color-rust); font-weight: 600; }
+
 .substitution {
   display: none;
   font-family: 'Cinzel', serif;
