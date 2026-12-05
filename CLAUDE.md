@@ -1,0 +1,58 @@
+# Terrible Tavern
+
+A cocktail finder for a home bar. Static site, no build step, no framework.
+
+## Deploying
+
+- The live branch is **`claude/create-tavern-website-Q10zE`**. There is no `main`.
+- Pushing to it publishes to terribletavern.com in about a minute, via GitHub
+  Pages' own build. There is no workflow file in the repo.
+- Preview locally with `preview_start` using `.claude/launch.json` (`npx serve`
+  on port 8765). Don't start a server with Bash.
+
+## Architecture
+
+- Pure static HTML/CSS/JS. **No backend and no database.** The only thing that
+  can write to the repo is `tavern-admin/`, using a GitHub token the owner
+  pastes in once and which lives in his browser only.
+- Never ship a write-capable token to visitors. Anything needing guest writes
+  needs real infrastructure (Supabase + a serverless function) first.
+- `data/cocktails.json` is the book: ~745 drinks. `data/tavern-tonight.json` is
+  the published inventory guests see via the QR code.
+
+## Two bars, kept separate
+
+- Default: the visitor's own bar, in their `localStorage`.
+- `?tavern=1` (the QR): the owner's published bar. In this mode the visitor's
+  own custom bottles and own recipes are deliberately excluded, and the bar
+  chips are read-only — browsing the tavern must never edit their saved data.
+
+## Things that have broken before
+
+- **Match ingredients on whole words, never substrings.** "gin" matched
+  "ginger", "lemon" matched "lemonade", "apple juice" matched "pineapple
+  juice". This was fixed three separate times in three different functions
+  (`lookupSub`, `ingredientInBar`, `drinkHasIngredient`). Allow a trailing
+  plural; reuse `keywordMatches`.
+- **Honor what the user picked.** The fallback chain gives up season and
+  occasion first, then makeability, and only then the chosen vibe or spirit.
+  Asking for rum and getting tequila, or asking for Holiday Specials and
+  getting a margarita, are both bugs. Say what is missing instead.
+- **`tavern-admin/admin.js` duplicates logic from `js/finder.js`**
+  (`parseIngredients`, `stripQuantity`, `buildRecipeIngredientIndex`). It has
+  already drifted once. Change both, or consolidate them.
+- **Verify in the browser, not by reading.** Most bugs here were invisible in
+  the source and obvious after driving the real UI with a realistic bar.
+- **Caching bites.** HTML and CSS are separate cache entries and land out of
+  sync, so a new CSS rule may be missing while the markup that needs it is
+  live. Prefer reusing an existing class. Hard-reload when testing, and expect
+  the owner to need the same.
+
+## Conventions
+
+- Cinzel throughout. Colors come from the CSS variables in `css/styles.css`.
+- Button text centers both ways, except menu cards and the help icon.
+- A drink record needs: name, category, spirits, ingredients, method, glass,
+  notes, season, sequence, moods, primary_mood, mood_score, attribution.
+- The owner is not a programmer. Explain in plain terms and say which site an
+  action happens on — the guest Finder or the Bar Admin page.
