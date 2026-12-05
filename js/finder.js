@@ -347,10 +347,65 @@ const finder = (() => {
           return b.d.mood_score - a.d.mood_score;
         });
       if (scored.length === 0) return; // omit category — nothing makeable or easily substitutable
-      const top = scored.slice(0, perCap).map(x => Object.assign({}, x.d, { _menuEligibility: x.elig }));
-      menu.push({ category, drinks: top });
+      const dress = x => Object.assign({}, x.d, { _menuEligibility: x.elig });
+      // Keep the whole ranked list, not just what fits: Replace draws from the rest.
+      menu.push({ category, drinks: scored.slice(0, perCap).map(dress),
+                  bench: scored.slice(perCap).map(dress), retired: [] });
     });
     return menu;
+  }
+
+  // Swap one drink for the next best in the same section. Prefers the ranked
+  // bench; when that runs dry, reaches for drinks whose only gaps are ones the
+  // bar can stand in for, nearest-miss first.
+  function replaceMenuDrink(categoryName, slot) {
+    const group = lastMenu.find(g => g.category === categoryName);
+    if (!group) return;
+    const outgoing = group.drinks[slot];
+    if (!outgoing) return;
+
+    let incoming = null;
+
+    if (group.bench.length) {
+      incoming = group.bench.shift();                    // next best still unseen
+    } else {
+      // Bench spent. Reach for the nearest misses — drinks short the fewest
+      // things — but only ones not already offered, so this keeps finding new
+      // suggestions instead of flip-flopping between two.
+      const seen = new Set([
+        ...lastMenu.flatMap(g => g.drinks.map(d => d.name)),
+        ...group.retired.map(d => d.name)
+      ]);
+      const nextBest = poolForCategory(categoryName)
+        .filter(d => !seen.has(d.name))
+        .map(d => ({ d, miss: parseIngredients(d.ingredients).filter(i => !ingredientAvailable(i)) }))
+        .filter(x => x.miss.length)
+        .sort((a, b) => (a.miss.length - b.miss.length) || (b.d.mood_score - a.d.mood_score))[0];
+      if (nextBest) {
+        incoming = Object.assign({}, nextBest.d, {
+          _menuEligibility: { eligible: true, makeable: false, substituted: false, missing: nextBest.miss }
+        });
+      } else if (group.retired.length) {
+        incoming = group.retired.shift();                // everything seen: start again
+      }
+    }
+
+    if (!incoming) { flashNoReplacement(categoryName, slot); return; }
+    group.drinks[slot] = incoming;
+    group.retired.push(outgoing);
+    renderMenu(lastMenu);
+  }
+
+  function flashNoReplacement(categoryName, slot) {
+    const card = document.querySelector(
+      `.menu-drink-card[data-cat="${CSS.escape(categoryName)}"][data-slot="${slot}"]`);
+    if (!card) return;
+    const btn = card.querySelector('.menu-replace-btn');
+    if (!btn) return;
+    const was = btn.textContent;
+    btn.textContent = 'Nothing else here';
+    btn.disabled = true;
+    setTimeout(() => { btn.textContent = was; btn.disabled = false; }, 1800);
   }
 
   function showStep(id) {
@@ -933,11 +988,14 @@ const finder = (() => {
       section.appendChild(title);
       const list = document.createElement('div');
       list.className = 'menu-category-drinks';
-      group.drinks.forEach(drink => {
+      group.drinks.forEach((drink, slot) => {
         const idx = flat.length;
         flat.push(drink);
-        const card = document.createElement('button');
+        // A div, not a button: Replace is its own control and cannot nest inside one.
+        const card = document.createElement('div');
         card.className = 'menu-drink-card';
+        card.dataset.cat = group.category;
+        card.dataset.slot = slot;
         let badge = '';
         if (drink._menuEligibility.makeable) {
           badge = '<span class="makeable-check menu-corner-icon" title="Makeable">✓</span>';
@@ -947,9 +1005,16 @@ const finder = (() => {
         const ingredientsLine = parseIngredients(drink.ingredients).map(stripQuantity).join(', ');
         card.innerHTML = `
           ${badge}
-          <div class="menu-drink-name">${drink.name}</div>
-          <div class="menu-drink-ingredients">${ingredientsLine}</div>`;
-        card.addEventListener('click', () => openMenuDrink(idx));
+          <button class="menu-drink-open">
+            <span class="menu-drink-name">${drink.name}</span>
+            <span class="menu-drink-ingredients">${ingredientsLine}</span>
+          </button>
+          <button class="menu-replace-btn" title="Show me a different one">Replace</button>`;
+        card.querySelector('.menu-drink-open').addEventListener('click', () => openMenuDrink(idx));
+        card.querySelector('.menu-replace-btn').addEventListener('click', e => {
+          e.stopPropagation();
+          replaceMenuDrink(group.category, slot);
+        });
         list.appendChild(card);
       });
       section.appendChild(list);
