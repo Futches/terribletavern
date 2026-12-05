@@ -132,5 +132,55 @@
     "Blueberry infused vodka",
     "Quince Brandy",
     "Cucumber"
+  ],
+  "custom": [
+    {
+      "name": "Asbach Uralt Brandy",
+      "category": "Spirits"
+    },
+    {
+      "name": "Quince Brandy",
+      "category": "Liqueurs"
+    },
+    {
+      "name": "Grand Marnier",
+      "category": "Spirits"
+    },
+    {
+      "name": "St. George Spiced Pear Liquor",
+      "category": "Liqueurs"
+    },
+    {
+      "name": "Chickory Pecan Bitters",
+      "category": "Bitters"
+    },
+    {
+      "name": "Maple Bitters",
+      "category": "Bitters"
+    },
+    {
+      "name": "Mr. Black coffee liqueur",
+      "category": "Liqueurs"
+    },
+    {
+      "name": "Clarified rum punch",
+      "category": "Spirits"
+    },
+    {
+      "name": "Lustau Los Arcos",
+      "category": "Vermouth & Wine"
+    },
+    {
+      "name": "Basil infused Gin",
+      "category": "Spirits"
+    },
+    {
+      "name": "organic blueberry syrup",
+      "category": "Sweeteners & Syrups"
+    },
+    {
+      "name": "Blueberry infused vodka",
+      "category": "Spirits"
+    }
   ]
 }
