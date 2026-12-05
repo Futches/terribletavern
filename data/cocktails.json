@@ -752,7 +752,8 @@
       "Campfire",
       "Nightcap",
       "Cozy",
-      "Venting"
+      "Venting",
+      "Holiday Specials"
     ],
     "primary_mood": "Cozy",
     "mood_score": 5,
@@ -812,7 +813,8 @@
       "Cozy",
       "Contemplative",
       "Dessert",
-      "Venting"
+      "Venting",
+      "Holiday Specials"
     ],
     "primary_mood": "Campfire",
     "mood_score": 5,
@@ -2295,7 +2297,8 @@
       "Cozy",
       "Adventurous",
       "Dessert",
-      "Venting"
+      "Venting",
+      "Holiday Specials"
     ],
     "primary_mood": "Dessert",
     "mood_score": 4,
@@ -3062,7 +3065,8 @@
       "Campfire",
       "Nightcap",
       "Cozy",
-      "Venting"
+      "Venting",
+      "Holiday Specials"
     ],
     "primary_mood": "Cozy",
     "mood_score": 5,
@@ -6412,7 +6416,8 @@
       "Campfire",
       "Nightcap",
       "Adventurous",
-      "Contemplative"
+      "Contemplative",
+      "Holiday Specials"
     ],
     "primary_mood": "Adventurous",
     "mood_score": 5,
@@ -6488,7 +6493,8 @@
     "moods": [
       "Nightcap",
       "Cozy",
-      "Contemplative"
+      "Contemplative",
+      "Holiday Specials"
     ],
     "primary_mood": "Contemplative",
     "mood_score": 4,
@@ -7292,7 +7298,8 @@
     "moods": [
       "Porch Sipper",
       "Adventurous",
-      "Day Drinking"
+      "Day Drinking",
+      "Holiday Specials"
     ],
     "primary_mood": "Adventurous",
     "mood_score": 3,
@@ -9470,7 +9477,8 @@
     "moods": [
       "Celebratory",
       "Crowd Pleaser",
-      "Tailgating"
+      "Tailgating",
+      "Holiday Specials"
     ],
     "primary_mood": "Celebratory",
     "mood_score": 3,
@@ -10530,7 +10538,8 @@
       "Celebratory",
       "Adventurous",
       "Crowd Pleaser",
-      "Tailgating"
+      "Tailgating",
+      "Holiday Specials"
     ],
     "primary_mood": "Celebratory",
     "mood_score": 3,
@@ -10782,7 +10791,8 @@
     "moods": [
       "Celebratory",
       "Crowd Pleaser",
-      "Tailgating"
+      "Tailgating",
+      "Holiday Specials"
     ],
     "primary_mood": "Celebratory",
     "mood_score": 3,
@@ -11517,7 +11527,8 @@
     "sequence": "Any Time",
     "moods": [
       "Cozy",
-      "Adventurous"
+      "Adventurous",
+      "Holiday Specials"
     ],
     "primary_mood": "Adventurous",
     "mood_score": 3,
@@ -11716,7 +11727,8 @@
       "Celebratory",
       "Campfire",
       "Nightcap",
-      "Cozy"
+      "Cozy",
+      "Holiday Specials"
     ],
     "primary_mood": "Campfire",
     "mood_score": 5,
@@ -11957,7 +11969,8 @@
       "Campfire",
       "Nightcap",
       "Cozy",
-      "Adventurous"
+      "Adventurous",
+      "Holiday Specials"
     ],
     "primary_mood": "Campfire",
     "mood_score": 5,
@@ -11996,7 +12009,8 @@
     "moods": [
       "Campfire",
       "Nightcap",
-      "Cozy"
+      "Cozy",
+      "Holiday Specials"
     ],
     "primary_mood": "Campfire",
     "mood_score": 4,
@@ -13143,7 +13157,8 @@
     "sequence": "Aperitif",
     "moods": [
       "Celebratory",
-      "Crowd Pleaser"
+      "Crowd Pleaser",
+      "Holiday Specials"
     ],
     "primary_mood": "Celebratory",
     "mood_score": 3,
@@ -13492,7 +13507,8 @@
     "sequence": "Any Time",
     "moods": [
       "Celebratory",
-      "Cozy"
+      "Cozy",
+      "Holiday Specials"
     ],
     "primary_mood": "Celebratory",
     "mood_score": 3,
@@ -13629,7 +13645,8 @@
     "sequence": "Aperitif",
     "moods": [
       "Celebratory",
-      "Cozy"
+      "Cozy",
+      "Holiday Specials"
     ],
     "primary_mood": "Celebratory",
     "mood_score": 3,
@@ -14262,7 +14279,8 @@
       "Cozy",
       "Crowd Pleaser",
       "Contemplative",
-      "Venting"
+      "Venting",
+      "Holiday Specials"
     ],
     "primary_mood": "Campfire",
     "mood_score": 5,
@@ -14418,7 +14436,8 @@
     "moods": [
       "Nightcap",
       "Cozy",
-      "Venting"
+      "Venting",
+      "Holiday Specials"
     ],
     "primary_mood": "Nightcap",
     "mood_score": 5,
@@ -14497,7 +14516,8 @@
       "Campfire",
       "Nightcap",
       "Cozy",
-      "Venting"
+      "Venting",
+      "Holiday Specials"
     ],
     "primary_mood": "Campfire",
     "mood_score": 5,

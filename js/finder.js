@@ -3,7 +3,7 @@ const finder = (() => {
     'Refreshing', 'Celebratory', 'Porch Sipper', 'Date Night',
     'Cozy', 'Adventurous', 'Contemplative', 'Nightcap',
     'Crowd Pleaser', 'Campfire', 'Dessert',
-    'Day Drinking', 'Tailgating', 'Venting'
+    'Day Drinking', 'Tailgating', 'Venting', 'Holiday Specials'
   ];
 
   const SPIRITS = [
@@ -368,21 +368,22 @@ const finder = (() => {
   function filter() {
     const barIsSetUp = myBar.size > 0 || customBar.length > 0;
     const attempts = [
+      // Season and occasion are inferred, so they give way first.
       () => filterWith(state.mood, state.spirit, state.sequence, true,  barIsSetUp),
       () => filterWith(state.mood, state.spirit, [],             true,  barIsSetUp),
       () => filterWith(state.mood, state.spirit, state.sequence, false, barIsSetUp),
       () => filterWith(state.mood, state.spirit, [],             false, barIsSetUp),
-      () => filterWith([],         state.spirit, [],             false, barIsSetUp),
-      // Everything below relaxes makeability, but the spirit still holds. Asking
-      // for rum and being handed a tequila drink is never an improvement on being
-      // told you cannot make a rum drink right now.
+      // Vibe and spirit were both asked for outright, so they outrank being
+      // pourable. A holiday drink you are one bottle short of beats a margarita
+      // you can make, and the badge says plainly what is missing.
       () => filterWith(state.mood, state.spirit, state.sequence, true,  false),
       () => filterWith(state.mood, state.spirit, [],             true,  false),
       () => filterWith(state.mood, state.spirit, state.sequence, false, false),
       () => filterWith(state.mood, state.spirit, [],             false, false),
+      // Last resorts: give up the vibe, then the spirit. Reached only when the
+      // pairing has no drink at all, or nothing was chosen ("Surprise me").
+      () => filterWith([],         state.spirit, [],             false, barIsSetUp),
       () => filterWith([],         state.spirit, [],             false, false),
-      // Only reachable when no spirit was chosen ("Surprise me"), since any
-      // chosen spirit has drinks and the attempt above would have matched.
       () => filterWith(state.mood, [],            [],             false, false),
       () => filterWith([],         [],            [],             false, false),
     ];
