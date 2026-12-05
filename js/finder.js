@@ -46,6 +46,8 @@ const finder = (() => {
   const MAX_SELECT = 3;
   let results = [];
   let lastMenu = [];
+  let myRecipes = [];            // drinks this device has written
+  const MY_RECIPES_KEY = 'terribleTavernMyRecipes';
   let searchMode = 'name';       // 'name' | 'ingredient'
   let recipeIngIndex = [];       // lazily built, powers ingredient autocomplete
   let resultIndex = 0;
@@ -67,6 +69,14 @@ const finder = (() => {
     barIngredients = await bRes.json();
     spiritSubs = await ssRes.json();
     easySubs = await esRes.json();
+
+    // Your own recipes join the collection, so search, the guided flow and
+    // makeability treat them exactly like the published ones. Not at the
+    // tavern though: visiting shows the tavern's drinks, not your drafts.
+    myRecipes = loadMyRecipes();
+    if (!tavernMode && myRecipes.length) {
+      cocktails = cocktails.concat(myRecipes.map(r => Object.assign({}, r, { _mine: true })));
+    }
 
     const cleanCustom = list => (list || []).filter(i => i && i.name && i.category && i.category !== 'undefined');
     const ownCustom = () => cleanCustom(JSON.parse(localStorage.getItem('terribleTavernCustomBar') || '[]'));
@@ -91,6 +101,40 @@ const finder = (() => {
       customBar = ownCustom();
     }
     updateMyBarLabel();
+    updateMyRecipesLabel();
+  }
+
+  // ── Your own recipes ──────────────────────────────────────────────────
+  // Stored in the same shape as a published drink, so nothing downstream has
+  // to know the difference.
+  function loadMyRecipes() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(MY_RECIPES_KEY) || '[]');
+      return raw.filter(r => r && r.name && r.category && r.ingredients);
+    } catch(e) { return []; }
+  }
+
+  function saveMyRecipes() {
+    localStorage.setItem(MY_RECIPES_KEY, JSON.stringify(myRecipes));
+  }
+
+  function makeRecipe(f) {
+    const moods = f.moods && f.moods.length ? f.moods : ['Crowd Pleaser'];
+    return {
+      name: f.name.trim(),
+      category: f.category,
+      spirits: f.category,
+      ingredients: f.ingredients,
+      method: f.method || '',
+      glass: f.glass || '',
+      notes: f.notes || '',
+      season: f.season || 'All-Season',
+      sequence: f.sequence || 'Any Time',
+      moods,
+      primary_mood: moods[0],
+      mood_score: 4,   // unrated, but should not sink below the whole book
+      attribution: f.attribution || ''
+    };
   }
 
   function updateMyBarLabel() {
@@ -362,7 +406,10 @@ const finder = (() => {
       return seasonOk && moodOk && spiritOk && seqOk && makeOk;
     });
 
-    return filtered.sort((a, b) => b.mood_score - a.mood_score);
+    // Your own drinks sit among the good ones rather than behind the whole
+    // database, and win ties, so you actually meet what you wrote.
+    return filtered.sort((a, b) =>
+      (b.mood_score - a.mood_score) || ((b._mine ? 1 : 0) - (a._mine ? 1 : 0)));
   }
 
   function filter() {
@@ -956,6 +1003,166 @@ const finder = (() => {
     window.print();
   }
 
+  // ── My Recipes screens ────────────────────────────────────────────────
+  const RECIPE_SEASONS = ['All-Season', 'Winter', 'Spring', 'Summer', 'Fall'];
+  let editingIndex = -1;   // -1 while writing a new one
+
+  function updateMyRecipesLabel() {
+    const el = document.getElementById('my-recipes-label');
+    if (el) el.textContent = myRecipes.length ? `My Recipes (${myRecipes.length})` : 'Add a Drink';
+    const btn = document.getElementById('my-recipes-btn');
+    // Nothing of yours is in play at the tavern, so don't offer it there.
+    if (btn) btn.style.display = tavernMode ? 'none' : '';
+  }
+
+  function openMyRecipes() {
+    renderMyRecipes();
+    showStep('step-myrecipes');
+  }
+
+  function renderMyRecipes() {
+    const list = document.getElementById('myrecipes-list');
+    list.innerHTML = '';
+    if (!myRecipes.length) {
+      list.innerHTML = '<p class="search-empty">Nothing yet. Write your first one below.</p>';
+      return;
+    }
+    myRecipes.forEach((r, i) => {
+      const card = document.createElement('div');
+      card.className = 'myrecipe-card';
+      const ings = parseIngredients(r.ingredients).map(stripQuantity).join(', ');
+      card.innerHTML = `
+        <div class="myrecipe-name">${r.name}</div>
+        <div class="myrecipe-meta">${r.category}${ings ? ' · ' + ings : ''}</div>
+        <div class="myrecipe-actions">
+          <button class="myrecipe-btn" data-act="view">View</button>
+          <button class="myrecipe-btn" data-act="edit">Edit</button>
+          <button class="myrecipe-btn" data-act="send">Send to the Tavern</button>
+          <button class="myrecipe-btn delete" data-act="delete">Delete</button>
+        </div>`;
+      card.querySelector('[data-act="view"]').addEventListener('click', () => {
+        results = [Object.assign({}, r, { _mine: true })];
+        resultIndex = 0; history = [];
+        renderResult(); showStep('step-result');
+      });
+      card.querySelector('[data-act="edit"]').addEventListener('click', () => openAddRecipe(i));
+      card.querySelector('[data-act="send"]').addEventListener('click', () => sendRecipeToTavern(i));
+      card.querySelector('[data-act="delete"]').addEventListener('click', () => {
+        if (!confirm(`Delete "${r.name}"? This only affects this device.`)) return;
+        myRecipes.splice(i, 1);
+        saveMyRecipes(); updateMyRecipesLabel(); renderMyRecipes();
+      });
+      list.appendChild(card);
+    });
+  }
+
+  function openAddRecipe(index) {
+    editingIndex = typeof index === 'number' ? index : -1;
+    const existing = editingIndex >= 0 ? myRecipes[editingIndex] : null;
+
+    const cat = document.getElementById('rf-category');
+    cat.innerHTML = SPIRITS.filter(s => s.value !== null)
+      .map(s => `<option value="${s.value}">${s.label}</option>`).join('');
+    const season = document.getElementById('rf-season');
+    season.innerHTML = RECIPE_SEASONS.map(s => `<option value="${s}">${s}</option>`).join('');
+
+    const chips = document.getElementById('rf-moods');
+    chips.innerHTML = '';
+    const picked = new Set(existing ? existing.moods : []);
+    MOODS.forEach(m => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'rf-chip' + (picked.has(m) ? ' selected' : '');
+      b.textContent = m;
+      b.addEventListener('click', () => {
+        if (picked.has(m)) { picked.delete(m); b.classList.remove('selected'); }
+        else if (picked.size < MAX_SELECT) { picked.add(m); b.classList.add('selected'); }
+      });
+      chips.appendChild(b);
+    });
+    chips.dataset.picked = '';
+    chips._picked = picked;
+
+    document.getElementById('addrecipe-heading').textContent = existing ? 'Edit Drink' : 'Write a Drink';
+    document.getElementById('rf-name').value = existing ? existing.name : '';
+    cat.value = existing ? existing.category : SPIRITS[0].value;
+    document.getElementById('rf-ingredients').value =
+      existing ? parseIngredients(existing.ingredients).join('\n') : '';
+    document.getElementById('rf-method').value = existing ? existing.method : '';
+    document.getElementById('rf-glass').value = existing ? existing.glass : '';
+    season.value = existing ? existing.season : 'All-Season';
+    document.getElementById('rf-notes').value = existing ? existing.notes : '';
+    document.getElementById('rf-error').textContent = '';
+    showStep('step-addrecipe');
+  }
+
+  function saveRecipe() {
+    const err = document.getElementById('rf-error');
+    const name = document.getElementById('rf-name').value.trim();
+    const ingredientLines = document.getElementById('rf-ingredients').value
+      .split('\n').map(s => s.trim()).filter(Boolean);
+
+    if (!name) { err.textContent = 'Give it a name.'; return; }
+    if (!ingredientLines.length) { err.textContent = 'Add at least one ingredient.'; return; }
+    const clash = myRecipes.some((r, i) => i !== editingIndex && r.name.toLowerCase() === name.toLowerCase());
+    if (clash) { err.textContent = 'You already have a drink by that name.'; return; }
+
+    const recipe = makeRecipe({
+      name,
+      category: document.getElementById('rf-category').value,
+      // Commas separate ingredients everywhere else, so keep that shape.
+      ingredients: ingredientLines.join(', '),
+      method: document.getElementById('rf-method').value.trim(),
+      glass: document.getElementById('rf-glass').value.trim(),
+      notes: document.getElementById('rf-notes').value.trim(),
+      season: document.getElementById('rf-season').value,
+      moods: Array.from(document.getElementById('rf-moods')._picked || [])
+    });
+
+    if (editingIndex >= 0) myRecipes[editingIndex] = recipe;
+    else myRecipes.push(recipe);
+    saveMyRecipes();
+
+    // Keep the in-memory collection in step so it is searchable immediately.
+    cocktails = cocktails.filter(d => !d._mine)
+      .concat(myRecipes.map(r => Object.assign({}, r, { _mine: true })));
+    recipeIngIndex = [];
+    ingredientWordSet = null;
+
+    updateMyRecipesLabel();
+    openMyRecipes();
+  }
+
+  // No backend, so the hand-off is a share: the payload carries the recipe and
+  // the Admin page decodes it for review.
+  function sendRecipeToTavern(index) {
+    const r = myRecipes[index];
+    if (!r) return;
+    const payload = 'TTDRINK1:' + btoa(unescape(encodeURIComponent(JSON.stringify(r))));
+    const readable = [
+      `🍹 ${r.name}`,
+      `${r.category}${r.glass ? ' · ' + r.glass : ''}`,
+      '',
+      'Ingredients:',
+      ...parseIngredients(r.ingredients).map(i => '  • ' + i),
+      r.method ? `\nHow to make it:\n  ${r.method}` : '',
+      r.notes ? `\nNotes:\n  ${r.notes}` : '',
+      '',
+      '— For the Terrible Tavern book. Paste the line below into Bar Admin:',
+      payload
+    ].filter(Boolean).join('\n');
+
+    if (navigator.share) {
+      navigator.share({ title: r.name, text: readable }).catch(() => {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(readable)
+        .then(() => alert('Recipe copied. Send it to the Tavern however you like.'))
+        .catch(() => window.open(`sms:?body=${encodeURIComponent(readable)}`));
+    } else {
+      window.open(`sms:?body=${encodeURIComponent(readable)}`);
+    }
+  }
+
   function start() {
     if (myBar.size === 0 && !tavernMode) {
       state.pendingStart = true;
@@ -1275,5 +1482,6 @@ const finder = (() => {
     document.getElementById('help-modal').style.display = 'none';
   }
 
-  return { start, next, back, restart, share, openSearch, onSearch, openMyBar, saveMyBar, clearMyBar, useDefaultBar, stockMyBar, skipBarCheck, tavernBannerTap, closeTavernModal, returnToHomeBar, closeSubModal, openHelp, closeHelp, chooseMode, printMenu, setSearchMode, onFilterChange };
+  return { start, next, back, restart, share, openSearch, onSearch, openMyBar, saveMyBar, clearMyBar, useDefaultBar, stockMyBar, skipBarCheck, tavernBannerTap, closeTavernModal, returnToHomeBar, closeSubModal, openHelp, closeHelp, chooseMode, printMenu, setSearchMode, onFilterChange,
+           openMyRecipes, openAddRecipe, saveRecipe };
 })();

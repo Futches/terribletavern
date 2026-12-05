@@ -63,8 +63,51 @@
         <div class="admin-actions">
           <button class="admin-btn primary" id="publish-btn" onclick="adminApp.publish()">Publish Tonight's Bar</button>
           <button class="admin-btn secondary" onclick="adminApp.showQR()">View QR Code</button>
+          <button class="admin-btn secondary" onclick="adminApp.showRecipes()">Add a Drink to the Book</button>
           <button class="admin-btn ghost" onclick="adminApp.clearAll()">Clear All</button>
         </div>
+      </div>
+
+      <!-- Add a drink to the master database -->
+      <div class="admin-screen hidden" id="screen-recipe">
+        <h2 class="admin-title">Add a Drink to the Book</h2>
+        <p class="admin-subtitle">This writes straight into the master database — every guest sees it.</p>
+
+        <label class="rf-label" for="ar-paste">Paste a guest submission <span class="rf-hint">optional</span></label>
+        <textarea id="ar-paste" class="rf-input rf-textarea" rows="2" placeholder="Paste the TTDRINK1:… line they sent you"></textarea>
+        <button class="admin-btn secondary" style="margin-top:8px" onclick="adminApp.decodeSubmission()">Load Submission</button>
+        <p class="rf-error" id="ar-paste-msg"></p>
+
+        <label class="rf-label" for="ar-name">Name</label>
+        <input type="text" id="ar-name" class="rf-input" autocomplete="off">
+
+        <label class="rf-label" for="ar-category">Base spirit</label>
+        <select id="ar-category" class="rf-input rf-select"></select>
+
+        <label class="rf-label" for="ar-ingredients">Ingredients <span class="rf-hint">one per line</span></label>
+        <textarea id="ar-ingredients" class="rf-input rf-textarea" rows="5"></textarea>
+
+        <label class="rf-label" for="ar-method">How to make it</label>
+        <input type="text" id="ar-method" class="rf-input" autocomplete="off">
+
+        <label class="rf-label" for="ar-glass">Glass</label>
+        <input type="text" id="ar-glass" class="rf-input" autocomplete="off">
+
+        <label class="rf-label">Vibe <span class="rf-hint">up to three</span></label>
+        <div class="rf-chips" id="ar-moods"></div>
+
+        <label class="rf-label" for="ar-season">Season</label>
+        <select id="ar-season" class="rf-input rf-select"></select>
+
+        <label class="rf-label" for="ar-attribution">Credit <span class="rf-hint">who it came from</span></label>
+        <input type="text" id="ar-attribution" class="rf-input" placeholder="e.g. Agustin" autocomplete="off">
+
+        <label class="rf-label" for="ar-notes">Notes <span class="rf-hint">optional</span></label>
+        <textarea id="ar-notes" class="rf-input rf-textarea" rows="2"></textarea>
+
+        <p class="rf-error" id="ar-error"></p>
+        <button class="admin-btn primary" id="ar-save-btn" onclick="adminApp.saveToBook()">Add to the Book</button>
+        <button class="admin-btn ghost" onclick="adminApp.showAdmin()">Back to Tonight's Bar</button>
       </div>
 
     </div>

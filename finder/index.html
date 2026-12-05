@@ -61,6 +61,11 @@
         </div>
 
         <div class="help-section">
+          <div class="help-section-title">My Recipes</div>
+          <p>Invented something? Tap <em>Add a Drink</em> to write it down — name, spirit and ingredients are all that's required. It saves to this device and then behaves like any other drink: it turns up in your searches, in the guided flow, and gets checked against your bar. Tap <em>Send to the Tavern</em> on one and we'll consider it for the main book.</p>
+        </div>
+
+        <div class="help-section">
           <div class="help-section-title">Share</div>
           <p>Found something good? Tap <em>Share This Recipe</em> on any result to send it to someone.</p>
         </div>
@@ -107,6 +112,52 @@
         <button class="finder-btn secondary" style="width:100%;flex:none" onclick="finder.openMyBar()">
           <span id="my-bar-label">Set Up My Bar</span>
         </button>
+        <button class="finder-btn ghost" id="my-recipes-btn" style="width:100%;flex:none" onclick="finder.openMyRecipes()">
+          <span id="my-recipes-label">Add a Drink</span>
+        </button>
+      </div>
+
+      <!-- My Recipes -->
+      <div class="finder-step" id="step-myrecipes">
+        <h2 class="finder-question">My Recipes</h2>
+        <p class="finder-subtitle">Drinks you've written. They stay on this device and show up in your searches and results alongside everything else.</p>
+        <div id="myrecipes-list"></div>
+        <button class="finder-btn primary" style="width:100%" onclick="finder.openAddRecipe()">+ Write a New Drink</button>
+        <button class="finder-btn ghost" style="margin-top:8px;" onclick="finder.restart()"><svg class="btn-arrow" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="13" y1="8" x2="3" y2="8"></line><polyline points="7,4 3,8 7,12"></polyline></svg> Back</button>
+      </div>
+
+      <!-- Add / edit a recipe -->
+      <div class="finder-step" id="step-addrecipe">
+        <h2 class="finder-question" id="addrecipe-heading">Write a Drink</h2>
+        <p class="finder-subtitle">Only the first three are required.</p>
+
+        <label class="rf-label" for="rf-name">Name</label>
+        <input type="text" id="rf-name" class="rf-input" placeholder="What do you call it?" autocomplete="off">
+
+        <label class="rf-label" for="rf-category">Base spirit</label>
+        <select id="rf-category" class="rf-input rf-select"></select>
+
+        <label class="rf-label" for="rf-ingredients">Ingredients <span class="rf-hint">one per line</span></label>
+        <textarea id="rf-ingredients" class="rf-input rf-textarea" rows="5" placeholder="2 oz bourbon&#10;0.75 oz fresh lemon juice&#10;0.5 oz honey syrup"></textarea>
+
+        <label class="rf-label" for="rf-method">How to make it</label>
+        <input type="text" id="rf-method" class="rf-input" placeholder="Shake, strain" autocomplete="off">
+
+        <label class="rf-label" for="rf-glass">Glass</label>
+        <input type="text" id="rf-glass" class="rf-input" placeholder="Coupe" autocomplete="off">
+
+        <label class="rf-label">Vibe <span class="rf-hint">up to three</span></label>
+        <div class="rf-chips" id="rf-moods"></div>
+
+        <label class="rf-label" for="rf-season">Season</label>
+        <select id="rf-season" class="rf-input rf-select"></select>
+
+        <label class="rf-label" for="rf-notes">Notes <span class="rf-hint">optional</span></label>
+        <textarea id="rf-notes" class="rf-input rf-textarea" rows="2" placeholder="Anything worth remembering about it"></textarea>
+
+        <p class="rf-error" id="rf-error"></p>
+        <button class="finder-btn primary" style="width:100%" onclick="finder.saveRecipe()">Save Drink</button>
+        <button class="finder-btn ghost" style="margin-top:8px;" onclick="finder.openMyRecipes()">Cancel</button>
       </div>
 
       <!-- Bar Check -->

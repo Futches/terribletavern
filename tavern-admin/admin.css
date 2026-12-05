@@ -416,3 +416,64 @@ body {
 }
 .custom-chip-menu-btn:hover { background: rgba(245,230,211,0.08); }
 .custom-chip-menu-btn.delete { color: #e57373; }
+
+/* ── Writing your own drinks ───────────────────────────────────────── */
+.rf-label {
+  display: block;
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  color: var(--color-rust);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin: 18px 0 6px;
+}
+.rf-hint {
+  color: #777;
+  text-transform: none;
+  letter-spacing: 0.04em;
+}
+.rf-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  background: rgba(245, 230, 211, 0.06);
+  border: 1px solid rgba(245, 230, 211, 0.2);
+  border-radius: 8px;
+  color: var(--color-cream);
+  font-family: 'Cinzel', serif;
+  font-size: 0.9rem;
+  outline: none;
+  -webkit-appearance: none;
+}
+.rf-input:focus { border-color: var(--color-rust); }
+.rf-input::placeholder { color: #666; }
+.rf-textarea { resize: vertical; line-height: 1.6; }
+.rf-select { appearance: none; cursor: pointer; }
+.rf-select option { background: #1a1a1a; color: var(--color-cream); }
+
+.rf-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.rf-chip {
+  padding: 8px 14px;
+  border-radius: 20px;
+  border: 1px solid rgba(245, 230, 211, 0.18);
+  background: rgba(245, 230, 211, 0.04);
+  color: #999;
+  font-family: 'Cinzel', serif;
+  font-size: 0.75rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: all 0.15s;
+}
+.rf-chip.selected {
+  background: rgba(216, 67, 21, 0.2);
+  border-color: var(--color-rust);
+  color: var(--color-cream);
+}
+.rf-error {
+  font-family: 'Cinzel', serif;
+  font-size: 0.82rem;
+  color: #e57373;
+  min-height: 20px;
+  margin: 14px 0 4px;
+}
+

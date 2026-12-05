@@ -493,5 +493,125 @@ const adminApp = (() => {
 
   init().catch(console.error);
 
-  return { connect, showQR, showAdmin, publish, clearAll, resetSetup, copyToken };
+  // ── Adding a drink to the master database ─────────────────────────────
+  const RECIPE_FILE = 'data/cocktails.json';
+  const SPIRIT_CATEGORIES = ['Whiskey / Bourbon / Rye','Tequila / Mezcal','Gin','Rum','Vodka',
+                             'Spritz / Sparkling','Amaro / Bitter-Forward','Brandy / Cognac'];
+  const RECIPE_MOODS = ['Refreshing','Celebratory','Porch Sipper','Date Night','Cozy','Adventurous',
+                        'Contemplative','Nightcap','Crowd Pleaser','Campfire','Dessert',
+                        'Day Drinking','Tailgating','Venting','Holiday Specials'];
+  const RECIPE_SEASONS = ['All-Season','Winter','Spring','Summer','Fall'];
+  let recipePickedMoods = new Set();
+
+  function showRecipes() {
+    document.getElementById('ar-category').innerHTML =
+      SPIRIT_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+    document.getElementById('ar-season').innerHTML =
+      RECIPE_SEASONS.map(s => `<option value="${s}">${s}</option>`).join('');
+    recipePickedMoods = new Set();
+    const chips = document.getElementById('ar-moods');
+    chips.innerHTML = '';
+    RECIPE_MOODS.forEach(m => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'rf-chip'; b.textContent = m;
+      b.addEventListener('click', () => {
+        if (recipePickedMoods.has(m)) { recipePickedMoods.delete(m); b.classList.remove('selected'); }
+        else if (recipePickedMoods.size < 3) { recipePickedMoods.add(m); b.classList.add('selected'); }
+      });
+      chips.appendChild(b);
+    });
+    ['ar-name','ar-ingredients','ar-method','ar-glass','ar-notes','ar-attribution','ar-paste']
+      .forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('ar-error').textContent = '';
+    document.getElementById('ar-paste-msg').textContent = '';
+    showScreen('screen-recipe');
+  }
+
+  // A guest's share text carries a TTDRINK1: payload; pull it out and fill the form.
+  function decodeSubmission() {
+    const msg = document.getElementById('ar-paste-msg');
+    const raw = document.getElementById('ar-paste').value;
+    const m = raw.match(/TTDRINK1:([A-Za-z0-9+/=]+)/);
+    if (!m) { msg.textContent = 'No submission found in that text.'; return; }
+    let r;
+    try { r = JSON.parse(decodeURIComponent(escape(atob(m[1])))); }
+    catch(e) { msg.textContent = 'That submission is damaged — ask them to resend.'; return; }
+    if (!r || !r.name || !r.ingredients) { msg.textContent = 'That submission is missing a name or ingredients.'; return; }
+
+    document.getElementById('ar-name').value = r.name || '';
+    if (SPIRIT_CATEGORIES.includes(r.category)) document.getElementById('ar-category').value = r.category;
+    document.getElementById('ar-ingredients').value =
+      String(r.ingredients).split(/,(?![^(]*\))/).map(s => s.trim()).filter(Boolean).join('\n');
+    document.getElementById('ar-method').value = r.method || '';
+    document.getElementById('ar-glass').value = r.glass || '';
+    document.getElementById('ar-notes').value = r.notes || '';
+    if (RECIPE_SEASONS.includes(r.season)) document.getElementById('ar-season').value = r.season;
+    recipePickedMoods = new Set((r.moods || []).filter(x => RECIPE_MOODS.includes(x)).slice(0, 3));
+    document.querySelectorAll('#ar-moods .rf-chip').forEach(b =>
+      b.classList.toggle('selected', recipePickedMoods.has(b.textContent)));
+    msg.textContent = `Loaded "${r.name}" — review it, add a credit, then add it to the book.`;
+  }
+
+  async function saveToBook() {
+    const err = document.getElementById('ar-error');
+    const btn = document.getElementById('ar-save-btn');
+    const name = document.getElementById('ar-name').value.trim();
+    const lines = document.getElementById('ar-ingredients').value
+      .split('\n').map(s => s.trim()).filter(Boolean);
+
+    if (!name) { err.textContent = 'Give it a name.'; return; }
+    if (!lines.length) { err.textContent = 'Add at least one ingredient.'; return; }
+    if (cocktails.some(d => d.name.toLowerCase() === name.toLowerCase())) {
+      err.textContent = `"${name}" is already in the book.`; return;
+    }
+
+    const moods = recipePickedMoods.size ? [...recipePickedMoods] : ['Crowd Pleaser'];
+    const category = document.getElementById('ar-category').value;
+    const drink = {
+      name, category, spirits: category,
+      ingredients: lines.join(', '),
+      method: document.getElementById('ar-method').value.trim(),
+      glass: document.getElementById('ar-glass').value.trim(),
+      notes: document.getElementById('ar-notes').value.trim(),
+      season: document.getElementById('ar-season').value,
+      sequence: 'Any Time',
+      moods, primary_mood: moods[0], mood_score: 4,
+      attribution: document.getElementById('ar-attribution').value.trim()
+    };
+
+    err.textContent = '';
+    btn.textContent = 'Adding…'; btn.disabled = true;
+    try {
+      // Re-read before writing so a drink added elsewhere is not overwritten.
+      const cur = await fetch(`${GITHUB_API}/repos/${REPO}/contents/${RECIPE_FILE}?ref=${BRANCH}`,
+                              { headers: ghHeaders() });
+      if (!cur.ok) throw new Error('read');
+      const meta = await cur.json();
+      const book = JSON.parse(decodeURIComponent(escape(atob(meta.content.replace(/\n/g, '')))));
+      if (book.some(d => d.name.toLowerCase() === name.toLowerCase())) throw new Error('duplicate');
+      book.push(drink);
+
+      const put = await fetch(`${GITHUB_API}/repos/${REPO}/contents/${RECIPE_FILE}`, {
+        method: 'PUT', headers: ghHeaders(),
+        body: JSON.stringify({
+          message: `Add ${name} to the book`,
+          content: btoa(unescape(encodeURIComponent(JSON.stringify(book, null, 2)))),
+          branch: BRANCH, sha: meta.sha
+        })
+      });
+      if (!put.ok) throw new Error('write');
+
+      cocktails = book;
+      btn.textContent = `✓ Added — live in ~1 min`;
+      setTimeout(() => { btn.textContent = 'Add to the Book'; btn.disabled = false; showRecipes(); }, 2500);
+    } catch(e) {
+      err.textContent = e.message === 'duplicate'
+        ? 'Someone just added a drink by that name. Pick another.'
+        : 'Could not reach GitHub — check your connection and try again.';
+      btn.textContent = 'Add to the Book'; btn.disabled = false;
+    }
+  }
+
+  return { connect, showQR, showAdmin, publish, clearAll, resetSetup, copyToken,
+           showRecipes, decodeSubmission, saveToBook };
 })();

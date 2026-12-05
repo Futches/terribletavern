@@ -1260,3 +1260,102 @@
     line-height: 1.5;
   }
 }
+
+/* ── Writing your own drinks ───────────────────────────────────────── */
+.rf-label {
+  display: block;
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  color: var(--color-rust);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin: 18px 0 6px;
+}
+.rf-hint {
+  color: #777;
+  text-transform: none;
+  letter-spacing: 0.04em;
+}
+.rf-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  background: rgba(245, 230, 211, 0.06);
+  border: 1px solid rgba(245, 230, 211, 0.2);
+  border-radius: 8px;
+  color: var(--color-cream);
+  font-family: 'Cinzel', serif;
+  font-size: 0.9rem;
+  outline: none;
+  -webkit-appearance: none;
+}
+.rf-input:focus { border-color: var(--color-rust); }
+.rf-input::placeholder { color: #666; }
+.rf-textarea { resize: vertical; line-height: 1.6; }
+.rf-select { appearance: none; cursor: pointer; }
+.rf-select option { background: #1a1a1a; color: var(--color-cream); }
+
+.rf-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.rf-chip {
+  padding: 8px 14px;
+  border-radius: 20px;
+  border: 1px solid rgba(245, 230, 211, 0.18);
+  background: rgba(245, 230, 211, 0.04);
+  color: #999;
+  font-family: 'Cinzel', serif;
+  font-size: 0.75rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: all 0.15s;
+}
+.rf-chip.selected {
+  background: rgba(216, 67, 21, 0.2);
+  border-color: var(--color-rust);
+  color: var(--color-cream);
+}
+.rf-error {
+  font-family: 'Cinzel', serif;
+  font-size: 0.82rem;
+  color: #e57373;
+  min-height: 20px;
+  margin: 14px 0 4px;
+}
+
+.myrecipe-card {
+  background: rgba(245, 230, 211, 0.05);
+  border: 1px solid rgba(245, 230, 211, 0.12);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+.myrecipe-name {
+  font-family: 'Cinzel', serif;
+  font-size: 0.95rem;
+  color: var(--color-cream);
+}
+.myrecipe-meta {
+  font-family: 'Cinzel', serif;
+  font-size: 0.75rem;
+  color: #999;
+  line-height: 1.4;
+  margin-top: 3px;
+}
+.myrecipe-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.myrecipe-btn {
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  color: #aaa;
+  background: none;
+  border: 1px solid #444;
+  border-radius: 4px;
+  padding: 6px 10px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.myrecipe-btn:active { color: var(--color-cream); border-color: var(--color-rust); }
+.myrecipe-btn.delete { color: #e57373; border-color: rgba(229,115,115,0.4); }
