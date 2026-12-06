@@ -168,6 +168,27 @@ const finder = (() => {
   // family substitutes for.
   const NOT_A_BASE_SPIRIT = ['sloe gin'];
 
+  // Recipes often name a category where the bar lists a product: "2 dashes
+  // bitters" when the shelf holds Angostura, "soda" when it holds Club Soda.
+  // Deliberately narrow — only a recipe naming the bare category counts, so
+  // owning sweet vermouth never passes for the dry vermouth a recipe asked for.
+  function familyCovers(lower) {
+    const bare = stripQuantity(lower).replace(/[^a-z\s]/g, '').trim();
+    if (!bare || bare.indexOf(' ') !== -1) return false;
+    try {
+      for (const tier of Object.values(barIngredients)) {
+        if (!tier.categories) continue;
+        for (const items of Object.values(tier.categories)) {
+          for (const item of items) {
+            if (!item.family || !myBar.has(item.name)) continue;
+            if (item.family.includes(bare)) return true;
+          }
+        }
+      }
+    } catch(e) { /* treated as not covered */ }
+    return false;
+  }
+
   // Which families the bar currently covers, e.g. Set{'gin','rum'}.
   function ownedBaseSpirits() {
     const owned = new Set();
@@ -228,6 +249,11 @@ const finder = (() => {
       if (keywordMatches(custom.name.toLowerCase(), lower)) matchedSpecific = true;
     }
     if (matchedSpecific) return { via: 'exact' };
+    // "bitters" when you own Angostura: you can pour it, no guidance needed.
+    if (familyCovers(lower)) return { via: 'exact' };
+    // Sloe gin only looks like gin. Owning London Dry is not owning it, and
+    // pouring one for the other ruins the drink — so no family claim either.
+    if (NOT_A_BASE_SPIRIT.some(x => keywordMatches(x, lower))) return { via: null };
     if (familyWord) {
       return namesSpecificBottle(lower, familyWord)
         ? { via: 'base', base: familyWord }
@@ -236,7 +262,6 @@ const finder = (() => {
 
     // Nothing matched by name — the bar may still cover the family under another
     // bottle, e.g. "coconut rum" when all you own is White Rum.
-    if (NOT_A_BASE_SPIRIT.some(x => keywordMatches(x, lower))) return { via: null };
     const owned = ownedBaseSpirits();
     for (const word of BASE_SPIRITS) {
       if (!keywordMatches(word, lower)) continue;

@@ -70,12 +70,18 @@
           "name": "Lemons",
           "match": [
             "lemon"
+          ],
+          "family": [
+            "citrus"
           ]
         },
         {
           "name": "Limes",
           "match": [
             "lime"
+          ],
+          "family": [
+            "citrus"
           ]
         },
         {
@@ -83,6 +89,9 @@
           "match": [
             "orange juice",
             "orange"
+          ],
+          "family": [
+            "citrus"
           ]
         }
       ],
@@ -112,6 +121,9 @@
           "match": [
             "angostura",
             "aromatic bitters"
+          ],
+          "family": [
+            "bitters"
           ]
         }
       ],
@@ -122,6 +134,9 @@
             "club soda",
             "soda water",
             "sparkling water"
+          ],
+          "family": [
+            "soda"
           ]
         },
         {
@@ -272,12 +287,18 @@
             "vermouth di torino",
             "carpano",
             "dolin rouge"
+          ],
+          "family": [
+            "vermouth"
           ]
         },
         {
           "name": "Dry Vermouth",
           "match": [
             "dry vermouth"
+          ],
+          "family": [
+            "vermouth"
           ]
         },
         {
@@ -295,6 +316,9 @@
           "name": "Peychaud's Bitters",
           "match": [
             "peychaud"
+          ],
+          "family": [
+            "bitters"
           ]
         },
         {
@@ -634,42 +658,63 @@
           "name": "Amaro Montenegro",
           "match": [
             "montenegro"
+          ],
+          "family": [
+            "amaro"
           ]
         },
         {
           "name": "Amaro Nonino",
           "match": [
             "nonino"
+          ],
+          "family": [
+            "amaro"
           ]
         },
         {
           "name": "Amaro Averna",
           "match": [
             "averna"
+          ],
+          "family": [
+            "amaro"
           ]
         },
         {
           "name": "Cynar",
           "match": [
             "cynar"
+          ],
+          "family": [
+            "amaro"
           ]
         },
         {
           "name": "Cardamaro",
           "match": [
             "cardamaro"
+          ],
+          "family": [
+            "amaro"
           ]
         },
         {
           "name": "Amaro Meletti",
           "match": [
             "meletti"
+          ],
+          "family": [
+            "amaro"
           ]
         },
         {
           "name": "Amaro Ciociaro",
           "match": [
             "ciociaro"
+          ],
+          "family": [
+            "amaro"
           ]
         },
         {
@@ -677,12 +722,18 @@
           "match": [
             "dell'etna",
             "etna"
+          ],
+          "family": [
+            "amaro"
           ]
         },
         {
           "name": "Amaro Nardini",
           "match": [
             "nardini"
+          ],
+          "family": [
+            "amaro"
           ]
         },
         {
@@ -1010,6 +1061,9 @@
             "dolin blanc",
             "cocchi bianco",
             "white vermouth"
+          ],
+          "family": [
+            "vermouth"
           ]
         },
         {
@@ -1213,6 +1267,9 @@
           "name": "Cinnamon Syrup",
           "match": [
             "cinnamon syrup"
+          ],
+          "family": [
+            "cinnamon"
           ]
         },
         {
@@ -1509,6 +1566,9 @@
             "cinnamon stick",
             "ground cinnamon",
             "cinnamon bark"
+          ],
+          "family": [
+            "cinnamon"
           ]
         },
         {
