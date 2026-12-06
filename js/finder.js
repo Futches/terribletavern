@@ -725,7 +725,8 @@ const finder = (() => {
       badge.innerHTML = '<span class="makeable-check">✓</span> Makeable';
     } else if (barIsSetUp) {
       badge.className = 'makeable-badge missing';
-      badge.innerHTML = `<span class="makeable-check unmakeable">✗</span> Missing: ${missing.join(', ')}`;
+      const shortOf = missing.map(stripQuantity).join(', ');
+      badge.innerHTML = `<span class="makeable-check unmakeable">✗</span> Missing: ${shortOf}`;
     } else {
       badge.className = '';
       badge.innerHTML = '';
