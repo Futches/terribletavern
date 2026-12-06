@@ -1406,8 +1406,15 @@
 
 /* Add a drink to a finished menu — reuses the substitution modal's shell
    and the search list's rows, so only the row layout is new here. */
-#menu-add-box { max-width: 440px; }
-#menu-add-results { max-height: 46vh; overflow-y: auto; margin: 4px 0 14px; }
+#menu-add-box {
+  max-width: 440px;
+  /* The phone keyboard eats the lower half of the screen; cap the box and let
+     the results scroll inside it so Done stays reachable. */
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+}
+#menu-add-results { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 4px 0 14px; }
 .menu-add-row {
   display: flex;
   align-items: center;

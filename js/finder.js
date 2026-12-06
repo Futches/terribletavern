@@ -450,6 +450,10 @@ const finder = (() => {
 
     let incoming = null;
 
+    // Anything already on the menu is not a replacement, however it got there.
+    const onMenu = new Set(lastMenu.flatMap(g => g.drinks.map(d => d.name)));
+    while (group.bench.length && onMenu.has(group.bench[0].name)) group.bench.shift();
+
     if (group.bench.length) {
       incoming = group.bench.shift();                    // next best still unseen
     } else {
@@ -504,14 +508,21 @@ const finder = (() => {
     if (!drink) return;
     if (lastMenu.some(g => g.drinks.some(d => d.name === name))) return;
 
-    const m = drinkMakeability(drink);
+    // Work the badge out exactly as the flow does, or a hand-added card
+    // disagrees with the ones beside it - with no bar set up the flow's cards
+    // all read as pourable and this one would read as short. Force eligible:
+    // asking for it by name is the decision, pourability is not the test.
     const dressed = Object.assign({}, drink, {
-      _menuEligibility: { eligible: true, makeable: m.makeable, substituted: false, missing: m.missing }
+      _menuEligibility: Object.assign({}, menuEligibility(drink), { eligible: true })
     });
 
     const group = lastMenu.find(g => g.category === drink.category);
     if (group) {
       group.drinks.push(dressed);
+      // It is on the menu now, so it must not also be waiting to be dealt by
+      // Replace - that put the same drink on twice.
+      group.bench = group.bench.filter(d => d.name !== name);
+      group.retired = group.retired.filter(d => d.name !== name);
     } else {
       // The section may never have existed, or may have been deleted. Put it
       // back where that spirit always sits rather than on the end.
@@ -546,8 +557,9 @@ const finder = (() => {
     const list = document.getElementById('menu-add-results');
     const msg = document.getElementById('menu-add-msg');
     list.innerHTML = '';
+    msg.textContent = '';
     const q = query.trim().toLowerCase();
-    if (q.length < 2) { if (q.length === 0) msg.textContent = ''; return; }
+    if (q.length < 2) return;
 
     const onMenu = new Set(lastMenu.flatMap(g => g.drinks.map(d => d.name)));
     const matches = cocktails.filter(d => d.name.toLowerCase().includes(q)).slice(0, 15);
@@ -761,7 +773,7 @@ const finder = (() => {
      'Any fresh chile, sliced and muddled to taste - start with less than you think.'],
     [/(?<![a-z])(brine)(?![a-z])/i,
      'Olive or pickle brine, or a pinch of salt dissolved in a little water.'],
-    [/(?<![a-z])(passion ?fruit|grapefruit|hibiscus|cranberry|pomegranate|yuzu|rhubarb|mango|banana|coconut|lychee|guava|papaya|apricot|plum|fig|peach|pear|apple|berry|berries|strawberr|raspberr|blackberr|blueberr|cherry|melon|watermelon|pineapple|carrot|beet|cucumber|tomato|orange|lemon|lime)(?![a-z])/i,
+    [/(?<![a-z])(passion ?fruit|grapefruit|hibiscus|cranberry|pomegranate|yuzu|rhubarb|mango|banana|coconut|lychee|guava|papaya|apricot|plum|fig|peach|pear|apple|berr(?:y|ies)|strawberr(?:y|ies)|raspberr(?:y|ies)|blackberr(?:y|ies)|blueberr(?:y|ies)|cherr(?:y|ies)|melon|watermelon|pineapple|carrot|beet|cucumber|tomato|orange|lemon|lime)(?![a-z])/i,
      'Another fruit of similar sweetness and acidity - fresh, as juice, or muddled with a little sugar.'],
     [/(?<![a-z])(liqueur|liquor|cr[eè]me de|schnapps|aperitivo|apertivo|aperitif|amaro|vermouth|suze|passoa|cappelletti|italicus|cocchi|averna|montenegro|nonino|ciociaro|china china|gentian|becherovka|strega|galliano|ancho reyes|genepy|kummel|k[üu]mmel|elderflower|combier|curacao|triple sec|maraschino|sambuca|anisette)(?![a-z])/i,
      'No direct stand-in. Another liqueur of similar sweetness and character, or leave it out for a drier drink.'],
@@ -1829,7 +1841,7 @@ const finder = (() => {
   // Bumped with every change to this file, shown at the foot of Help. The
   // site is served with cache-control: max-age=600 and no revalidation, so a
   // phone can run an old copy for a while - this says which one it has.
-  const BUILD = '2026-12-06i';
+  const BUILD = '2026-12-06j';
 
   function openHelp() {
     const b = document.getElementById('finder-build');
