@@ -247,7 +247,7 @@ const finder = (() => {
   function ingredientMatch(ingStr) {
     if (myBar.size === 0 && customBar.length === 0) return { via: 'exact' };
     const lower = ingStr.toLowerCase();
-    // Ice never counts against you; the "No this?" note still offers guidance.
+    // Ice never counts against you; the Note button still offers guidance.
     if (isIceFormat(lower)) return { via: 'exact' };
 
     // Owning generic "Gin" matches the word gin inside "Hendrick's Neptunia gin",
@@ -760,7 +760,7 @@ const finder = (() => {
       if (sub || needsSub) {
         const btn = document.createElement('button');
         btn.className = 'sub-toggle' + (needsSub ? ' needs-sub' : '');
-        btn.textContent = needsSub ? 'Use what you have' : 'No this?';
+        btn.textContent = needsSub ? 'Use what you have' : 'Note';
         btn.addEventListener('click', () => openNoThisModal(ing, sub, needsSub ? match.base : null));
         row.appendChild(btn);
       }

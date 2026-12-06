@@ -1006,9 +1006,9 @@
 .sub-toggle {
   font-family: 'Cinzel', serif;
   font-size: 0.7rem;
-  color: #666;
+  color: var(--color-cream);
   background: none;
-  border: 1px solid #444;
+  border: 1px solid #555;
   border-radius: 4px;
   padding: 4px 8px;
   cursor: pointer;
