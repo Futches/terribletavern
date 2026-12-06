@@ -607,19 +607,96 @@ const finder = (() => {
   const subWordRe = kw =>
     new RegExp(`(?<![a-z])${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![a-z])`, 'i');
   const byLengthDesc = o => Object.keys(o).filter(k => k[0] !== '_').sort((a, b) => b.length - a.length);
+  const subWordReD = kw => subWordRe(deaccent(kw));
+
+  // Every bottle the bar knows declares its family. If that family has advice,
+  // a named bottle inherits it - Calvados is a brandy, so the brandy note
+  // applies. No second list to maintain; this is data the bar already holds.
+  function familySubFromBar(lower) {
+    try {
+      for (const tier of Object.values(barIngredients)) {
+        if (!tier.categories) continue;
+        for (const items of Object.values(tier.categories)) {
+          for (const item of items) {
+            if (!item.base || !item.match) continue;
+            if (!item.match.some(kw => keywordMatches(kw, lower))) continue;
+            for (const b of item.base) {
+              const fam = b === 'whisky' ? 'whiskey' : b;
+              if (substitutions[fam]) return substitutions[fam];
+            }
+          }
+        }
+      }
+    } catch(e) { /* no family advice */ }
+    return null;
+  }
+
+  // Last resort, shaped by what kind of ingredient it is. The rule is that a
+  // drink we have already told you is short something must always offer a way
+  // forward, so this never returns nothing. Ordered: the first match wins.
+  const GENERIC_SUBS = [
+    [/(?<![a-z])bitters(?![a-z])/i,
+     'Any aromatic bitters will stand in, or leave them out - bitters season a drink rather than build it.'],
+    [/(?<![a-z])(cider)(?![a-z])/i,
+     'Apple juice with a pinch of cinnamon and allspice gets you close.'],
+    [/(?<![a-z])(syrup|cordial|sherbet|oleo|grenadine|orgeat|falernum|honey|agave|demerara|maple|molasses)(?![a-z])/i,
+     'Simple syrup carries the sweetness - equal parts sugar and hot water. For the flavour, muddle or steep the fresh ingredient into it, or accept a plainer drink.'],
+    [/(?<![a-z])(juice|nectar|pur[ée]e|puree|pulp)(?![a-z])/i,
+     'Another juice of similar sweetness and tartness, or the fresh fruit muddled with a little sugar.'],
+    [/(?<![a-z])(egg|aquafaba)(?![a-z])/i,
+     'Aquafaba - the water from a tin of chickpeas - foams the same way. About 0.75 oz per egg white.'],
+    [/(?<![a-z])(cream|milk|half and half|foam|dairy)(?![a-z])/i,
+     'Any dairy of similar richness: heavy cream, half and half, or oat milk for something lighter.'],
+    [/(?<![a-z])(tea|coffee|espresso|cold brew)(?![a-z])/i,
+     'Brew it strong and chill it. Any strong coffee or tea you already have will carry the drink.'],
+    [/(?<![a-z])(tincture|mist|rinse|spritz|smoke|essence|dust)(?![a-z])/i,
+     'This is a finishing technique more than an ingredient - skip it and the drink still works.'],
+    [/(?<![a-z])(mint|basil|sage|rosemary|thyme|tarragon|shiso|cilantro|herb|leaf|leaves|sprig)(?![a-z])/i,
+     'Another soft herb, or leave it out - this is aroma rather than structure.'],
+    [/(?<![a-z])(salt|pepper|nutmeg|cinnamon|clove|cloves|anise|cardamom|allspice|spice|powder)(?![a-z])/i,
+     'Any warm baking spice gets you close, or leave it off - it is a finishing touch.'],
+    [/(?<![a-z])(champagne|prosecco|cava|sparkling|wine|sherry|port|sake|madeira|lambrusco|lillet|tio pepe|oloroso|fino|amontillado|manzanilla)(?![a-z])/i,
+     'Any dry sparkling wine covers the fizz. For a fortified wine, another of similar sweetness.'],
+    [/(?<![a-z])(cocoa|cacao|chocolate)(?![a-z])/i,
+     'Unsweetened cocoa powder, or a dash of chocolate bitters for the aroma without the sweetness.'],
+    [/(?<![a-z])(ginger)(?![a-z])/i,
+     'Fresh ginger muddled in, or ginger beer or ale for the same heat and sweetness.'],
+    [/(?<![a-z])(vanilla|vanille)(?![a-z])/i,
+     'A few drops of vanilla extract, or vanilla syrup if you have it.'],
+    [/(?<![a-z])(chile|chilli|chili|habanero|jalapen[oñ]o|serrano|cayenne)(?![a-z])/i,
+     'Any fresh chile, sliced and muddled to taste - start with less than you think.'],
+    [/(?<![a-z])(brine)(?![a-z])/i,
+     'Olive or pickle brine, or a pinch of salt dissolved in a little water.'],
+    [/(?<![a-z])(passion ?fruit|grapefruit|hibiscus|cranberry|pomegranate|yuzu|rhubarb|mango|banana|coconut|lychee|guava|papaya|apricot|plum|fig|peach|pear|apple|berry|berries|strawberr|raspberr|blackberr|blueberr|cherry|melon|watermelon|pineapple|carrot|beet|cucumber|tomato|orange|lemon|lime)(?![a-z])/i,
+     'Another fruit of similar sweetness and acidity - fresh, as juice, or muddled with a little sugar.'],
+    [/(?<![a-z])(liqueur|liquor|cr[eè]me de|schnapps|aperitivo|apertivo|aperitif|amaro|vermouth|suze|passoa|cappelletti|italicus|cocchi|averna|montenegro|nonino|ciociaro|china china|gentian|becherovka|strega|galliano|ancho reyes|genepy|kummel|k[üu]mmel|elderflower|combier|curacao|triple sec|maraschino|sambuca|anisette)(?![a-z])/i,
+     'No direct stand-in. Another liqueur of similar sweetness and character, or leave it out for a drier drink.'],
+  ];
+  const GENERIC_FALLBACK =
+    'No stand-in on file for this one. Leaving it out gives a simpler drink - or tap Find Alternative for something you can pour tonight.';
+
+  function genericSub(ingStr) {
+    const lower = deaccent(ingStr.toLowerCase());
+    for (const [re, advice] of GENERIC_SUBS) {
+      if (re.test(lower)) return advice;
+    }
+    return GENERIC_FALLBACK;
+  }
+
+  const deaccent = str => str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
   function lookupSub(ingredient) {
-    const lower = ingredient.toLowerCase().replace(/^\d[\d./ ]*oz\s*/i, '').replace(/fresh\s+/i, '').trim();
+    const lower = deaccent(ingredient.toLowerCase()).replace(/^\d[\d./ ]*oz\s*/i, '').replace(/fresh\s+/i, '').trim();
     for (const key of byLengthDesc(substitutions)) {
-      if (subWordRe(key).test(lower)) return substitutions[key];
+      if (subWordReD(key).test(lower)) return substitutions[key];
     }
     // A recipe names a bottle where the advice is filed under its category:
     // "Laphroaig 10yr" has no note of its own, but scotch does. Only reached
     // when nothing above matched, so a specific note always wins.
     for (const brand of byLengthDesc(brandFamilies)) {
-      if (subWordRe(brand).test(lower)) return substitutions[brandFamilies[brand]] || null;
+      if (subWordReD(brand).test(lower)) return substitutions[brandFamilies[brand]] || null;
     }
-    return null;
+    return familySubFromBar(lower);
   }
 
   function renderResult() {
@@ -659,9 +736,13 @@ const finder = (() => {
     list.innerHTML = '';
 
     ingredients.forEach(ing => {
-      const sub = lookupSub(ing);
       const match = ingredientMatch(ing);
       const have = match.via !== null;
+      // If we have told someone a drink is short this ingredient, we owe them
+      // a way forward. A written note if there is one, otherwise advice shaped
+      // by what kind of ingredient it is. Anything already on the shelf only
+      // gets a button when a real note exists - no filler on rows you can pour.
+      const sub = lookupSub(ing) || ((barIsSetUp && !have) ? genericSub(ing) : null);
       const li = document.createElement('li');
       li.className = 'ingredient-item';
 
