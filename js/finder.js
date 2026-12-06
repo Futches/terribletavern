@@ -496,6 +496,84 @@ const finder = (() => {
     renderMenu(lastMenu);
   }
 
+  // Adding by name is a deliberate choice, so the drink goes on whether or not
+  // the bar can pour it. The badge still says what is short, same as any other
+  // card the menu padded in.
+  function addDrinkToMenu(name) {
+    const drink = cocktails.find(d => d.name === name);
+    if (!drink) return;
+    if (lastMenu.some(g => g.drinks.some(d => d.name === name))) return;
+
+    const m = drinkMakeability(drink);
+    const dressed = Object.assign({}, drink, {
+      _menuEligibility: { eligible: true, makeable: m.makeable, substituted: false, missing: m.missing }
+    });
+
+    const group = lastMenu.find(g => g.category === drink.category);
+    if (group) {
+      group.drinks.push(dressed);
+    } else {
+      // The section may never have existed, or may have been deleted. Put it
+      // back where that spirit always sits rather than on the end.
+      const order = SPIRITS.filter(x => x.value !== null).map(x => x.value);
+      const fresh = { category: drink.category, drinks: [dressed], bench: [], retired: [] };
+      const at = lastMenu.findIndex(g => order.indexOf(g.category) > order.indexOf(drink.category));
+      if (at === -1) lastMenu.push(fresh); else lastMenu.splice(at, 0, fresh);
+    }
+
+    renderMenu(lastMenu);
+    // Redraw the list first so the one just added reads "On menu", then say so
+    // - the redraw clears the message, so the order matters.
+    onMenuAddSearch(document.getElementById('menu-add-input').value);
+    const msg = document.getElementById('menu-add-msg');
+    if (msg) msg.textContent = `${drink.name} added to ${drink.category}.`;
+  }
+
+  function openAddToMenu() {
+    const input = document.getElementById('menu-add-input');
+    input.value = '';
+    document.getElementById('menu-add-results').innerHTML = '';
+    document.getElementById('menu-add-msg').textContent = '';
+    document.getElementById('menu-add-modal').style.display = 'flex';
+    setTimeout(() => input.focus(), 50);
+  }
+
+  function closeAddToMenu() {
+    document.getElementById('menu-add-modal').style.display = 'none';
+  }
+
+  function onMenuAddSearch(query) {
+    const list = document.getElementById('menu-add-results');
+    const msg = document.getElementById('menu-add-msg');
+    list.innerHTML = '';
+    const q = query.trim().toLowerCase();
+    if (q.length < 2) { if (q.length === 0) msg.textContent = ''; return; }
+
+    const onMenu = new Set(lastMenu.flatMap(g => g.drinks.map(d => d.name)));
+    const matches = cocktails.filter(d => d.name.toLowerCase().includes(q)).slice(0, 15);
+    if (!matches.length) { msg.textContent = 'No drink by that name.'; return; }
+
+    matches.forEach(d => {
+      const li = document.createElement('li');
+      li.className = 'search-result-item menu-add-row';
+      const label = document.createElement('span');
+      label.className = 'menu-add-name';
+      label.innerHTML = `<span class="menu-add-drink"></span><span class="menu-add-cat"></span>`;
+      label.querySelector('.menu-add-drink').textContent = d.name;
+      label.querySelector('.menu-add-cat').textContent = d.category;
+      li.appendChild(label);
+
+      const btn = document.createElement('button');
+      btn.className = 'menu-card-btn';
+      const already = onMenu.has(d.name);
+      btn.textContent = already ? 'On menu' : 'Add';
+      btn.disabled = already;
+      if (!already) btn.addEventListener('click', () => addDrinkToMenu(d.name));
+      li.appendChild(btn);
+      list.appendChild(li);
+    });
+  }
+
   function flashNoReplacement(categoryName, slot) {
     const card = document.querySelector(
       `.menu-drink-card[data-cat="${CSS.escape(categoryName)}"][data-slot="${slot}"]`);
@@ -1169,7 +1247,7 @@ const finder = (() => {
     lastMenu = menu;
     const container = document.getElementById('menu-list');
     container.innerHTML = '';
-    const pdfBtn = document.querySelector('#step-menu .finder-btn.secondary');
+    const pdfBtn = document.getElementById('menu-pdf-btn');
     if (!menu.length) {
       container.innerHTML = '<p class="menu-empty-note">You\'ve taken everything off the menu. '
                           + 'Start Over to build a new one.</p>';
@@ -1751,7 +1829,7 @@ const finder = (() => {
   // Bumped with every change to this file, shown at the foot of Help. The
   // site is served with cache-control: max-age=600 and no revalidation, so a
   // phone can run an old copy for a while - this says which one it has.
-  const BUILD = '2026-12-06h';
+  const BUILD = '2026-12-06i';
 
   function openHelp() {
     const b = document.getElementById('finder-build');
@@ -1764,5 +1842,6 @@ const finder = (() => {
   }
 
   return { start, next, back, restart, share, openSearch, onSearch, openMyBar, saveMyBar, clearMyBar, useDefaultBar, stockMyBar, skipBarCheck, tavernBannerTap, closeTavernModal, returnToHomeBar, closeSubModal, openHelp, closeHelp, chooseMode, printMenu, setSearchMode, onFilterChange,
-           openMyRecipes, openAddRecipe, saveRecipe };
+           openMyRecipes, openAddRecipe, saveRecipe,
+           openAddToMenu, closeAddToMenu, onMenuAddSearch };
 })();

@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/styles.css?v=20261206h">
-  <link rel="stylesheet" href="finder.css?v=20261206h">
+  <link rel="stylesheet" href="../css/styles.css?v=20261206i">
+  <link rel="stylesheet" href="finder.css?v=20261206i">
 </head>
 <body class="finder-page">
 
@@ -89,6 +89,18 @@
       <div id="spirit-sub-title"></div>
       <div id="spirit-sub-content"></div>
       <button class="finder-btn secondary" onclick="finder.closeSubModal()">Close</button>
+    </div>
+  </div>
+
+  <!-- Add a drink to a finished menu -->
+  <div id="menu-add-modal" style="display:none;">
+    <div id="menu-add-box">
+      <div id="menu-add-title">Add to the Menu</div>
+      <input type="text" id="menu-add-input" class="search-input" placeholder="Start typing a drink name…"
+             oninput="finder.onMenuAddSearch(this.value)" autocomplete="off" autocorrect="off" spellcheck="false">
+      <p class="menu-add-msg" id="menu-add-msg"></p>
+      <ul class="search-results" id="menu-add-results"></ul>
+      <button class="finder-btn secondary" onclick="finder.closeAddToMenu()">Done</button>
     </div>
   </div>
 
@@ -277,7 +289,8 @@
         <h2 class="finder-question">Your Menu</h2>
         <p class="finder-subtitle">Tap any drink for the full recipe.</p>
         <div id="menu-list"></div>
-        <button class="finder-btn secondary" style="width:100%;margin-top:16px;" onclick="finder.printMenu()">PDF This Menu</button>
+        <button class="finder-btn secondary" style="width:100%;margin-top:16px;" onclick="finder.openAddToMenu()">Add a Drink to the Menu</button>
+        <button class="finder-btn secondary" id="menu-pdf-btn" style="width:100%;margin-top:16px;" onclick="finder.printMenu()">PDF This Menu</button>
         <button class="finder-btn ghost" style="margin-top:8px;" onclick="finder.restart()">Start Over</button>
       </div>
 
@@ -329,6 +342,6 @@
 
   <div id="print-menu-root"></div>
 
-  <script src="../js/finder.js?v=20261206h"></script>
+  <script src="../js/finder.js?v=20261206i"></script>
 </body>
 </html>
