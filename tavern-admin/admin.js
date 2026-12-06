@@ -10,6 +10,9 @@ let config = {};
 let barIngredients = {};
 let cocktails = [];
 let tonight = new Set();
+// What the published file held when we last read it. null = never read it,
+// so we have no idea what is live and must not overwrite it.
+let lastRead = null;
 let activeTier = 2;
 let adminCustomItems = []; // [{name, category}]
 let recipeIngIndex = [];
@@ -64,6 +67,7 @@ const adminApp = (() => {
     } catch(e) { tonight = new Set(); return; }
 
     tonight = new Set(decoded.items || []);
+    lastRead = { items: tonight.size, custom: (decoded.custom || []).length };
 
     // Custom bottles used to live only in this browser. Clear the browser
     // (Safari does it after about a week) and Publish would write an empty
@@ -449,10 +453,33 @@ const adminApp = (() => {
     if (el) el.textContent = tonight.size > 0 ? `${tonight.size} items` : '';
   }
 
+  // Publishing overwrites the live file outright. Two ways that goes wrong:
+  // the inventory never loaded (we would write an empty bar), or a cleared
+  // browser quietly dropped a pile of bottles. Neither should pass silently.
+  function publishWouldDestroy() {
+    if (!lastRead) {
+      return "Tonight's bar hasn't loaded yet, so publishing now would wipe it. Reload the page first.";
+    }
+    const lostItems = lastRead.items - tonight.size;
+    const lostCustom = lastRead.custom - adminCustomItems.length;
+    if (lostItems < 10 && lostCustom < 1) return null;
+    const bits = [];
+    if (lostItems > 0) bits.push(`${lostItems} ingredient${lostItems === 1 ? '' : 's'}`);
+    if (lostCustom > 0) bits.push(`${lostCustom} custom bottle${lostCustom === 1 ? '' : 's'}`);
+    return `This will remove ${bits.join(' and ')} from the published bar. Publish anyway?`;
+  }
+
   async function publish() {
     const btn = document.getElementById('publish-btn');
     const msg = document.getElementById('publish-msg');
     msg.textContent = '';
+
+    const warning = publishWouldDestroy();
+    if (warning) {
+      if (!lastRead) { msg.textContent = warning; return; }
+      if (!window.confirm(warning)) { msg.textContent = 'Nothing published.'; return; }
+    }
+
     btn.textContent = 'Publishing…';
     btn.disabled = true;
     try {
@@ -485,6 +512,9 @@ const adminApp = (() => {
 
       localStorage.setItem('terribleTavernBar', JSON.stringify([...tonight]));
       localStorage.setItem('terribleTavernCustomBar', JSON.stringify(adminCustomItems));
+      // This is the live state now, so a second publish this session compares
+      // against what we just wrote rather than re-warning about the same edit.
+      lastRead = { items: tonight.size, custom: adminCustomItems.length };
       msg.textContent = '';
       btn.textContent = '✓ Published! Live in ~1 min';
       setTimeout(() => { btn.textContent = 'Publish Tonight\'s Bar'; btn.disabled = false; }, 6000);
