@@ -13,6 +13,12 @@ let tonight = new Set();
 // What the published file held when we last read it. null = never read it,
 // so we have no idea what is live and must not overwrite it.
 let lastRead = null;
+// Why the last inventory read failed, surfaced on the page. An empty bar and
+// a bar we could not read look identical otherwise, which misled us once.
+let readError = null;
+// Bumped whenever admin.js changes, shown at the foot of the page so it is
+// possible to tell at a glance whether a phone is running the current file.
+const BUILD = '2026-12-06c';
 let activeTier = 2;
 let adminCustomItems = []; // [{name, category}]
 let recipeIngIndex = [];
@@ -61,11 +67,21 @@ const adminApp = (() => {
         `${GITHUB_API}/repos/${REPO}/contents/${FILE_PATH}?ref=${BRANCH}&t=${Date.now()}`,
         { headers: ghHeaders() }
       );
-      if (!r.ok) return;
+      if (!r.ok) {
+        readError = (r.status === 401 || r.status === 403)
+          ? 'GitHub rejected your token, so tonight\'s bar could not be loaded. Tap Reset Setup and paste a new one.'
+          : `Could not load tonight's bar - GitHub said ${r.status}. Reload the page before changing anything.`;
+        return;
+      }
       const d = await r.json();
       decoded = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\s/g, '')))));
-    } catch(e) { tonight = new Set(); return; }
+    } catch(e) {
+      readError = 'Could not reach GitHub to load tonight\'s bar. Check your connection and reload.';
+      tonight = new Set();
+      return;
+    }
 
+    readError = null;
     tonight = new Set(decoded.items || []);
     lastRead = { items: tonight.size, custom: (decoded.custom || []).length };
 
@@ -201,6 +217,10 @@ const adminApp = (() => {
     renderChipArea();
     updateCount();
     setupSearch();
+    const build = document.getElementById('admin-build');
+    if (build) build.textContent = 'build ' + BUILD;
+    const msg = document.getElementById('publish-msg');
+    if (msg && readError) msg.textContent = readError;
   }
 
   function setupSearch() {
