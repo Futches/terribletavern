@@ -52,6 +52,7 @@ const adminApp = (() => {
   }
 
   async function readCurrentInventory() {
+    let decoded = null;
     try {
       const r = await fetch(
         `${GITHUB_API}/repos/${REPO}/contents/${FILE_PATH}?ref=${BRANCH}&t=${Date.now()}`,
@@ -59,19 +60,25 @@ const adminApp = (() => {
       );
       if (!r.ok) return;
       const d = await r.json();
-      const decoded = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\s/g, '')))));
-      tonight = new Set(decoded.items || []);
-      // Custom bottles used to live only in this browser. Clear the browser
-      // (Safari does it after about a week) and Publish would write an empty
-      // list over the real one. Adopt what is published and keep anything
-      // added here that is not in it yet.
-      const published = (decoded.custom || []).filter(i => i && i.name && i.category && i.category !== 'undefined');
-      const seen = new Set(published.map(i => i.name.toLowerCase()));
+      decoded = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\s/g, '')))));
+    } catch(e) { tonight = new Set(); return; }
+
+    tonight = new Set(decoded.items || []);
+
+    // Custom bottles used to live only in this browser. Clear the browser
+    // (Safari does it after about a week) and Publish would write an empty
+    // list over the real one. Adopt what is published and keep anything
+    // added here that is not in it yet.
+    // Isolated on purpose: nothing in here may empty the inventory above.
+    try {
+      const named = i => i && i.name && i.category && i.category !== 'undefined';
+      const published = (decoded.custom || []).filter(named);
+      const seen = new Set(published.map(i => String(i.name).toLowerCase()));
       adminCustomItems = published.concat(
-        adminCustomItems.filter(i => !seen.has(i.name.toLowerCase()))
+        (adminCustomItems || []).filter(i => named(i) && !seen.has(String(i.name).toLowerCase()))
       );
       saveCustomItems();
-    } catch(e) { tonight = new Set(); }
+    } catch(e) { /* keep whatever custom list we already had */ }
   }
 
   function loadCustomItems() {
@@ -79,7 +86,9 @@ const adminApp = (() => {
   }
 
   function saveCustomItems() {
-    localStorage.setItem('tavernAdminCustom', JSON.stringify(adminCustomItems));
+    try {
+      localStorage.setItem('tavernAdminCustom', JSON.stringify(adminCustomItems));
+    } catch(e) { /* storage full or blocked; the list still works this session */ }
   }
 
   function allCategories() {
