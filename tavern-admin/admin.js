@@ -18,7 +18,7 @@ let lastRead = null;
 let readError = null;
 // Bumped whenever admin.js changes, shown at the foot of the page so it is
 // possible to tell at a glance whether a phone is running the current file.
-const BUILD = '2026-12-06c';
+const BUILD = '2026-12-06d';
 let activeTier = 2;
 let adminCustomItems = []; // [{name, category}]
 let recipeIngIndex = [];
@@ -62,26 +62,51 @@ const adminApp = (() => {
 
   async function readCurrentInventory() {
     let decoded = null;
+    readError = null;
     try {
       const r = await fetch(
         `${GITHUB_API}/repos/${REPO}/contents/${FILE_PATH}?ref=${BRANCH}&t=${Date.now()}`,
         { headers: ghHeaders() }
       );
       if (!r.ok) {
-        readError = (r.status === 401 || r.status === 403)
-          ? 'GitHub rejected your token, so tonight\'s bar could not be loaded. Tap Reset Setup and paste a new one.'
-          : `Could not load tonight's bar - GitHub said ${r.status}. Reload the page before changing anything.`;
-        return;
+        // Quote GitHub verbatim. 401 and 403 are not the same thing, and 403
+        // covers rate limits as well as bad scopes - guessing sent us in
+        // circles once already.
+        let detail = '';
+        try { detail = (await r.json()).message || ''; } catch(e) {}
+        const rate = r.headers.get('x-ratelimit-remaining');
+        readError =
+          r.status === 401
+            ? `GitHub says: "${detail || 'Bad credentials'}". The saved token is no longer valid - tap Reset Setup and paste a new one.`
+          : r.status === 403 && rate === '0'
+            ? 'GitHub is rate-limiting this token. Wait a few minutes and reload - nothing is wrong with your bar.'
+          : r.status === 403
+            ? `GitHub refused the token: "${detail}". It most likely needs the public_repo box ticked - tap Reset Setup and make a new one with it checked.`
+            : `Could not load tonight's bar - GitHub said ${r.status}${detail ? ': ' + detail : ''}.`;
+      } else {
+        const d = await r.json();
+        decoded = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\s/g, '')))));
       }
-      const d = await r.json();
-      decoded = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\s/g, '')))));
     } catch(e) {
-      readError = 'Could not reach GitHub to load tonight\'s bar. Check your connection and reload.';
-      tonight = new Set();
-      return;
+      readError = 'Could not reach GitHub to load tonight\'s bar.';
     }
 
-    readError = null;
+    // The inventory is a public file on the site itself, so showing the bar
+    // never really needed the token - only publishing does. If the API read
+    // failed for any reason, fall back to the published copy so the page
+    // still shows the real bar instead of an empty one.
+    if (!decoded) {
+      try {
+        const r2 = await fetch('../data/tavern-tonight.json?t=' + Date.now(), { cache: 'no-store' });
+        if (r2.ok) {
+          decoded = await r2.json();
+          readError = (readError || 'Could not read through GitHub.') +
+            ' Showing the published bar instead. You can look, but publishing will not work until the token is fixed.';
+        }
+      } catch(e2) { /* genuinely offline; fall through */ }
+    }
+    if (!decoded) { tonight = new Set(); return; }
+
     tonight = new Set(decoded.items || []);
     lastRead = { items: tonight.size, custom: (decoded.custom || []).length };
 
