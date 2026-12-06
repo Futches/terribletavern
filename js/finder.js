@@ -307,26 +307,40 @@ const finder = (() => {
     return { eligible: allSubbable, makeable: false, substituted: allSubbable, missing };
   }
 
-  function poolForCategory(category) {
+  // Builds a section's candidates in order of preference. It accumulates rather
+  // than stopping at the first non-empty attempt: a single in-season match used
+  // to end the search, which is how a holiday Gin section showed one drink while
+  // Figgin' Festive sat excluded for being tagged Fall.
+  function poolForCategory(category, minWanted) {
     const season = getSeason();
-    const attempts = [
+    const want = minWanted || 1;
+    // Season and occasion loosen to fill a thin section. The vibe does not:
+    // padding Holiday Specials with ordinary drinks put a Martini in the
+    // Christmas menu, which is the fault we fixed in the guided flow.
+    const keepingVibe = [
       { mood: state.mood, sequence: state.sequence, season: true },
       { mood: state.mood, sequence: [],             season: true },
       { mood: state.mood, sequence: state.sequence, season: false },
       { mood: state.mood, sequence: [],             season: false },
-      { mood: [],         sequence: [],             season: false },
     ];
-    for (const a of attempts) {
-      const pool = cocktails.filter(d => {
-        if (d.category !== category) return false;
+    const out = [];
+    const seen = new Set();
+    const gather = a => {
+      cocktails.forEach(d => {
+        if (d.category !== category || seen.has(d.name)) return;
         const seasonOk = !a.season || d.season === season || d.season === 'All-Season';
         const moodOk   = !a.mood.length     || a.mood.some(m => d.moods.includes(m));
         const seqOk    = !a.sequence.length || a.sequence.some(s => d.sequence === s || d.sequence === 'Any Time');
-        return seasonOk && moodOk && seqOk;
+        if (seasonOk && moodOk && seqOk) { seen.add(d.name); out.push(d); }
       });
-      if (pool.length > 0) return pool;
+    };
+    for (const a of keepingVibe) {
+      gather(a);
+      if (out.length >= want) return out;
     }
-    return [];
+    // Only when the chosen vibe has nothing at all in this spirit.
+    if (out.length === 0) gather({ mood: [], sequence: [], season: false });
+    return out;
   }
 
   function buildMenu() {
@@ -338,7 +352,7 @@ const finder = (() => {
 
     const menu = [];
     spiritsToUse.forEach(category => {
-      const pool = poolForCategory(category);
+      const pool = poolForCategory(category, perCap);
       const scored = pool
         .map(d => ({ d, elig: menuEligibility(d) }))
         .filter(x => x.elig.eligible)
@@ -346,11 +360,31 @@ const finder = (() => {
           if (a.elig.makeable !== b.elig.makeable) return (b.elig.makeable ? 1 : 0) - (a.elig.makeable ? 1 : 0);
           return b.d.mood_score - a.d.mood_score;
         });
-      if (scored.length === 0) return; // omit category — nothing makeable or easily substitutable
       const dress = x => Object.assign({}, x.d, { _menuEligibility: x.elig });
+      let ranked = scored.map(dress);
+
+      // Pourable drinks fill the slots first. If there are not enough — a
+      // curated list like Holiday Specials leans on eggnog and mulled wine, so
+      // almost nothing clears outright — top up with the nearest misses rather
+      // than hand back a bare section. Same ladder Replace uses, and the badge
+      // still says what is short.
+      if (ranked.length < perCap) {
+        const already = new Set(ranked.map(d => d.name));
+        const nearMisses = pool
+          .filter(d => !already.has(d.name))
+          .map(d => ({ d, miss: parseIngredients(d.ingredients).filter(i => !ingredientAvailable(i)) }))
+          .filter(x => x.miss.length)
+          .sort((a, b) => (a.miss.length - b.miss.length) || (b.d.mood_score - a.d.mood_score))
+          .map(x => Object.assign({}, x.d, {
+            _menuEligibility: { eligible: true, makeable: false, substituted: false, missing: x.miss }
+          }));
+        ranked = ranked.concat(nearMisses);
+      }
+
+      if (ranked.length === 0) return;  // nothing in this spirit fits at all
       // Keep the whole ranked list, not just what fits: Replace draws from the rest.
-      menu.push({ category, drinks: scored.slice(0, perCap).map(dress),
-                  bench: scored.slice(perCap).map(dress), retired: [] });
+      menu.push({ category, drinks: ranked.slice(0, perCap),
+                  bench: ranked.slice(perCap), retired: [] });
     });
     return menu;
   }
@@ -376,7 +410,7 @@ const finder = (() => {
         ...lastMenu.flatMap(g => g.drinks.map(d => d.name)),
         ...group.retired.map(d => d.name)
       ]);
-      const nextBest = poolForCategory(categoryName)
+      const nextBest = poolForCategory(categoryName, 99)
         .filter(d => !seen.has(d.name))
         .map(d => ({ d, miss: parseIngredients(d.ingredients).filter(i => !ingredientAvailable(i)) }))
         .filter(x => x.miss.length)
