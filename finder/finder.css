@@ -1167,9 +1167,16 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.menu-replace-btn {
-  align-self: flex-end;
+/* Delete on the left, Replace on the right, on one row under the drink. */
+.menu-card-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
   margin-top: 8px;
+  gap: 8px;
+}
+.menu-card-btn {
   padding: 5px 12px;
   background: none;
   border: 1px solid rgba(245, 230, 211, 0.22);
@@ -1183,9 +1190,14 @@
   -webkit-tap-highlight-color: transparent;
   transition: color 0.2s, border-color 0.2s;
 }
-.menu-replace-btn:hover,
-.menu-replace-btn:active { color: var(--color-cream); border-color: var(--color-rust); }
-.menu-replace-btn:disabled { color: #666; border-color: #333; cursor: default; }
+.menu-card-btn:hover,
+.menu-card-btn:active { color: var(--color-cream); border-color: var(--color-rust); }
+.menu-card-btn:disabled { color: #666; border-color: #333; cursor: default; }
+/* Delete removes the drink for good, so it reads cooler than Replace until touched. */
+.menu-delete-btn { color: #7d7d7d; }
+.menu-delete-btn:hover,
+.menu-delete-btn:active { color: var(--color-cream); border-color: #c0431a; }
+.menu-empty-note { color: #999; font-size: 0.85rem; line-height: 1.6; text-align: center; padding: 18px 4px; }
 .menu-drink-card:hover { border-color: rgba(245, 230, 211, 0.25); }
 .menu-drink-open:active { opacity: 0.7; }
 .menu-drink-name {

@@ -480,6 +480,22 @@ const finder = (() => {
     renderMenu(lastMenu);
   }
 
+  // Delete is not Replace: nothing comes in behind it, and the drink is gone
+  // for this menu. When a category empties its heading goes too - a "GIN" with
+  // nothing under it is a leftover, not an option.
+  function deleteMenuDrink(categoryName, slot) {
+    const gi = lastMenu.findIndex(g => g.category === categoryName);
+    if (gi === -1) return;
+    const group = lastMenu[gi];
+    const gone = group.drinks[slot];
+    if (!gone) return;
+    group.drinks.splice(slot, 1);
+    // It can still come back via Replace, so retire it rather than drop it.
+    group.retired.push(gone);
+    if (!group.drinks.length) lastMenu.splice(gi, 1);
+    renderMenu(lastMenu);
+  }
+
   function flashNoReplacement(categoryName, slot) {
     const card = document.querySelector(
       `.menu-drink-card[data-cat="${CSS.escape(categoryName)}"][data-slot="${slot}"]`);
@@ -1153,6 +1169,15 @@ const finder = (() => {
     lastMenu = menu;
     const container = document.getElementById('menu-list');
     container.innerHTML = '';
+    const pdfBtn = document.querySelector('#step-menu .finder-btn.secondary');
+    if (!menu.length) {
+      container.innerHTML = '<p class="menu-empty-note">You\'ve taken everything off the menu. '
+                          + 'Start Over to build a new one.</p>';
+      if (pdfBtn) pdfBtn.style.display = 'none';
+      results = [];
+      return;
+    }
+    if (pdfBtn) pdfBtn.style.display = '';
     const flat = [];
     menu.forEach(group => {
       const section = document.createElement('div');
@@ -1184,8 +1209,15 @@ const finder = (() => {
             <span class="menu-drink-name">${drink.name}</span>
             <span class="menu-drink-ingredients">${ingredientsLine}</span>
           </button>
-          <button class="menu-replace-btn" title="Show me a different one">Replace</button>`;
+          <div class="menu-card-actions">
+            <button class="menu-card-btn menu-delete-btn" title="Take this off the menu">Delete</button>
+            <button class="menu-card-btn menu-replace-btn" title="Show me a different one">Replace</button>
+          </div>`;
         card.querySelector('.menu-drink-open').addEventListener('click', () => openMenuDrink(idx));
+        card.querySelector('.menu-delete-btn').addEventListener('click', e => {
+          e.stopPropagation();
+          deleteMenuDrink(group.category, slot);
+        });
         card.querySelector('.menu-replace-btn').addEventListener('click', e => {
           e.stopPropagation();
           replaceMenuDrink(group.category, slot);
@@ -1719,7 +1751,7 @@ const finder = (() => {
   // Bumped with every change to this file, shown at the foot of Help. The
   // site is served with cache-control: max-age=600 and no revalidation, so a
   // phone can run an old copy for a while - this says which one it has.
-  const BUILD = '2026-12-06g';
+  const BUILD = '2026-12-06h';
 
   function openHelp() {
     const b = document.getElementById('finder-build');
