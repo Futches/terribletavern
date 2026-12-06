@@ -61,6 +61,16 @@ const adminApp = (() => {
       const d = await r.json();
       const decoded = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\s/g, '')))));
       tonight = new Set(decoded.items || []);
+      // Custom bottles used to live only in this browser. Clear the browser
+      // (Safari does it after about a week) and Publish would write an empty
+      // list over the real one. Adopt what is published and keep anything
+      // added here that is not in it yet.
+      const published = (decoded.custom || []).filter(i => i && i.name && i.category && i.category !== 'undefined');
+      const seen = new Set(published.map(i => i.name.toLowerCase()));
+      adminCustomItems = published.concat(
+        adminCustomItems.filter(i => !seen.has(i.name.toLowerCase()))
+      );
+      saveCustomItems();
     } catch(e) { tonight = new Set(); }
   }
 
