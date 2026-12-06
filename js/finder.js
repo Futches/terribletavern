@@ -192,6 +192,26 @@ const finder = (() => {
     return false;
   }
 
+  // How the drink is iced is a serving recommendation, not stock. Nobody is
+  // short of ice, and not owning a big cube mould should never make a drink
+  // unpourable - the note on it says a normal cube will do. Matched on the
+  // whole ingredient, so flavoured cubes (mango, coffee, watermelon, hot
+  // sauce) stay real ingredients, as do sugar cubes.
+  const ICE_FORMATS = new Set([
+    'ice', 'ice cube', 'ice cubes', 'big rock', 'rock', 'large ice cube',
+    'large cube', 'king cube', 'collins ice', 'block ice', 'ice ball',
+    'ice sphere', 'crushed ice', 'cracked ice', 'pebble ice', 'shaved ice',
+    'guitar ice cube', 'specialty ice'
+  ]);
+  function isIceFormat(lower) {
+    const bare = stripQuantity(lower)
+      .replace(/\(.*?\)/g, ' ')
+      .replace(/[^a-z\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return ICE_FORMATS.has(bare);
+  }
+
   // Which families the bar currently covers, e.g. Set{'gin','rum'}.
   function ownedBaseSpirits() {
     const owned = new Set();
@@ -227,6 +247,8 @@ const finder = (() => {
   function ingredientMatch(ingStr) {
     if (myBar.size === 0 && customBar.length === 0) return { via: 'exact' };
     const lower = ingStr.toLowerCase();
+    // Ice never counts against you; the "No this?" note still offers guidance.
+    if (isIceFormat(lower)) return { via: 'exact' };
 
     // Owning generic "Gin" matches the word gin inside "Hendrick's Neptunia gin",
     // so a bare family word alone is not proof you have the bottle being asked for.
