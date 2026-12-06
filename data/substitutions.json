@@ -111,5 +111,10 @@
   "barr hill gin": "Any London Dry gin plus a small bar spoon of honey",
   "barr hill tom cat aged gin": "A barrel-aged gin like Ransom Old Tom, or light bourbon with a dash of juniper bitters",
   "barr hill old tom gin": "Ransom Old Tom Gin, or London Dry gin plus a bar spoon of simple syrup",
-  "barr hill tom cat reserve gin": "Any barrel-aged gin, or light whiskey with a drop of juniper bitters"
+  "barr hill tom cat reserve gin": "Any barrel-aged gin, or light whiskey with a drop of juniper bitters",
+  "rye": "Bourbon (rounder and sweeter) or another high-rye whiskey",
+  "rum": "Another rum of the same style - white for white, aged for aged",
+  "tequila": "Another 100% agave tequila, or mezcal for a smokier version",
+  "dry curacao": "Cointreau or triple sec, plus a dash of orange bitters",
+  "dry curaçao": "Cointreau or triple sec, plus a dash of orange bitters"
 }

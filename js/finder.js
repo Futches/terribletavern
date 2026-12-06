@@ -39,6 +39,7 @@ const finder = (() => {
   let spiritSubs = {};
   let barIngredients = {};
   let easySubs = [];
+  let brandFamilies = {};   // brand name -> the substitutions.json key that covers it
   let myBar = new Set();
   let customBar = []; // [{name, category}]
   let tavernMode = false;
@@ -57,18 +58,20 @@ const finder = (() => {
     const params = new URLSearchParams(window.location.search);
     tavernMode = params.has('tavern');
 
-    const [cRes, sRes, bRes, ssRes, esRes] = await Promise.all([
+    const [cRes, sRes, bRes, ssRes, esRes, brRes] = await Promise.all([
       fetch('../data/cocktails.json'),
       fetch('../data/substitutions.json'),
       fetch('../data/bar-ingredients.json'),
       fetch('../data/spirit-subs.json'),
       fetch('../data/easy-substitutions.json'),
+      fetch('../data/brands.json'),
     ]);
     cocktails = await cRes.json();
     substitutions = await sRes.json();
     barIngredients = await bRes.json();
     spiritSubs = await ssRes.json();
     easySubs = await esRes.json();
+    brandFamilies = await brRes.json();
 
     // Your own recipes join the collection, so search, the guided flow and
     // makeability treat them exactly like the published ones. Not at the
@@ -578,12 +581,21 @@ const finder = (() => {
     return Array.from(seen).sort();
   }
 
+  // Longest key first, so "white rum" wins over "rum" and "rye whiskey" over "rye".
+  const subWordRe = kw =>
+    new RegExp(`(?<![a-z])${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![a-z])`, 'i');
+  const byLengthDesc = o => Object.keys(o).filter(k => k[0] !== '_').sort((a, b) => b.length - a.length);
+
   function lookupSub(ingredient) {
     const lower = ingredient.toLowerCase().replace(/^\d[\d./ ]*oz\s*/i, '').replace(/fresh\s+/i, '').trim();
-    const keys = Object.keys(substitutions).sort((a, b) => b.length - a.length);
-    for (const key of keys) {
-      const re = new RegExp(`(?<![a-z])${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![a-z])`, 'i');
-      if (re.test(lower)) return substitutions[key];
+    for (const key of byLengthDesc(substitutions)) {
+      if (subWordRe(key).test(lower)) return substitutions[key];
+    }
+    // A recipe names a bottle where the advice is filed under its category:
+    // "Laphroaig 10yr" has no note of its own, but scotch does. Only reached
+    // when nothing above matched, so a specific note always wins.
+    for (const brand of byLengthDesc(brandFamilies)) {
+      if (subWordRe(brand).test(lower)) return substitutions[brandFamilies[brand]] || null;
     }
     return null;
   }
