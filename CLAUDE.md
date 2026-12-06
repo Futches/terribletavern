@@ -34,6 +34,16 @@ A cocktail finder for a home bar. Static site, no build step, no framework.
   juice". This was fixed three separate times in three different functions
   (`lookupSub`, `ingredientInBar`, `drinkHasIngredient`). Allow a trailing
   plural; reuse `keywordMatches`.
+- **But a category word must still find the bottle.** The inverse also bit:
+  a recipe saying "2 dashes bitters" never found the Angostura on the shelf.
+  `family[]` in `bar-ingredients.json` tags the bottles that answer a bare
+  category, and `familyCovers` matches **only an unqualified word** — so sweet
+  vermouth never passes for "dry vermouth", nor Club Soda for "grapefruit
+  soda". Keep `family[]` to bottles a bartender would actually reach for:
+  "bitters" is Angostura and Peychaud's, not Hellfire or Lavender.
+- **Guards must sit above the branch they block.** `NOT_A_BASE_SPIRIT` was
+  checked after the family branch, so it never fired and "sloe gin" was
+  offered as pourable to anyone owning gin.
 - **Honor what the user picked.** The fallback chain gives up season and
   occasion first, then makeability, and only then the chosen vibe or spirit.
   Asking for rum and getting tequila, or asking for Holiday Specials and
