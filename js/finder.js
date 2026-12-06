@@ -1841,7 +1841,7 @@ const finder = (() => {
   // Bumped with every change to this file, shown at the foot of Help. The
   // site is served with cache-control: max-age=600 and no revalidation, so a
   // phone can run an old copy for a while - this says which one it has.
-  const BUILD = '2026-12-06j';
+  const BUILD = '2026-12-06k';
 
   function openHelp() {
     const b = document.getElementById('finder-build');
