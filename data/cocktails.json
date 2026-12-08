@@ -14598,5 +14598,25 @@
     "primary_mood": "Celebratory",
     "mood_score": 5,
     "attribution": ""
+  },
+  {
+    "name": "Papy Panky",
+    "category": "Whiskey / Bourbon / Rye",
+    "spirits": "Whiskey, Cocchi Vermouth di Torino",
+    "ingredients": "1.5 oz whiskey, 0.75 oz Cocchi Vermouth di Torino, 0.5 oz elderflower liqueur (St. Germain), 0.25 oz Fernet-Branca, orange twist",
+    "method": "Stir with ice, strain into chilled glass",
+    "glass": "Coupe",
+    "notes": "A whiskey riff on the Hanky Panky. Sweet up front from the elderflower and vermouth, very bitter on the finish from the Fernet. Push the Fernet toward 0.5 oz for more bite.",
+    "season": "All-Season",
+    "sequence": "Nightcap",
+    "moods": [
+      "Nightcap",
+      "Date Night",
+      "Contemplative",
+      "Adventurous"
+    ],
+    "primary_mood": "Nightcap",
+    "mood_score": 5,
+    "attribution": ""
   }
 ]
