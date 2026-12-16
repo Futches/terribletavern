@@ -79,6 +79,13 @@ const finder = (() => {
     easySubs = await esRes.json();
     brandFamilies = await brRes.json();
 
+    // myBar and customBar are reassigned below (and again when a guest enters
+    // the tavern), so the matcher is handed getters rather than the values.
+    M = TavernMatch.createMatcher({
+      barIngredients, easySubs, brandFamilies,
+      bar: () => myBar, customBar: () => customBar
+    });
+
     // Your own recipes join the collection, so search, the guided flow and
     // makeability treat them exactly like the published ones. Not at the
     // tavern though: visiting shows the tavern's drinks, not your drafts.
@@ -157,243 +164,22 @@ const finder = (() => {
     }
   }
 
-  // Whole-word keyword matcher (allows a trailing plural s/es), compiled once per keyword.
-  // Plain substring matching wrongly satisfies "ginger beer" from "gin", "lemonade" from
-  // "lemon", "pineapple juice" from "apple juice", etc.
-  const kwRegexCache = new Map();
-  function keywordMatches(kw, lower) {
-    let re = kwRegexCache.get(kw);
-    if (!re) {
-      re = new RegExp('(?<![a-z])' + kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:s|es)?(?![a-z])', 'i');
-      kwRegexCache.set(kw, re);
-    }
-    return re.test(lower);
-  }
-
-  // Liquor families a recipe can name. A recipe asking for a specific bottle is
-  // satisfied by owning that family, flagged so the UI can offer guidance.
-  const BASE_SPIRITS = ['gin','rum','tequila','vodka','whiskey','whisky','bourbon','rye','scotch','mezcal','brandy','cognac'];
-  // Liqueurs whose names contain a family word but which no bottle of that
-  // family substitutes for.
-  const NOT_A_BASE_SPIRIT = ['sloe gin'];
-
-  // Recipes often name a category where the bar lists a product: "2 dashes
-  // bitters" when the shelf holds Angostura, "soda" when it holds Club Soda.
-  // Deliberately narrow — only a recipe naming the bare category counts, so
-  // owning sweet vermouth never passes for the dry vermouth a recipe asked for.
-  function familyCovers(lower) {
-    const bare = stripQuantity(lower).replace(/[^a-z\s]/g, '').trim();
-    if (!bare || bare.indexOf(' ') !== -1) return false;
-    try {
-      for (const tier of Object.values(barIngredients)) {
-        if (!tier.categories) continue;
-        for (const items of Object.values(tier.categories)) {
-          for (const item of items) {
-            if (!item.family || !myBar.has(item.name)) continue;
-            if (item.family.includes(bare)) return true;
-          }
-        }
-      }
-    } catch(e) { /* treated as not covered */ }
-    return false;
-  }
-
-  // How the drink is iced is a serving recommendation, not stock. Nobody is
-  // short of ice, and not owning a big cube mould should never make a drink
-  // unpourable - the note on it says a normal cube will do. Matched on the
-  // whole ingredient, so flavoured cubes (mango, coffee, watermelon, hot
-  // sauce) stay real ingredients, as do sugar cubes.
-  const ICE_FORMATS = new Set([
-    'ice', 'ice cube', 'ice cubes', 'big rock', 'rock', 'large ice cube',
-    'large cube', 'king cube', 'collins ice', 'block ice', 'ice ball',
-    'ice sphere', 'crushed ice', 'cracked ice', 'pebble ice', 'shaved ice',
-    'guitar ice cube', 'specialty ice'
-  ]);
-  function isIceFormat(lower) {
-    const bare = stripQuantity(lower)
-      .replace(/\(.*?\)/g, ' ')
-      .replace(/[^a-z\s]/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-    return ICE_FORMATS.has(bare);
-  }
-
-  // Which families the bar currently covers, e.g. Set{'gin','rum'}.
-  function ownedBaseSpirits() {
-    const owned = new Set();
-    try {
-      for (const tier of Object.values(barIngredients)) {
-        if (!tier.categories) continue;
-        for (const items of Object.values(tier.categories)) {
-          for (const item of items) {
-            if (!item.base || !myBar.has(item.name)) continue;
-            item.base.forEach(b => owned.add(b === 'whisky' ? 'whiskey' : b));
-          }
-        }
-      }
-    } catch(e) { /* fall through to an empty set */ }
-    return owned;
-  }
-
-  // Words that do not make a pour a different bottle.
-  const GENERIC_SPIRIT_WORDS = /\b(dry|london|good|quality|your|any|favou?rite|preferred|plain|standard|regular|decent|nice|oz|ml|fresh|chilled)\b/g;
-
-  // "gin" is the bare family. "Hendrick's Neptunia gin" names a bottle.
-  function namesSpecificBottle(lower, family) {
-    const rest = stripQuantity(lower)
-      .replace(new RegExp('(?<![a-z])' + family + '(?:s|es)?(?![a-z])', 'ig'), ' ')
-      .replace(GENERIC_SPIRIT_WORDS, ' ')
-      .replace(/[^a-z]+/g, ' ')
-      .trim();
-    return rest.length > 2;
-  }
-
-  // How an ingredient is covered: 'exact' (you have this), 'base' (you have the
-  // family but not this bottle), or null (you don't have it).
-  // A bottle also answers to its own name - the match list was the only thing
-  // consulted, so "Cloves" on the shelf did not satisfy a recipe asking for
-  // cloves, because only "whole clove" and "ground clove" were listed.
-  //
-  // Only an UNQUALIFIED mention counts, the same rule familyCovers uses. Ground
-  // allspice is not Allspice Dram and a cherry is not cherry liqueur, so the
-  // name may not reach a phrase that names some other product.
-  function itemNameAnswers(item, lower) {
-    // "Peaches" on the shelf and "peach" in the recipe are the same thing, so
-    // both sides are singularised before comparing.
-    const sing = w => w.replace(/ies$/, 'y').replace(/(?:es|s)$/, '');
-    const own = sing(String(item.name || '').toLowerCase().trim());
-    if (!own) return false;
-    const bare = sing(stripQuantity(lower)
-      .replace(/\(.*?\)/g, ' ').replace(/[^a-z\s]/g, ' ')
-      .replace(/\s+/g, ' ').trim());
-    return bare === own;
-  }
-
-  function ingredientMatch(ingStr) {
-    if (myBar.size === 0 && customBar.length === 0) return { via: 'exact' };
-    const lower = ingStr.toLowerCase();
-    // Ice never counts against you; the Note button still offers guidance.
-    if (isIceFormat(lower)) return { via: 'exact' };
-
-    // Owning generic "Gin" matches the word gin inside "Hendrick's Neptunia gin",
-    // so a bare family word alone is not proof you have the bottle being asked for.
-    let matchedSpecific = false;
-    let familyWord = null;
-    try {
-      for (const tier of Object.values(barIngredients)) {
-        if (!tier.categories) continue;
-        for (const items of Object.values(tier.categories)) {
-          for (const item of items) {
-            if (!myBar.has(item.name)) continue;
-            if (itemNameAnswers(item, lower)) matchedSpecific = true;
-            for (const kw of item.match) {
-              if (!keywordMatches(kw, lower)) continue;
-              if (BASE_SPIRITS.includes(kw)) familyWord = kw === 'whisky' ? 'whiskey' : kw;
-              else matchedSpecific = true;
-            }
-          }
-        }
-      }
-    } catch(e) { return { via: null }; }
-    for (const custom of customBar) {
-      if (custom.checked === false) continue;
-      if (keywordMatches(custom.name.toLowerCase(), lower)) matchedSpecific = true;
-    }
-    if (matchedSpecific) return { via: 'exact' };
-    // "bitters" when you own Angostura: you can pour it, no guidance needed.
-    if (familyCovers(lower)) return { via: 'exact' };
-    // Sloe gin only looks like gin. Owning London Dry is not owning it, and
-    // pouring one for the other ruins the drink — so no family claim either.
-    if (NOT_A_BASE_SPIRIT.some(x => keywordMatches(x, lower))) return { via: null };
-    if (familyWord) {
-      return namesSpecificBottle(lower, familyWord)
-        ? { via: 'base', base: familyWord }
-        : { via: 'exact' };
-    }
-
-    // Nothing matched by name — the bar may still cover the family under another
-    // bottle, e.g. "coconut rum" when all you own is White Rum.
-    const owned = ownedBaseSpirits();
-    for (const word of BASE_SPIRITS) {
-      if (!keywordMatches(word, lower)) continue;
-      const family = word === 'whisky' ? 'whiskey' : word;
-      if (!owned.has(family)) continue;
-      // A recipe that just says "tequila" is satisfied outright by the blanco on
-      // the shelf; only a named bottle or variant warrants guidance.
-      return namesSpecificBottle(lower, family)
-        ? { via: 'base', base: family }
-        : { via: 'exact' };
-    }
-
-    // A brand name carries no family word of its own. brands.json already knows
-    // Laphroaig is a scotch, so owning scotch covers it the same way owning rum
-    // covers "aged Jamaican rum" - as a base match, which asks the UI to say
-    // "use what you have" rather than claiming you hold that bottle.
-    for (const brand of byLengthDesc(brandFamilies)) {
-      if (!keywordMatches(deaccent(brand), deaccent(lower))) continue;
-      const family = brandFamilies[brand];
-      if (!BASE_SPIRITS.includes(family) || !owned.has(family)) continue;
-      return { via: 'base', base: family };
-    }
-    return { via: null };
-  }
-
-  // True when the bar covers this ingredient at all, exactly or by family.
-  function ingredientAvailable(ingStr) {
-    return ingredientMatch(ingStr).via !== null;
-  }
-
-  // Check if a drink ingredient string matches a bar item's keywords
-  function ingredientInBar(ingStr) {
-    if (myBar.size === 0 && customBar.length === 0) return true;
-    const lower = ingStr.toLowerCase();
-    try {
-      for (const tier of Object.values(barIngredients)) {
-        if (!tier.categories) continue;
-        for (const items of Object.values(tier.categories)) {
-          for (const item of items) {
-            if (!myBar.has(item.name)) continue;
-            if (itemNameAnswers(item, lower)) return true;
-            if (item.match.some(kw => keywordMatches(kw, lower))) return true;
-          }
-        }
-      }
-    } catch(e) { return false; }
-    for (const custom of customBar) {
-      if (custom.checked === false) continue;
-      if (keywordMatches(custom.name.toLowerCase(), lower)) return true;
-    }
-    return false;
-  }
-
-  function drinkMakeability(drink) {
-    if (myBar.size === 0 && customBar.length === 0) return { makeable: false, missing: [] };
-    const ings = parseIngredients(drink.ingredients);
-    const missing = ings.filter(i => !ingredientAvailable(i));
-    return { makeable: missing.length === 0, missing };
-  }
-
-  // Is a missing ingredient covered by an easy 1-for-1 swap the user already has?
-  function isEasilySubstitutable(ingredientStr) {
-    const lower = ingredientStr.toLowerCase();
-    for (const group of easySubs) {
-      const matched = group.find(kw => lower.includes(kw));
-      if (!matched) continue;
-      if (group.some(kw => kw !== matched && ingredientInBar(kw))) return true;
-    }
-    return false;
-  }
-
-  // Menu eligibility: makeable outright, or every missing ingredient has an easy swap in stock
-  function menuEligibility(drink) {
-    const barIsSetUp = myBar.size > 0 || customBar.length > 0;
-    if (!barIsSetUp) return { eligible: true, makeable: true, substituted: false, missing: [] };
-    const ings = parseIngredients(drink.ingredients);
-    const missing = ings.filter(i => !ingredientAvailable(i));
-    if (missing.length === 0) return { eligible: true, makeable: true, substituted: false, missing: [] };
-    const allSubbable = missing.every(m => isEasilySubstitutable(m));
-    return { eligible: allSubbable, makeable: false, substituted: allSubbable, missing };
-  }
+  // The matcher lives in js/matching.js so tavern-admin can use the same one.
+  // It is built after the data loads; these names forward to it.
+  let M = null;
+  const keywordMatches       = (a,b)   => M.keywordMatches(a,b);
+  const familyCovers         = s       => M.familyCovers(s);
+  const isIceFormat          = s       => M.isIceFormat(s);
+  const ownedBaseSpirits     = ()      => M.ownedBaseSpirits();
+  const namesSpecificBottle  = (s,f)   => M.namesSpecificBottle(s,f);
+  const ingredientMatch      = s       => M.ingredientMatch(s);
+  const ingredientAvailable  = s       => M.ingredientAvailable(s);
+  const ingredientInBar      = s       => M.ingredientInBar(s);
+  const drinkMakeability     = d       => M.drinkMakeability(d);
+  const isEasilySubstitutable= s       => M.isEasilySubstitutable(s);
+  const menuEligibility      = d       => M.menuEligibility(d);
+  const parseIngredients     = r       => M.parseIngredients(r);
+  const stripQuantity        = s       => M.stripQuantity(s);
 
   // Builds a section's candidates in order of preference. It accumulates rather
   // than stopping at the first non-empty attempt: a single in-season match used
@@ -751,18 +537,6 @@ const finder = (() => {
     return [];
   }
 
-  function parseIngredients(raw) {
-    if (!raw) return [];
-    return raw.split(/,(?![^(]*\))/).map(s => s.trim()).filter(Boolean);
-  }
-
-  function stripQuantity(ing) {
-    return ing
-      .replace(/^\d[\d./\-\s]*(oz|ml|dashes?|tsp|tbsp|cups?|rinse|splash|drops?|parts?|bar\s?spoons?|pinch|scoop|whole|large|small|medium|leaves?|slices?|wedges?|sprigs?)?\.?\s*/i, '')
-      .replace(/^(pinch|splash|dash(es)?|rinse|float|spritz|drops?|sprigs?|wedges?|slices?|leaves|leaf|handful|scoop)\s+(of\s+)?/i, '')
-      .replace(/^(top with|fresh|frozen|muddled|dried|ground|crushed|cracked|grated|sliced|cubed|chilled|warm|hot)\s+/i, '')
-      .trim();
-  }
 
   function buildRecipeIngredientIndex() {
     const seen = new Set();
