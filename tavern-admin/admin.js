@@ -18,7 +18,7 @@ let lastRead = null;
 let readError = null;
 // Bumped whenever admin.js changes, shown at the foot of the page so it is
 // possible to tell at a glance whether a phone is running the current file.
-const BUILD = '2026-12-06e';
+const BUILD = '2026-12-15a';
 let activeTier = 2;
 let adminCustomItems = []; // [{name, category}]
 let recipeIngIndex = [];
@@ -177,9 +177,12 @@ const adminApp = (() => {
 
   async function init() {
     loadConfig();
+    // Revalidate rather than trust the cache: a new tickable ingredient or a
+    // drink just added to the book must show up here immediately, and the
+    // ETag makes this free when nothing has changed.
     const [biRes, cRes] = await Promise.all([
-      fetch('../data/bar-ingredients.json'),
-      fetch('../data/cocktails.json')
+      fetch('../data/bar-ingredients.json', { cache: 'no-cache' }),
+      fetch('../data/cocktails.json', { cache: 'no-cache' })
     ]);
     barIngredients = await biRes.json();
     cocktails = await cRes.json();

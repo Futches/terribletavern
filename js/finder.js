@@ -58,13 +58,19 @@ const finder = (() => {
     const params = new URLSearchParams(window.location.search);
     tavernMode = params.has('tavern');
 
+    // GitHub Pages serves these with max-age=600 and no revalidation, so a phone
+    // happily keeps a stale book for as long as it likes - a drink retagged or
+    // added through Bar Admin simply did not arrive. These change whenever the
+    // owner publishes, which no asset version can predict, so revalidate every
+    // time: the ETag makes it a 304 and costs nothing when nothing has changed.
+    const fresh = url => fetch(url, { cache: 'no-cache' });
     const [cRes, sRes, bRes, ssRes, esRes, brRes] = await Promise.all([
-      fetch('../data/cocktails.json'),
-      fetch('../data/substitutions.json'),
-      fetch('../data/bar-ingredients.json'),
-      fetch('../data/spirit-subs.json'),
-      fetch('../data/easy-substitutions.json'),
-      fetch('../data/brands.json'),
+      fresh('../data/cocktails.json'),
+      fresh('../data/substitutions.json'),
+      fresh('../data/bar-ingredients.json'),
+      fresh('../data/spirit-subs.json'),
+      fresh('../data/easy-substitutions.json'),
+      fresh('../data/brands.json'),
     ]);
     cocktails = await cRes.json();
     substitutions = await sRes.json();
@@ -1901,7 +1907,7 @@ const finder = (() => {
   // Bumped with every change to this file, shown at the foot of Help. The
   // site is served with cache-control: max-age=600 and no revalidation, so a
   // phone can run an old copy for a while - this says which one it has.
-  const BUILD = '2026-12-15b';
+  const BUILD = '2026-12-15c';
 
   function openHelp() {
     const b = document.getElementById('finder-build');
