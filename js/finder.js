@@ -364,6 +364,120 @@ const finder = (() => {
     if (msg) msg.textContent = `${drink.name} added to ${drink.category}.`;
   }
 
+  // ---- What the menu on screen is short of ---------------------------------
+  // Not the Bar Admin list: that ranks the whole book by what unlocks the most.
+  // Here the drinks are already chosen, so the question is simply what these
+  // ones need. Grouped by ingredient, commonest first, and split into what can
+  // be bought and what has to be made - a mulled wine reduction is not shopping.
+
+  let menuShopping = null;
+
+  function menuShoppingList() {
+    const need = new Map();           // ingredient -> drinks on the menu wanting it
+    lastMenu.forEach(g => g.drinks.forEach(d => {
+      drinkMakeability(d).missing.forEach(ing => {
+        const label = stripQuantity(ing) || ing;
+        const key = label.toLowerCase();
+        if (!need.has(key)) need.set(key, { label, raw: ing, drinks: [] });
+        if (!need.get(key).drinks.includes(d.name)) need.get(key).drinks.push(d.name);
+      });
+    }));
+
+    // Can any single bottle the bar list offers answer this? If not, it is a
+    // house prep and belongs under "to make".
+    const items = [];
+    try {
+      for (const tier of Object.values(barIngredients))
+        for (const list of Object.values(tier.categories || {}))
+          for (const it of list) if (!myBar.has(it.name)) items.push(it);
+    } catch (e) { /* no catalogue: everything falls to "to make" */ }
+
+    const buy = [], make = [];
+    need.forEach(entry => {
+      const bottle = items.find(it => {
+        const solo = new Set([it.name]);
+        const M = TavernMatch.createMatcher({
+          barIngredients: { only: { categories: { all: [it] } } },
+          easySubs, brandFamilies, bar: () => solo, customBar: () => []
+        });
+        return M.ingredientAvailable(entry.raw);
+      });
+      (bottle ? buy : make).push(Object.assign({ bottle: bottle && bottle.name }, entry));
+    });
+    const order = (a, b) => b.drinks.length - a.drinks.length || a.label.localeCompare(b.label);
+    buy.sort(order); make.sort(order);
+    const onMenu = lastMenu.reduce((n, g) => n + g.drinks.length, 0);
+    const pourable = lastMenu.reduce((n, g) =>
+      n + g.drinks.filter(d => drinkMakeability(d).makeable).length, 0);
+    return { buy, make, onMenu, pourable };
+  }
+
+  function openMenuShopping() {
+    menuShopping = menuShoppingList();
+    const s = menuShopping;
+    document.getElementById('menu-shop-msg').textContent = '';
+    document.getElementById('menu-shop-sub').textContent =
+      `${s.pourable} of ${s.onMenu} on your menu are pourable now.`;
+
+    const esc = t => String(t).replace(/[&<>"]/g, c =>
+      ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+    const rows = list => list.map(x => {
+      const who = x.drinks.length === 1 ? x.drinks[0] : x.drinks.length + ' drinks';
+      const named = x.bottle && x.bottle.toLowerCase() !== x.label.toLowerCase()
+        ? `<span class="ms-as">${esc(x.bottle)}</span>` : '';
+      return `<div class="ms-row"><span class="ms-name">${esc(x.label)}${named}</span>` +
+             `<span class="ms-note">${esc(who)}</span></div>`;
+    }).join('');
+
+    let html = '';
+    if (!s.buy.length && !s.make.length) {
+      html = '<p class="menu-shop-sub">Nothing missing - you can pour every drink on this menu.</p>';
+    } else {
+      if (s.buy.length) html += '<h4 class="ms-head">To buy</h4>' + rows(s.buy);
+      if (s.make.length) html += '<h4 class="ms-head">To make</h4>' +
+        '<p class="menu-shop-sub">No bottle covers these.</p>' + rows(s.make);
+    }
+    document.getElementById('menu-shop-results').innerHTML = html;
+    document.getElementById('menu-shop-share').style.display =
+      (s.buy.length || s.make.length) ? '' : 'none';
+    document.getElementById('menu-shop-modal').style.display = 'flex';
+  }
+
+  function closeMenuShopping() {
+    document.getElementById('menu-shop-modal').style.display = 'none';
+  }
+
+  function menuShoppingText() {
+    const s = menuShopping;
+    if (!s) return '';
+    const L = ['Terrible Tavern - for tonight\'s menu',
+               `${s.pourable} of ${s.onMenu} pourable now.`, ''];
+    const block = (title, list) => {
+      if (!list.length) return;
+      L.push(title);
+      list.forEach(x => L.push(`  - ${x.label}${x.bottle && x.bottle.toLowerCase() !== x.label.toLowerCase()
+        ? ' (' + x.bottle + ')' : ''} - ${x.drinks.join(', ')}`));
+      L.push('');
+    };
+    block('TO BUY', s.buy);
+    block('TO MAKE (no bottle covers these)', s.make);
+    return L.join('\n').trim();
+  }
+
+  async function shareMenuShopping() {
+    const msg = document.getElementById('menu-shop-msg');
+    const text = menuShoppingText();
+    if (!text) { msg.textContent = 'Nothing to copy.'; return; }
+    try {
+      if (navigator.share) { await navigator.share({ title: 'What I need', text }); return; }
+      await navigator.clipboard.writeText(text);
+      msg.textContent = 'Copied.';
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+      msg.textContent = 'Could not copy - select the list and copy it by hand.';
+    }
+  }
+
   function openAddToMenu() {
     const input = document.getElementById('menu-add-input');
     input.value = '';
@@ -1681,7 +1795,7 @@ const finder = (() => {
   // Bumped with every change to this file, shown at the foot of Help. The
   // site is served with cache-control: max-age=600 and no revalidation, so a
   // phone can run an old copy for a while - this says which one it has.
-  const BUILD = '2026-12-15k';
+  const BUILD = '2026-12-15m';
 
   function openHelp() {
     const b = document.getElementById('finder-build');
@@ -1695,5 +1809,6 @@ const finder = (() => {
 
   return { start, next, back, restart, share, openSearch, onSearch, openMyBar, saveMyBar, clearMyBar, useDefaultBar, stockMyBar, skipBarCheck, tavernBannerTap, closeTavernModal, returnToHomeBar, closeSubModal, openHelp, closeHelp, chooseMode, printMenu, setSearchMode, onFilterChange,
            openMyRecipes, openAddRecipe, saveRecipe,
-           openAddToMenu, closeAddToMenu, onMenuAddSearch  };
+           openAddToMenu, closeAddToMenu, onMenuAddSearch,
+           openMenuShopping, closeMenuShopping, shareMenuShopping  };
 })();

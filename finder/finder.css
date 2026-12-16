@@ -20,7 +20,8 @@
 
 /* Spirit substitution modal */
 #spirit-sub-modal,
-#menu-add-modal {
+#menu-add-modal,
+#menu-shop-modal {
   position: fixed;
   inset: 0;
   background: rgba(0,0,0,0.75);
@@ -31,7 +32,8 @@
   padding: 20px;
 }
 #spirit-sub-box,
-#menu-add-box {
+#menu-add-box,
+#menu-shop-box {
   background: #1e1e1e;
   border: 1px solid rgba(245,230,211,0.15);
   border-radius: 12px;
@@ -40,7 +42,8 @@
   max-width: 400px;
 }
 #spirit-sub-title,
-#menu-add-title {
+#menu-add-title,
+#menu-shop-title {
   font-family: 'Cinzel', serif;
   font-size: 0.72rem;
   color: var(--color-rust);
@@ -1426,3 +1429,72 @@
 .menu-add-drink { font-family: 'Cinzel', serif; font-size: 0.9rem; color: var(--color-cream); }
 .menu-add-cat { font-family: 'Cinzel', serif; font-size: 0.68rem; color: #888; letter-spacing: 0.06em; }
 .menu-add-msg { font-family: 'Cinzel', serif; font-size: 0.78rem; color: var(--color-rust); min-height: 18px; margin: 10px 0 0; }
+
+/* What the curated menu is short of — same modal shell as Add to the Menu. */
+#menu-shop-box {
+  max-width: 440px;
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+}
+#menu-shop-results { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 2px 0 14px; }
+.menu-shop-sub {
+  font-family: 'Cinzel', serif;
+  font-size: 0.78rem;
+  color: #999;
+  line-height: 1.5;
+  margin: 0 0 12px;
+}
+.menu-shop-msg {
+  font-family: 'Cinzel', serif;
+  font-size: 0.78rem;
+  color: var(--color-rust);
+  min-height: 18px;
+  margin: 10px 0 0;
+  text-align: center;
+}
+.ms-head {
+  font-family: 'Cinzel', serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-rust);
+  margin: 16px 0 6px;
+}
+.ms-head:first-child { margin-top: 0; }
+.ms-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid #2a2a2a;
+  /* A long bottle beside a long drink name does not fit a phone. Let the drink
+     name drop to its own line rather than run off the edge. */
+  flex-wrap: wrap;
+}
+.ms-name {
+  flex: 1 1 55%;
+  font-family: 'Cinzel', serif;
+  font-size: 0.88rem;
+  color: var(--color-cream);
+  line-height: 1.35;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ms-as {
+  display: block;
+  font-size: 0.68rem;
+  color: #888;
+  letter-spacing: 0.04em;
+}
+.ms-as::before { content: 'on the bar list as '; }
+.ms-note {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  color: #888;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
