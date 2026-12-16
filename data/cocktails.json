@@ -335,7 +335,8 @@
       "Nightcap",
       "Cozy",
       "Contemplative",
-      "Venting"
+      "Venting",
+      "Holiday Specials"
     ],
     "primary_mood": "Contemplative",
     "mood_score": 4,
@@ -973,7 +974,8 @@
       "Nightcap",
       "Cozy",
       "Adventurous",
-      "Venting"
+      "Venting",
+      "Holiday Specials"
     ],
     "primary_mood": "Cozy",
     "mood_score": 4,
@@ -3406,7 +3408,8 @@
       "Nightcap",
       "Cozy",
       "Contemplative",
-      "Venting"
+      "Venting",
+      "Holiday Specials"
     ],
     "primary_mood": "Cozy",
     "mood_score": 4,
@@ -4036,7 +4039,8 @@
     "moods": [
       "Celebratory",
       "Crowd Pleaser",
-      "Tailgating"
+      "Tailgating",
+      "Holiday Specials"
     ],
     "primary_mood": "Celebratory",
     "mood_score": 3,
@@ -5046,7 +5050,8 @@
       "Campfire",
       "Nightcap",
       "Cozy",
-      "Dessert"
+      "Dessert",
+      "Holiday Specials"
     ],
     "primary_mood": "Campfire",
     "mood_score": 5,
@@ -6139,7 +6144,8 @@
     "moods": [
       "Campfire",
       "Cozy",
-      "Adventurous"
+      "Adventurous",
+      "Holiday Specials"
     ],
     "primary_mood": "Cozy",
     "mood_score": 4,
@@ -9679,7 +9685,8 @@
       "Campfire",
       "Nightcap",
       "Cozy",
-      "Dessert"
+      "Dessert",
+      "Holiday Specials"
     ],
     "primary_mood": "Campfire",
     "mood_score": 4,
