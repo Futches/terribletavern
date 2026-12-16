@@ -5214,26 +5214,6 @@
     "attribution": ""
   },
   {
-    "name": "Numero Tres",
-    "category": "Tequila / Mezcal",
-    "spirits": "Tequila",
-    "ingredients": "2 oz Reposado Tequila, 0.5 oz Ancho Reyes, 0.5 oz Hot Honey, 3-4 Pineapple, 0.75 oz Lime, 0.5 oz Tajin",
-    "method": "Shake with ice, strain over ice",
-    "glass": "Rocks glass",
-    "notes": "",
-    "season": "Summer",
-    "sequence": "First Round",
-    "moods": [
-      "Refreshing",
-      "Porch Sipper",
-      "Adventurous",
-      "Day Drinking"
-    ],
-    "primary_mood": "Refreshing",
-    "mood_score": 3,
-    "attribution": ""
-  },
-  {
     "name": "Número Tres",
     "category": "Tequila / Mezcal",
     "spirits": "Reposado Tequila, Ancho Reyes",
@@ -6660,7 +6640,8 @@
     "season": "Fall",
     "sequence": "Any Time",
     "moods": [
-      "Adventurous"
+      "Adventurous",
+      "Holiday Specials"
     ],
     "primary_mood": "Adventurous",
     "mood_score": 4,
@@ -8300,23 +8281,6 @@
     "attribution": ""
   },
   {
-    "name": "Pomme Sucree",
-    "category": "Gin",
-    "spirits": "Gin",
-    "ingredients": "2 oz McIntosh-Infused Tomcat Gin, Cinnamon & Honey, 0.75 oz Fresh Lemon, Salt",
-    "method": "Shake with ice, double strain into chilled coupe",
-    "glass": "Coupe",
-    "notes": "",
-    "season": "Fall",
-    "sequence": "First Round",
-    "moods": [
-      "Cozy"
-    ],
-    "primary_mood": "Cozy",
-    "mood_score": 4,
-    "attribution": ""
-  },
-  {
     "name": "Pomme Sucrée",
     "category": "Gin",
     "spirits": "McIntosh-infused Tomcat Gin",
@@ -8327,7 +8291,8 @@
     "season": "Fall",
     "sequence": "First Round",
     "moods": [
-      "Cozy"
+      "Cozy",
+      "Holiday Specials"
     ],
     "primary_mood": "Cozy",
     "mood_score": 4,
@@ -8485,7 +8450,8 @@
       "Porch Sipper",
       "Crowd Pleaser",
       "Day Drinking",
-      "Tailgating"
+      "Tailgating",
+      "Holiday Specials"
     ],
     "primary_mood": "Porch Sipper",
     "mood_score": 3,
@@ -8607,7 +8573,7 @@
     "name": "Sink or Gin",
     "category": "Gin",
     "spirits": "No. 3 Gin",
-    "ingredients": "No. 3 gin, fancy cream de cocoa, Cocchi Americano, lemon",
+    "ingredients": "No. 3 gin, 0.5 oz crème de cacao, Cocchi Americano, lemon",
     "method": "Stir or shake with ice, strain",
     "glass": "Coupe",
     "notes": "Strong Drink",
@@ -14055,25 +14021,6 @@
     ],
     "primary_mood": "Refreshing",
     "mood_score": 4,
-    "attribution": ""
-  },
-  {
-    "name": "Caffe Corretto",
-    "category": "Amaro / Bitter-Forward",
-    "spirits": "Amaro",
-    "ingredients": "0.5 oz St Elder Espresso, 0.5 oz Amaro Averna, 0.5 oz Giffard Vanille de Madagascar, 0.5 oz St. Johnsbury Great Pumpkin, 1 oz Metcalfe Maple Cream",
-    "method": "Shake with ice, double strain into chilled coupe",
-    "glass": "Coupe",
-    "notes": "",
-    "season": "All-Season",
-    "sequence": "Any Time",
-    "moods": [
-      "Nightcap",
-      "Dessert",
-      "Venting"
-    ],
-    "primary_mood": "Dessert",
-    "mood_score": 3,
     "attribution": ""
   },
   {
