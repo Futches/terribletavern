@@ -254,7 +254,11 @@
             "saint germain",
             "elderflower liqueur",
             "st. germaine",
-            "elderflower"
+            "elderflower",
+            "st germain",
+            "st germaine",
+            "st-germain",
+            "st germain liqueur"
           ]
         },
         {
@@ -771,7 +775,8 @@
         {
           "name": "Salers Aperitif",
           "match": [
-            "salers"
+            "salers",
+            "saler's"
           ]
         },
         {
@@ -972,7 +977,8 @@
           "name": "Pierre Ferrand Dry Curaçao",
           "match": [
             "pierre ferrand",
-            "dry curacao"
+            "dry curacao",
+            "dry curaçao"
           ]
         },
         {
@@ -1082,7 +1088,8 @@
           "name": "Fino Sherry",
           "match": [
             "fino",
-            "manzanilla"
+            "manzanilla",
+            "tio pepe"
           ]
         },
         {
@@ -1655,7 +1662,9 @@
           "name": "Passionfruit",
           "match": [
             "fresh passionfruit",
-            "passionfruit pulp"
+            "passionfruit pulp",
+            "passion fruit",
+            "lilikoi"
           ]
         },
         {
