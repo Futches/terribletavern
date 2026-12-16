@@ -44,6 +44,18 @@ A cocktail finder for a home bar. Static site, no build step, no framework.
 - **Guards must sit above the branch they block.** `NOT_A_BASE_SPIRIT` was
   checked after the family branch, so it never fired and "sloe gin" was
   offered as pourable to anyone owning gin.
+- **A bottle answers to its own name, not only to its aliases.** `ingredientInBar`
+  and `ingredientMatch` read `item.match` and nothing else, so "Cloves" on the
+  shelf did not satisfy a recipe asking for cloves. `itemNameAnswers` adds the
+  name, but only for an UNQUALIFIED mention: ground allspice is not Allspice
+  Dram and a cherry is not cherry liqueur.
+- **Accumulate the rungs that keep what was asked for.** `filter()` returned the
+  first non-empty rung, so Holiday Specials + Whiskey answered "Result 1 of 1"
+  while three other Christmas whiskey drinks went unseen. It now gathers the
+  whole pourable tier, then the near-misses, and only stops at a tier boundary -
+  stopping mid-tier loses an out-of-season drink to an in-season sibling, which
+  is how Figgin' Festive kept falling out of the Christmas list. `poolForCategory`
+  was fixed for this once already; the same fault lived on in `filter()`.
 - **Honor what the user picked.** The fallback chain gives up season and
   occasion first, then makeability, and only then the chosen vibe or spirit.
   Asking for rum and getting tequila, or asking for Holiday Specials and

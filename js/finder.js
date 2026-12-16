@@ -244,6 +244,25 @@ const finder = (() => {
 
   // How an ingredient is covered: 'exact' (you have this), 'base' (you have the
   // family but not this bottle), or null (you don't have it).
+  // A bottle also answers to its own name - the match list was the only thing
+  // consulted, so "Cloves" on the shelf did not satisfy a recipe asking for
+  // cloves, because only "whole clove" and "ground clove" were listed.
+  //
+  // Only an UNQUALIFIED mention counts, the same rule familyCovers uses. Ground
+  // allspice is not Allspice Dram and a cherry is not cherry liqueur, so the
+  // name may not reach a phrase that names some other product.
+  function itemNameAnswers(item, lower) {
+    // "Peaches" on the shelf and "peach" in the recipe are the same thing, so
+    // both sides are singularised before comparing.
+    const sing = w => w.replace(/ies$/, 'y').replace(/(?:es|s)$/, '');
+    const own = sing(String(item.name || '').toLowerCase().trim());
+    if (!own) return false;
+    const bare = sing(stripQuantity(lower)
+      .replace(/\(.*?\)/g, ' ').replace(/[^a-z\s]/g, ' ')
+      .replace(/\s+/g, ' ').trim());
+    return bare === own;
+  }
+
   function ingredientMatch(ingStr) {
     if (myBar.size === 0 && customBar.length === 0) return { via: 'exact' };
     const lower = ingStr.toLowerCase();
@@ -260,6 +279,7 @@ const finder = (() => {
         for (const items of Object.values(tier.categories)) {
           for (const item of items) {
             if (!myBar.has(item.name)) continue;
+            if (itemNameAnswers(item, lower)) matchedSpecific = true;
             for (const kw of item.match) {
               if (!keywordMatches(kw, lower)) continue;
               if (BASE_SPIRITS.includes(kw)) familyWord = kw === 'whisky' ? 'whiskey' : kw;
@@ -298,6 +318,17 @@ const finder = (() => {
         ? { via: 'base', base: family }
         : { via: 'exact' };
     }
+
+    // A brand name carries no family word of its own. brands.json already knows
+    // Laphroaig is a scotch, so owning scotch covers it the same way owning rum
+    // covers "aged Jamaican rum" - as a base match, which asks the UI to say
+    // "use what you have" rather than claiming you hold that bottle.
+    for (const brand of byLengthDesc(brandFamilies)) {
+      if (!keywordMatches(deaccent(brand), deaccent(lower))) continue;
+      const family = brandFamilies[brand];
+      if (!BASE_SPIRITS.includes(family) || !owned.has(family)) continue;
+      return { via: 'base', base: family };
+    }
     return { via: null };
   }
 
@@ -316,6 +347,7 @@ const finder = (() => {
         for (const items of Object.values(tier.categories)) {
           for (const item of items) {
             if (!myBar.has(item.name)) continue;
+            if (itemNameAnswers(item, lower)) return true;
             if (item.match.some(kw => keywordMatches(kw, lower))) return true;
           }
         }
@@ -679,7 +711,34 @@ const finder = (() => {
       () => filterWith(state.mood, [],            [],             false, false),
       () => filterWith([],         [],            [],             false, false),
     ];
-    for (const attempt of attempts) {
+    // The first eight rungs all keep the vibe and spirit that were asked for;
+    // they only loosen season, occasion and makeability. Those ACCUMULATE, the
+    // same way poolForCategory does, because stopping at the first non-empty one
+    // hid the rest of a curated list: Holiday Specials + Whiskey answered
+    // "Result 1 of 1" with Cold Fashioned while three other Christmas whiskey
+    // drinks, each a bottle or two short, were never offered. Ladder order is
+    // kept, so pourable and in-season still come first.
+    const KEEP_ASKING_FOR = 8;
+    const out = [];
+    const seen = new Set();
+    const take = rungs => {
+      for (const attempt of rungs)
+        for (const d of attempt()) {
+          if (seen.has(d.name)) continue;
+          seen.add(d.name);
+          out.push(d);
+        }
+    };
+    // Season and occasion loosen freely inside a tier - never stop part-way
+    // through one, or an out-of-season drink is lost to an in-season sibling.
+    // That is how Figgin' Festive, tagged Fall, kept falling out of a Christmas
+    // list. Only the pourable/not boundary is a place to stop.
+    take(attempts.slice(0, 4));                       // what you can pour
+    if (out.length < KEEP_ASKING_FOR) take(attempts.slice(4, 8));  // and what you are short of
+    if (out.length > 0) return out;
+    // Last resorts give up the vibe or the spirit, so they must not be blended
+    // into the above - one of them alone is the answer.
+    for (const attempt of attempts.slice(8)) {
       const r = attempt();
       if (r.length > 0) return r;
     }
@@ -694,6 +753,7 @@ const finder = (() => {
   function stripQuantity(ing) {
     return ing
       .replace(/^\d[\d./\-\s]*(oz|ml|dashes?|tsp|tbsp|cups?|rinse|splash|drops?|parts?|bar\s?spoons?|pinch|scoop|whole|large|small|medium|leaves?|slices?|wedges?|sprigs?)?\.?\s*/i, '')
+      .replace(/^(pinch|splash|dash(es)?|rinse|float|spritz|drops?|sprigs?|wedges?|slices?|leaves|leaf|handful|scoop)\s+(of\s+)?/i, '')
       .replace(/^(top with|fresh|frozen|muddled|dried|ground|crushed|cracked|grated|sliced|cubed|chilled|warm|hot)\s+/i, '')
       .trim();
   }
@@ -1841,7 +1901,7 @@ const finder = (() => {
   // Bumped with every change to this file, shown at the foot of Help. The
   // site is served with cache-control: max-age=600 and no revalidation, so a
   // phone can run an old copy for a while - this says which one it has.
-  const BUILD = '2026-12-06k';
+  const BUILD = '2026-12-15a';
 
   function openHelp() {
     const b = document.getElementById('finder-build');
@@ -1855,5 +1915,5 @@ const finder = (() => {
 
   return { start, next, back, restart, share, openSearch, onSearch, openMyBar, saveMyBar, clearMyBar, useDefaultBar, stockMyBar, skipBarCheck, tavernBannerTap, closeTavernModal, returnToHomeBar, closeSubModal, openHelp, closeHelp, chooseMode, printMenu, setSearchMode, onFilterChange,
            openMyRecipes, openAddRecipe, saveRecipe,
-           openAddToMenu, closeAddToMenu, onMenuAddSearch };
+           openAddToMenu, closeAddToMenu, onMenuAddSearch  };
 })();

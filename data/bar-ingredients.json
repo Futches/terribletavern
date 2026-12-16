@@ -253,7 +253,8 @@
             "st. germain",
             "saint germain",
             "elderflower liqueur",
-            "st. germaine"
+            "st. germaine",
+            "elderflower"
           ]
         },
         {
@@ -408,6 +409,9 @@
             "half and half",
             "half-and-half",
             "whipping cream"
+          ],
+          "family": [
+            "cream"
           ]
         },
         {
@@ -624,6 +628,9 @@
           "name": "Green Chartreuse",
           "match": [
             "green chartreuse"
+          ],
+          "family": [
+            "chartreuse"
           ]
         },
         {
@@ -822,7 +829,9 @@
           "name": "Génépy",
           "match": [
             "génépy",
-            "genepy"
+            "genepy",
+            "alpine liqueur",
+            "alpine aperitif"
           ]
         },
         {
@@ -977,6 +986,9 @@
           "match": [
             "giffard vanilla",
             "vanilla liqueur"
+          ],
+          "family": [
+            "vanilla"
           ]
         },
         {
@@ -1077,12 +1089,18 @@
           "name": "Amontillado Sherry",
           "match": [
             "amontillado"
+          ],
+          "family": [
+            "sherry"
           ]
         },
         {
           "name": "Oloroso Sherry",
           "match": [
             "oloroso"
+          ],
+          "family": [
+            "sherry"
           ]
         },
         {
@@ -1240,6 +1258,9 @@
           "name": "Maple Syrup",
           "match": [
             "maple syrup"
+          ],
+          "family": [
+            "maple"
           ]
         },
         {
@@ -1261,6 +1282,9 @@
           "name": "Ginger Syrup",
           "match": [
             "ginger syrup"
+          ],
+          "family": [
+            "ginger"
           ]
         },
         {
@@ -1276,6 +1300,9 @@
           "name": "Vanilla Syrup",
           "match": [
             "vanilla syrup"
+          ],
+          "family": [
+            "vanilla"
           ]
         },
         {
@@ -1301,6 +1328,9 @@
           "name": "Hibiscus Syrup",
           "match": [
             "hibiscus syrup",
+            "hibiscus"
+          ],
+          "family": [
             "hibiscus"
           ]
         },
@@ -1550,6 +1580,9 @@
           "match": [
             "fresh ginger",
             "ginger root"
+          ],
+          "family": [
+            "ginger"
           ]
         },
         {
@@ -1759,6 +1792,14 @@
           "match": [
             "avocado"
           ]
+        },
+        {
+          "name": "Eggnog",
+          "match": [
+            "eggnog",
+            "egg nog",
+            "coquito"
+          ]
         }
       ],
       "Pantry": [
@@ -1931,6 +1972,15 @@
           "name": "Activated Charcoal",
           "match": [
             "activated charcoal"
+          ]
+        },
+        {
+          "name": "Black Tea",
+          "match": [
+            "black tea",
+            "english breakfast",
+            "earl grey",
+            "hot tea"
           ]
         }
       ]

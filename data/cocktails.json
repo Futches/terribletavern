@@ -2571,7 +2571,8 @@
       "Nightcap",
       "Cozy",
       "Contemplative",
-      "Venting"
+      "Venting",
+      "Holiday Specials"
     ],
     "primary_mood": "Cozy",
     "mood_score": 4,
@@ -2674,7 +2675,8 @@
       "Cozy",
       "Adventurous",
       "Dessert",
-      "Venting"
+      "Venting",
+      "Holiday Specials"
     ],
     "primary_mood": "Dessert",
     "mood_score": 4,
@@ -6177,7 +6179,8 @@
     "moods": [
       "Nightcap",
       "Cozy",
-      "Adventurous"
+      "Adventurous",
+      "Holiday Specials"
     ],
     "primary_mood": "Cozy",
     "mood_score": 4,
