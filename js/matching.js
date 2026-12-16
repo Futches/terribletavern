@@ -27,6 +27,31 @@
     const deaccent = str => str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const byLengthDesc = o => Object.keys(o).filter(k => k[0] !== '_').sort((a, b) => b.length - a.length);
 
+    // Every lookup used to walk barIngredients -> categories -> items afresh.
+    // That nested walk, not the matching itself, was the cost: flattened once
+    // here it becomes a single array pass. Same items, same order.
+    // These guards are here for malformed bar data. They must not also swallow
+    // our own mistakes: a ReferenceError in here reads exactly like an empty
+    // bar, and every drink silently becomes unmakeable. Say so, loudly.
+    let warned = false;
+    function barDataProblem(e) {
+      if (warned) return;
+      warned = true;
+      console.error('TavernMatch: matching aborted, treating the bar as empty.', e);
+    }
+
+    let flatItems = null;
+    function allItems() {
+      if (flatItems) return flatItems;
+      flatItems = [];
+      for (const tier of Object.values(barIngredients)) {
+        if (!tier || !tier.categories) continue;
+        for (const items of Object.values(tier.categories))
+          for (const item of items) flatItems.push(item);
+      }
+      return flatItems;
+    }
+
     // Whole-word keyword matcher (allows a trailing plural s/es), compiled once per keyword.
     // Plain substring matching wrongly satisfies "ginger beer" from "gin", "lemonade" from
     // "lemon", "pineapple juice" from "apple juice", etc.
@@ -55,16 +80,11 @@
       const bare = stripQuantity(lower).replace(/[^a-z\s]/g, '').trim();
       if (!bare || bare.indexOf(' ') !== -1) return false;
       try {
-        for (const tier of Object.values(barIngredients)) {
-          if (!tier.categories) continue;
-          for (const items of Object.values(tier.categories)) {
-            for (const item of items) {
-              if (!item.family || !myBar.has(item.name)) continue;
-              if (item.family.includes(bare)) return true;
-            }
-          }
+        for (const item of allItems()) {
+          if (!item.family || !myBar.has(item.name)) continue;
+          if (item.family.includes(bare)) return true;
         }
-      } catch(e) { /* treated as not covered */ }
+      } catch(e) { barDataProblem(e); }
       return false;
     }
 
@@ -92,16 +112,11 @@
     function ownedBaseSpirits() {
       const owned = new Set();
       try {
-        for (const tier of Object.values(barIngredients)) {
-          if (!tier.categories) continue;
-          for (const items of Object.values(tier.categories)) {
-            for (const item of items) {
-              if (!item.base || !myBar.has(item.name)) continue;
-              item.base.forEach(b => owned.add(b === 'whisky' ? 'whiskey' : b));
-            }
-          }
+        for (const item of allItems()) {
+          if (!item.base || !myBar.has(item.name)) continue;
+          item.base.forEach(b => owned.add(b === 'whisky' ? 'whiskey' : b));
         }
-      } catch(e) { /* fall through to an empty set */ }
+      } catch(e) { barDataProblem(e); }
       return owned;
     }
 
@@ -150,21 +165,16 @@
       let matchedSpecific = false;
       let familyWord = null;
       try {
-        for (const tier of Object.values(barIngredients)) {
-          if (!tier.categories) continue;
-          for (const items of Object.values(tier.categories)) {
-            for (const item of items) {
-              if (!myBar.has(item.name)) continue;
-              if (itemNameAnswers(item, lower)) matchedSpecific = true;
-              for (const kw of item.match) {
-                if (!keywordMatches(kw, lower)) continue;
-                if (BASE_SPIRITS.includes(kw)) familyWord = kw === 'whisky' ? 'whiskey' : kw;
-                else matchedSpecific = true;
-              }
-            }
+        for (const item of allItems()) {
+          if (!myBar.has(item.name)) continue;
+          if (itemNameAnswers(item, lower)) matchedSpecific = true;
+          for (const kw of item.match) {
+            if (!keywordMatches(kw, lower)) continue;
+            if (BASE_SPIRITS.includes(kw)) familyWord = kw === 'whisky' ? 'whiskey' : kw;
+            else matchedSpecific = true;
           }
         }
-      } catch(e) { return { via: null }; }
+      } catch(e) { barDataProblem(e); return { via: null }; }
       for (const custom of customBar) {
         if (custom.checked === false) continue;
         if (keywordMatches(custom.name.toLowerCase(), lower)) matchedSpecific = true;
@@ -218,17 +228,12 @@
       if (myBar.size === 0 && customBar.length === 0) return true;
       const lower = ingStr.toLowerCase();
       try {
-        for (const tier of Object.values(barIngredients)) {
-          if (!tier.categories) continue;
-          for (const items of Object.values(tier.categories)) {
-            for (const item of items) {
-              if (!myBar.has(item.name)) continue;
-              if (itemNameAnswers(item, lower)) return true;
-              if (item.match.some(kw => keywordMatches(kw, lower))) return true;
-            }
-          }
+        for (const item of allItems()) {
+          if (!myBar.has(item.name)) continue;
+          if (itemNameAnswers(item, lower)) return true;
+          if (item.match.some(kw => keywordMatches(kw, lower))) return true;
         }
-      } catch(e) { return false; }
+      } catch(e) { barDataProblem(e); return false; }
       for (const custom of customBar) {
         if (custom.checked === false) continue;
         if (keywordMatches(custom.name.toLowerCase(), lower)) return true;

@@ -8,6 +8,8 @@ const TIER_ORDER = ['Essentials', 'Advanced', 'Deep Cuts'];
 
 let config = {};
 let barIngredients = {};
+let easySubs = [];
+let brandFamilies = {};
 let cocktails = [];
 let tonight = new Set();
 // What the published file held when we last read it. null = never read it,
@@ -18,7 +20,7 @@ let lastRead = null;
 let readError = null;
 // Bumped whenever admin.js changes, shown at the foot of the page so it is
 // possible to tell at a glance whether a phone is running the current file.
-const BUILD = '2026-12-15a';
+const BUILD = '2026-12-15i';
 let activeTier = 2;
 let adminCustomItems = []; // [{name, category}]
 let recipeIngIndex = [];
@@ -180,12 +182,16 @@ const adminApp = (() => {
     // Revalidate rather than trust the cache: a new tickable ingredient or a
     // drink just added to the book must show up here immediately, and the
     // ETag makes this free when nothing has changed.
-    const [biRes, cRes] = await Promise.all([
+    const [biRes, cRes, esRes, brRes] = await Promise.all([
       fetch('../data/bar-ingredients.json', { cache: 'no-cache' }),
-      fetch('../data/cocktails.json', { cache: 'no-cache' })
+      fetch('../data/cocktails.json', { cache: 'no-cache' }),
+      fetch('../data/easy-substitutions.json', { cache: 'no-cache' }),
+      fetch('../data/brands.json', { cache: 'no-cache' })
     ]);
     barIngredients = await biRes.json();
     cocktails = await cRes.json();
+    easySubs = await esRes.json();
+    brandFamilies = await brRes.json();
     recipeIngIndex = buildRecipeIngredientIndex();
     loadCustomItems();
 
@@ -729,6 +735,254 @@ const adminApp = (() => {
     }
   }
 
+
+  // ---- Shopping list -------------------------------------------------------
+  // What to buy next, ranked by how many drinks each addition makes pourable.
+  //
+  // Ranking by how often an ingredient is named gets this wrong: a drink short
+  // of two bottles only becomes pourable when both arrive. So this is a set
+  // cover, picked greedily, re-scored after every pick.
+  //
+  // Scoring a candidate by re-running makeability over the whole book would be
+  // a million matcher calls. Instead each candidate is asked ONCE which of the
+  // missing ingredients it answers; after that the rounds are set lookups.
+
+  const SL_MOODS = ['Refreshing','Celebratory','Porch Sipper','Date Night','Cozy','Adventurous',
+                    'Contemplative','Nightcap','Crowd Pleaser','Campfire','Dessert',
+                    'Day Drinking','Tailgating','Venting','Holiday Specials'];
+  const TO_BUY_MAX = 12, TO_MAKE_MAX = 8;
+  let shoppingList = null;        // last built, for the PDF and the share text
+
+  function matcherFor(extra) {
+    const bar = new Set(tonight);
+    (extra || []).forEach(n => bar.add(n));
+    return TavernMatch.createMatcher({
+      barIngredients, easySubs, brandFamilies,
+      bar: () => bar, customBar: () => adminCustomItems
+    });
+  }
+
+  function tickableItems() {
+    const out = [];
+    for (const tier of Object.values(barIngredients))
+      for (const items of Object.values(tier.categories || {}))
+        for (const it of items) out.push(it);
+    return out;
+  }
+
+  function showShopping() {
+    const sel = document.getElementById('sl-vibe');
+    if (!sel.options.length)
+      sel.innerHTML = '<option value="">Every drink in the book</option>' +
+        SL_MOODS.map(m => `<option value="${m}">${m}</option>`).join('');
+    showScreen('screen-shopping');
+    buildShopping();
+  }
+
+  function buildShopping() {
+    const vibe = document.getElementById('sl-vibe').value;
+    document.getElementById('sl-msg').textContent = '';
+    document.getElementById('sl-summary').textContent = '';
+    document.getElementById('sl-results').innerHTML =
+      '<p class="admin-subtitle">Working it out…</p>';
+    setTimeout(() => computeShopping(vibe), 20);   // let that paint first
+  }
+
+  function computeShopping(vibe) {
+    const M0 = matcherFor([]);
+    const scope = cocktails.filter(d => !vibe || (d.moods || []).includes(vibe));
+    const blocked = [];
+    let pourableNow = 0;
+    scope.forEach(d => {
+      const miss = M0.drinkMakeability(d).missing;
+      if (miss.length) blocked.push({ name: d.name, missing: miss });
+      else pourableNow++;
+    });
+
+    const wanted = [...new Set(blocked.flatMap(b => b.missing))];
+    // Every one of these is already known NOT to be covered by tonight's bar,
+    // and matching only ever adds - no bottle cancels another. So "would
+    // tonight + X cover it" is just "does X cover it", and X can be asked on
+    // its own. That matters: a one-bottle bar skips 260 of 261 items on a Set
+    // lookup instead of running every keyword in the list.
+    // Asking all 128 candidates about all ~2,500 missing ingredients is most of
+    // a second's work wasted: a bottle can only answer an ingredient they share
+    // a word with. Every way the matcher can say yes - the item's own name, its
+    // aliases, its family tag, its base spirit - needs a shared word, so an
+    // index over those words is complete, not a heuristic.
+    const sing = w => w.replace(/ies$/, 'y').replace(/(?:es|s)$/, '');
+    const words = t => String(t).toLowerCase().replace(/[^a-z0-9\s]/g, ' ')
+                        .split(/\s+/).filter(Boolean).map(sing);
+    const byWord = new Map();
+    const pool = [];
+    tickableItems().forEach(item => {
+      if (tonight.has(item.name)) return;
+      // A catalogue of exactly one bottle, not the whole list with one ticked.
+      const solo = new Set([item.name]);
+      const entry = { name: item.name, answers: new Set(), M: TavernMatch.createMatcher({
+        barIngredients: { only: { categories: { all: [item] } } },
+        easySubs, brandFamilies, bar: () => solo, customBar: () => []
+      }) };
+      pool.push(entry);
+      const keys = new Set([].concat(
+        words(item.name),
+        (item.match || []).flatMap(words),
+        (item.family || []).flatMap(words),
+        (item.base || []).flatMap(words)));
+      keys.forEach(k => {
+        if (!byWord.has(k)) byWord.set(k, []);
+        byWord.get(k).push(entry);
+      });
+    });
+
+    wanted.forEach(ing => {
+      const seen = new Set();
+      words(ing).forEach(w => (byWord.get(w) || []).forEach(e => {
+        if (seen.has(e)) return;
+        seen.add(e);
+        if (e.M.ingredientAvailable(ing)) e.answers.add(ing);
+      }));
+    });
+    const candidates = pool.filter(e => e.answers.size).map(e => ({ name: e.name, answers: e.answers }));
+
+    const covered = new Set();
+    const done = new Set();
+    const picked = [], steps = [];
+    let running = pourableNow;
+    for (let round = 0; round < TO_BUY_MAX; round++) {
+      let best = null;
+      for (const c of candidates) {
+        if (picked.includes(c.name)) continue;
+        const now = blocked.filter(b => !done.has(b.name) &&
+          b.missing.every(m => covered.has(m) || c.answers.has(m)));
+        if (!best || now.length > best.now.length) best = { c, now };
+      }
+      if (!best || !best.now.length) break;
+      best.c.answers.forEach(m => covered.add(m));
+      best.now.forEach(b => done.add(b.name));
+      picked.push(best.c.name);
+      running += best.now.length;
+      steps.push({ item: best.c.name, unlocked: best.now.map(b => b.name), runningTotal: running });
+    }
+
+    // Anything still blocking a drink that no bottle on the list can answer is
+    // a house prep. You make these; you cannot buy them.
+    const buyable = new Set();
+    candidates.forEach(c => c.answers.forEach(m => buyable.add(m)));
+    const makes = new Map();
+    blocked.forEach(b => {
+      if (done.has(b.name)) return;
+      b.missing.forEach(ing => {
+        if (buyable.has(ing)) return;
+        const label = M0.stripQuantity(ing) || ing;
+        const key = label.toLowerCase();
+        if (!makes.has(key)) makes.set(key, { label, drinks: [] });
+        makes.get(key).drinks.push(b.name);
+      });
+    });
+    const toMake = [...makes.values()]
+      .sort((a, b) => b.drinks.length - a.drinks.length || a.label.localeCompare(b.label))
+      .slice(0, TO_MAKE_MAX);
+
+    shoppingList = { vibe: vibe || 'Every drink in the book', scope: scope.length,
+                     startedAt: pourableNow, steps, toMake };
+    renderShopping();
+  }
+
+  function slEsc(t) {
+    return String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  }
+
+  function renderShopping() {
+    const s = shoppingList;
+    const end = s.steps.length ? s.steps[s.steps.length - 1].runningTotal : s.startedAt;
+    document.getElementById('sl-summary').textContent = s.steps.length
+      ? `${s.startedAt} of ${s.scope} pourable now. These ${s.steps.length} take you to ${end}.`
+      : `${s.startedAt} of ${s.scope} pourable now.`;
+
+    const row = (n, label, note) =>
+      `<div class="sl-row"><span class="sl-num">${n}</span>` +
+      `<span class="sl-name">${slEsc(label)}</span>` +
+      `<span class="sl-note">${slEsc(note)}</span></div>`;
+    const count = l => l.length === 1 ? l[0] : l.length + ' drinks';
+
+    let html = '';
+    if (s.steps.length) {
+      html += '<h3 class="sl-head">To buy</h3>';
+      s.steps.forEach((st, i) => { html += row(i + 1, st.item, count(st.unlocked)); });
+    } else {
+      html += '<p class="admin-subtitle">Nothing you could buy adds another drink here.</p>';
+    }
+    if (s.toMake.length) {
+      html += '<h3 class="sl-head">To make</h3>' +
+        '<p class="admin-subtitle">No bottle covers these — they are house preps.</p>';
+      s.toMake.forEach((m, i) => { html += row(i + 1, m.label, count(m.drinks)); });
+    }
+    document.getElementById('sl-results').innerHTML = html;
+  }
+
+  function shoppingText() {
+    const s = shoppingList;
+    if (!s) return '';
+    const L = ['Terrible Tavern — shopping list', `For: ${s.vibe}`,
+               `${s.startedAt} of ${s.scope} pourable now.`, ''];
+    if (s.steps.length) {
+      L.push('TO BUY');
+      s.steps.forEach((st, i) =>
+        L.push(`  ${i + 1}. ${st.item} — ${st.unlocked.length}: ${st.unlocked.join(', ')}`));
+      L.push('');
+    }
+    if (s.toMake.length) {
+      L.push('TO MAKE (no bottle covers these)');
+      s.toMake.forEach(m => L.push(`  • ${m.label} — ${m.drinks.length}: ${m.drinks.join(', ')}`));
+    }
+    return L.join('\n');
+  }
+
+  async function shoppingShare() {
+    const msg = document.getElementById('sl-msg');
+    const text = shoppingText();
+    if (!text) { msg.textContent = 'Build the list first.'; return; }
+    try {
+      if (navigator.share) { await navigator.share({ title: 'Shopping list', text }); return; }
+      await navigator.clipboard.writeText(text);
+      msg.textContent = 'Copied.';
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;        // share sheet dismissed
+      msg.textContent = 'Could not copy — select the list and copy it by hand.';
+    }
+  }
+
+  function shoppingPDF() {
+    const s = shoppingList;
+    const msg = document.getElementById('sl-msg');
+    if (!s) { msg.textContent = 'Build the list first.'; return; }
+    const w = window.open('', '_blank');
+    if (!w) { msg.textContent = 'Your browser blocked the print window. Allow pop-ups for this site.'; return; }
+    const rows = l => l.map(x => `<tr><td>${slEsc(x[0])}</td><td>${slEsc(x[1])}</td></tr>`).join('');
+    const count = l => l.length === 1 ? l[0] : l.length + ' drinks';
+    w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Shopping List</title>
+      <style>body{font-family:Georgia,serif;margin:40px;color:#1A1A1A}
+      h1{font-size:22px;margin:0 0 4px}
+      h2{font-size:14px;margin:24px 0 6px;text-transform:uppercase;letter-spacing:.08em;color:#5D4037}
+      p.sub{color:#666;margin:0 0 18px;font-size:13px}
+      table{border-collapse:collapse;width:100%}
+      td{padding:6px 0;border-bottom:1px solid #eee;font-size:14px;vertical-align:top}
+      td:last-child{color:#666;text-align:right;padding-left:20px}</style></head><body>
+      <h1>Shopping List</h1>
+      <p class="sub">${slEsc(s.vibe)} &middot; ${s.startedAt} of ${s.scope} pourable now</p>
+      ${s.steps.length ? '<h2>To buy</h2><table>' + rows(s.steps.map((x, i) =>
+        [`${i + 1}. ${x.item}`, count(x.unlocked)])) + '</table>' : ''}
+      ${s.toMake.length ? '<h2>To make</h2><table>' + rows(s.toMake.map(m =>
+        [m.label, count(m.drinks)])) + '</table>' : ''}
+      </body></html>`);
+    w.document.close();
+    setTimeout(() => w.print(), 300);
+  }
+
+  function backToAdmin() { showScreen('screen-admin'); }
+
   return { connect, showQR, showAdmin, publish, clearAll, resetSetup, copyToken,
-           showRecipes, decodeSubmission, saveToBook };
+           showRecipes, decodeSubmission, saveToBook,
+           showShopping, buildShopping, shoppingPDF, shoppingShare, backToAdmin };
 })();

@@ -60,9 +60,14 @@ A cocktail finder for a home bar. Static site, no build step, no framework.
   occasion first, then makeability, and only then the chosen vibe or spirit.
   Asking for rum and getting tequila, or asking for Holiday Specials and
   getting a margarita, are both bugs. Say what is missing instead.
-- **`tavern-admin/admin.js` duplicates logic from `js/finder.js`**
-  (`parseIngredients`, `stripQuantity`, `buildRecipeIngredientIndex`). It has
-  already drifted once. Change both, or consolidate them.
+- **The matcher lives in `js/matching.js`, once.** Both the Finder and Bar
+  Admin load it and call `createMatcher()`. Do not copy it into a page.
+  `admin.js` still has its own `parseIngredients`, `stripQuantity` and
+  `buildRecipeIngredientIndex` for the recipe form; those are next.
+- **A `try/catch` around matching must not stay silent.** The guards exist for
+  malformed bar data, but a ReferenceError inside one reads as an empty bar and
+  every drink silently becomes unmakeable - which is exactly what happened when
+  the matcher was extracted. They call `barDataProblem()` now, which logs.
 - **Verify in the browser, not by reading.** Most bugs here were invisible in
   the source and obvious after driving the real UI with a realistic bar.
 - **Caching bites.** HTML and CSS are separate cache entries and land out of

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=20261215a">
+  <link rel="stylesheet" href="admin.css?v=20261215i">
 </head>
 <body>
 
@@ -65,9 +65,29 @@
           <p class="admin-error" id="publish-msg"></p>
           <button class="admin-btn secondary" onclick="adminApp.showQR()">View QR Code</button>
           <button class="admin-btn secondary" onclick="adminApp.showRecipes()">Add a Drink to the Book</button>
+          <button class="admin-btn secondary" onclick="adminApp.showShopping()">Make Shopping List</button>
           <button class="admin-btn ghost" onclick="adminApp.clearAll()">Clear All</button>
           <button class="admin-btn ghost" onclick="adminApp.resetSetup()">Reset Setup</button>
           <p class="qr-hint" id="admin-build"></p>
+        </div>
+      </div>
+
+      <!-- What to buy next, ranked by drinks unlocked -->
+      <div class="admin-screen hidden" id="screen-shopping">
+        <h2 class="admin-title">Shopping List</h2>
+        <p class="admin-subtitle">Ranked by how many drinks each one unlocks, against tonight's bar.</p>
+
+        <label class="rf-label" for="sl-vibe">For</label>
+        <select id="sl-vibe" class="rf-input" onchange="adminApp.buildShopping()"></select>
+
+        <p class="admin-subtitle" id="sl-summary"></p>
+        <div id="sl-results"></div>
+
+        <div class="admin-actions">
+          <button class="admin-btn secondary" onclick="adminApp.shoppingPDF()">PDF This List</button>
+          <button class="admin-btn secondary" onclick="adminApp.shoppingShare()">Copy / Share</button>
+          <p class="admin-error" id="sl-msg"></p>
+          <button class="admin-btn ghost" onclick="adminApp.backToAdmin()">Done</button>
         </div>
       </div>
 
@@ -117,6 +137,7 @@
   </main>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="admin.js?v=20261215a"></script>
+  <script src="../js/matching.js?v=20261215i"></script>
+  <script src="admin.js?v=20261215i"></script>
 </body>
 </html>

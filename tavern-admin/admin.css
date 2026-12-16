@@ -477,3 +477,39 @@ body {
   margin: 14px 0 4px;
 }
 
+
+/* Shopping list */
+.sl-head {
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-rust);
+  margin: 26px 0 4px;
+}
+.sl-head:first-child { margin-top: 10px; }
+
+.sl-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 11px 0;
+  border-bottom: 1px solid #2a2a2a;
+}
+.sl-num {
+  flex: 0 0 auto;
+  min-width: 1.4em;
+  font-size: 0.8rem;
+  color: #666;
+}
+.sl-name {
+  flex: 1 1 auto;
+  color: var(--color-cream);
+  line-height: 1.4;
+}
+.sl-note {
+  flex: 0 0 auto;
+  font-size: 0.8rem;
+  color: #888;
+  text-align: right;
+}
+#sl-vibe { margin-bottom: 20px; }
