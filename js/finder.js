@@ -185,6 +185,102 @@ const finder = (() => {
   // than stopping at the first non-empty attempt: a single in-season match used
   // to end the search, which is how a holiday Gin section showed one drink while
   // Figgin' Festive sat excluded for being tagged Fall.
+  // ---- How one eligible drink beats another --------------------------------
+  // mood_score carries three values across the whole book and over half the
+  // drinks share one of them, so on its own it leaves most of a section tied
+  // and the tie falls to the order the drinks happen to sit in the file: the
+  // same unremarkable menu every time you build one. Score the fit from what
+  // the record actually knows, then pick for variety so a section is not the
+  // same drink twice.
+
+  const MENU_JITTER = 1.5;   // enough to reshuffle near-equals, not to promote a bad fit
+
+  // method is free text - 186 spellings of seven or so techniques. Order
+  // matters: a muddled drink is usually shaken too, and the muddling is the
+  // part that makes it unlike its neighbour.
+  const TECHNIQUES = [
+    [/\bmuddl/i,                     'muddled'],
+    [/\bblend/i,                     'blended'],
+    [/\bthrow/i,                     'thrown'],
+    [/\b(hot|warm|heated|steam)\b/i, 'hot'],
+    [/\b(build|pour)/i,              'built'],
+    [/\bshak/i,                      'shaken'],
+    [/\bstir/i,                      'stirred'],
+  ];
+  function techniqueOf(drink) {
+    const m = String(drink.method || '');
+    for (const t of TECHNIQUES) if (t[0].test(m)) return t[1];
+    return 'other';
+  }
+
+  // "Coupe or Rocks glass" is a coupe for this purpose.
+  function glassOf(drink) {
+    return String(drink.glass || '').split(/\s+or\s+/i)[0].trim().toLowerCase();
+  }
+
+  const ingKeyCache = new Map();
+  function ingredientKeys(drink) {
+    if (ingKeyCache.has(drink.name)) return ingKeyCache.get(drink.name);
+    const set = new Set(parseIngredients(drink.ingredients)
+      .map(i => stripQuantity(i).toLowerCase()).filter(Boolean));
+    ingKeyCache.set(drink.name, set);
+    return set;
+  }
+
+  function fitScore(drink, elig) {
+    let fit = drink.mood_score || 3;
+    // A drink whose PRIMARY mood is the one asked for IS that vibe, rather than
+    // merely admitting to it. Every drink carries the field and nothing read it.
+    if (state.mood.length && state.mood.includes(drink.primary_mood)) fit += 3;
+    // No drink names Holiday Specials, Day Drinking, Tailgating or Venting as
+    // its primary mood, so the bonus above is dead for four of the fifteen
+    // vibes. How FEW moods a drink claims says the same thing and always
+    // works: one tagged only Holiday Specials is more a Christmas drink than
+    // one that also answers to five other things.
+    if (state.mood.length) fit += 3 / Math.max(1, (drink.moods || []).length);
+    // An exact season or serving beats an All-Season, Any Time catch-all.
+    if (drink.season === getSeason()) fit += 2;
+    if (state.sequence.length && state.sequence.includes(drink.sequence)) fit += 1;
+    // Pourable leads, and an easy swap beats a real gap. Far above anything the
+    // variety penalty below can claw back, so neither is ever overturned.
+    if (elig.makeable) fit += 100;
+    else if (elig.substituted) fit += 50;
+    return fit;
+  }
+
+  // What a drink loses for being too much like one already in the section.
+  // At most 5.5 per neighbour, so it reorders equals and nothing more.
+  function samenessPenalty(drink, chosen) {
+    if (!chosen.length) return 0;
+    const tech = techniqueOf(drink), glass = glassOf(drink), keys = ingredientKeys(drink);
+    let p = 0;
+    chosen.forEach(c => {
+      if (techniqueOf(c) === tech) p += 1.5;
+      if (glassOf(c) === glass) p += 1.0;
+      const ck = ingredientKeys(c);
+      let shared = 0;
+      keys.forEach(k => { if (ck.has(k)) shared++; });
+      const union = keys.size + ck.size - shared;
+      if (union) p += 3 * (shared / union);
+    });
+    return p;
+  }
+
+  // Best first, then the best of what is left that is not another of the same.
+  function pickForSection(ranked, want) {
+    const rest = ranked.slice();
+    const chosen = [];
+    while (chosen.length < want && rest.length) {
+      let bi = 0, bv = -Infinity;
+      rest.forEach((d, i) => {
+        const v = d._fit - samenessPenalty(d, chosen);
+        if (v > bv) { bv = v; bi = i; }
+      });
+      chosen.push(rest.splice(bi, 1)[0]);
+    }
+    return { chosen: chosen, rest: rest };   // rest keeps its ranking for Replace
+  }
+
   function poolForCategory(category, minWanted) {
     const season = getSeason();
     const want = minWanted || 1;
@@ -227,15 +323,14 @@ const finder = (() => {
     const menu = [];
     spiritsToUse.forEach(category => {
       const pool = poolForCategory(category, perCap);
-      const scored = pool
+      let ranked = pool
         .map(d => ({ d, elig: menuEligibility(d) }))
         .filter(x => x.elig.eligible)
-        .sort((a, b) => {
-          if (a.elig.makeable !== b.elig.makeable) return (b.elig.makeable ? 1 : 0) - (a.elig.makeable ? 1 : 0);
-          return b.d.mood_score - a.d.mood_score;
-        });
-      const dress = x => Object.assign({}, x.d, { _menuEligibility: x.elig });
-      let ranked = scored.map(dress);
+        .map(x => Object.assign({}, x.d, {
+          _menuEligibility: x.elig,
+          _fit: fitScore(x.d, x.elig) + Math.random() * MENU_JITTER
+        }))
+        .sort((a, b) => b._fit - a._fit);
 
       // Pourable drinks fill the slots first. If there are not enough — a
       // curated list like Holiday Specials leans on eggnog and mulled wine, so
@@ -250,15 +345,20 @@ const finder = (() => {
           .filter(x => x.miss.length)
           .sort((a, b) => (a.miss.length - b.miss.length) || (b.d.mood_score - a.d.mood_score))
           .map(x => Object.assign({}, x.d, {
-            _menuEligibility: { eligible: true, makeable: false, substituted: false, missing: x.miss }
+            _menuEligibility: { eligible: true, makeable: false, substituted: false, missing: x.miss },
+            // No pourable bonus, so these stay below everything above however
+            // well they fit; among themselves the nearest miss still leads.
+            _fit: fitScore(x.d, { makeable: false, substituted: false })
+                  - 2 * x.miss.length + Math.random() * MENU_JITTER
           }));
-        ranked = ranked.concat(nearMisses);
+        ranked = ranked.concat(nearMisses).sort((a, b) => b._fit - a._fit);
       }
 
       if (ranked.length === 0) return;  // nothing in this spirit fits at all
       // Keep the whole ranked list, not just what fits: Replace draws from the rest.
-      menu.push({ category, drinks: ranked.slice(0, perCap),
-                  bench: ranked.slice(perCap), retired: [] });
+      const picked = pickForSection(ranked, perCap);
+      menu.push({ category, drinks: picked.chosen,
+                  bench: picked.rest, retired: [] });
     });
     return menu;
   }
@@ -1856,7 +1956,7 @@ const finder = (() => {
   // Bumped with every change to this file, shown at the foot of Help. The
   // site is served with cache-control: max-age=600 and no revalidation, so a
   // phone can run an old copy for a while - this says which one it has.
-  const BUILD = '2026-12-19d';
+  const BUILD = '2026-12-19e';
 
   function openHelp() {
     const b = document.getElementById('finder-build');
