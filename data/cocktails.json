@@ -14574,5 +14574,44 @@
     "primary_mood": "Nightcap",
     "mood_score": 5,
     "attribution": ""
+  },
+  {
+    "name": "Red Velvet Negroni",
+    "category": "Gin",
+    "spirits": "Gin",
+    "ingredients": "1.25 oz Barr Hill Tom Cat Gin, 1 oz Raspberry-Vanilla Infused Campari, 0.5 oz Sweet Vermouth, 0.25 oz Amaro Ciociaro, 1 dash Mole Bitters, lemon peel",
+    "method": "Stir with ice, strain over large ice, express lemon peel",
+    "glass": "Rocks glass",
+    "notes": "Riff on Barr Hill's Black Cat Negroni. Raspberry, vanilla and cocoa over Tom Cat's oak and honey; the Ciociaro keeps the fruit and vanilla from going sweet.",
+    "season": "Winter",
+    "sequence": "Nightcap",
+    "moods": [
+      "Nightcap",
+      "Cozy",
+      "Date Night",
+      "Contemplative"
+    ],
+    "primary_mood": "Nightcap",
+    "mood_score": 5,
+    "attribution": "Terrible Tavern"
+  },
+  {
+    "name": "Blue Blood",
+    "category": "Gin",
+    "spirits": "Gin",
+    "ingredients": "1.25 oz Highclere Castle Gin, 1 oz Blueberry Infused Campari, 0.75 oz Cocchi Americano, lemon peel",
+    "method": "Stir with ice, strain over large ice, express lemon peel",
+    "glass": "Rocks glass",
+    "notes": "A blanc-style Negroni. Highclere's lavender meets the blueberry; the white aperitif keeps the berry from being buried. Lillet Blanc works in place of Cocchi Americano; Beefeater if you want more juniper.",
+    "season": "All-Season",
+    "sequence": "Aperitif",
+    "moods": [
+      "Date Night",
+      "Adventurous",
+      "Contemplative"
+    ],
+    "primary_mood": "Date Night",
+    "mood_score": 4,
+    "attribution": "Terrible Tavern"
   }
 ]
