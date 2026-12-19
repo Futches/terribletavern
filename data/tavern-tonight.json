@@ -40,9 +40,7 @@
     "Eggs",
     "Heavy Cream",
     "Coconut Cream",
-    "Aquavit",
     "Spiced Rum",
-    "Coconut Rum",
     "Applejack / Apple Brandy",
     "Amaro Montenegro",
     "Amaro Nonino",
@@ -122,20 +120,22 @@
     "Mint",
     "Oloroso Sherry",
     "Ginger Syrup",
-    "Raspberry Syrup",
     "Cherry Syrup",
     "Whiskey",
     "Basil",
     "Basil infused Gin",
     "organic blueberry syrup",
-    "Blueberry infused vodka",
     "Quince Brandy",
     "Cucumber",
     "Oranges",
     "Cranberry Juice",
     "Eggnog",
     "Black Tea",
-    "Apple"
+    "Apple",
+    "Irish Whiskey",
+    "Añejo Tequila",
+    "Apple Juice / Cider",
+    "Raspberry Syrup"
   ],
   "custom": [
     {
@@ -185,6 +185,10 @@
     {
       "name": "Blueberry infused vodka",
       "category": "Spirits"
+    },
+    {
+      "name": "Cinnamon Syrup",
+      "category": "Sweeteners & Syrups"
     }
   ]
 }
