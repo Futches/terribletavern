@@ -81,7 +81,6 @@
     "Allspice",
     "Rosemary",
     "Blueberries",
-    "Blackberries",
     "Raspberries",
     "Cold Brew / Espresso",
     "Coconut Water",
@@ -135,7 +134,9 @@
     "Irish Whiskey",
     "Añejo Tequila",
     "Apple Juice / Cider",
-    "Raspberry Syrup"
+    "Raspberry Syrup",
+    "Sage",
+    "Tarragon"
   ],
   "custom": [
     {
