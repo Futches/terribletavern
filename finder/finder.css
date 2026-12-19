@@ -1194,6 +1194,11 @@
   text-transform: uppercase;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  /* Replace answers to a press-and-hold; without these iOS offers to select
+     and copy the word instead. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   transition: color 0.2s, border-color 0.2s;
 }
 .menu-card-btn:hover,

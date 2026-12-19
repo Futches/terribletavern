@@ -47,6 +47,8 @@ const finder = (() => {
   const MAX_SELECT = 3;
   let results = [];
   let lastMenu = [];
+  // When the Replace picker is open, the card it will fill.
+  let menuPickTarget = null;
   let myRecipes = [];            // drinks this device has written
   const MY_RECIPES_KEY = 'terribleTavernMyRecipes';
   let searchMode = 'name';       // 'name' | 'ingredient'
@@ -340,28 +342,90 @@ const finder = (() => {
       _menuEligibility: Object.assign({}, menuEligibility(drink), { eligible: true })
     });
 
-    const group = lastMenu.find(g => g.category === drink.category);
-    if (group) {
-      group.drinks.push(dressed);
-      // It is on the menu now, so it must not also be waiting to be dealt by
-      // Replace - that put the same drink on twice.
-      group.bench = group.bench.filter(d => d.name !== name);
-      group.retired = group.retired.filter(d => d.name !== name);
-    } else {
-      // The section may never have existed, or may have been deleted. Put it
-      // back where that spirit always sits rather than on the end.
-      const order = SPIRITS.filter(x => x.value !== null).map(x => x.value);
-      const fresh = { category: drink.category, drinks: [dressed], bench: [], retired: [] };
-      const at = lastMenu.findIndex(g => order.indexOf(g.category) > order.indexOf(drink.category));
-      if (at === -1) lastMenu.push(fresh); else lastMenu.splice(at, 0, fresh);
-    }
-
+    placeDrinkInSection(dressed);
     renderMenu(lastMenu);
     // Redraw the list first so the one just added reads "On menu", then say so
     // - the redraw clears the message, so the order matters.
     onMenuAddSearch(document.getElementById('menu-add-input').value);
     const msg = document.getElementById('menu-add-msg');
     if (msg) msg.textContent = `${drink.name} added to ${drink.category}.`;
+  }
+
+  // Put a drink under its own spirit, making the section if the menu has none -
+  // it may never have existed, or the owner may have deleted it.
+  function placeDrinkInSection(dressed) {
+    const group = lastMenu.find(g => g.category === dressed.category);
+    if (group) {
+      group.drinks.push(dressed);
+      // It is on the menu now, so it must not also be waiting to be dealt by
+      // Replace - that put the same drink on twice.
+      group.bench = group.bench.filter(d => d.name !== dressed.name);
+      group.retired = group.retired.filter(d => d.name !== dressed.name);
+      return;
+    }
+    const order = SPIRITS.filter(x => x.value !== null).map(x => x.value);
+    const fresh = { category: dressed.category, drinks: [dressed], bench: [], retired: [] };
+    const at = lastMenu.findIndex(g => order.indexOf(g.category) > order.indexOf(dressed.category));
+    if (at === -1) lastMenu.push(fresh); else lastMenu.splice(at, 0, fresh);
+  }
+
+  // Long-pressing Replace asks for one drink by name instead of taking the next
+  // one the ranking offers. Like adding by name, the choice is the decision: the
+  // drink goes on whether or not the bar can pour it and whether or not it fits
+  // the vibe the menu was built from. The badge still says what is short.
+  function replaceMenuDrinkByName(name) {
+    if (!menuPickTarget) return;
+    const drink = cocktails.find(d => d.name === name);
+    if (!drink) return;
+    if (lastMenu.some(g => g.drinks.some(d => d.name === name))) return;
+
+    const fromCat = menuPickTarget.category;
+    const gi = lastMenu.findIndex(g => g.category === fromCat);
+    if (gi === -1) { menuPickTarget = null; return; }
+    const group = lastMenu[gi];
+    const outgoing = group.drinks[menuPickTarget.slot];
+    if (!outgoing) { menuPickTarget = null; return; }
+
+    // Work the badge out exactly as the flow does, or a hand-picked card
+    // disagrees with the ones beside it. Force eligible: asking for it by name
+    // is the decision, pourability is not the test.
+    const dressed = Object.assign({}, drink, {
+      _menuEligibility: Object.assign({}, menuEligibility(drink), { eligible: true })
+    });
+
+    const sameSection = drink.category === fromCat;
+    if (sameSection) {
+      group.drinks[menuPickTarget.slot] = dressed;
+      group.retired.push(outgoing);
+      group.bench = group.bench.filter(d => d.name !== name);
+      group.retired = group.retired.filter(d => d.name !== name);
+    } else {
+      // A spirit heading has to stay honest - a whiskey drink does not belong
+      // under GIN on a printed menu. Take the card off and file the drink where
+      // its own spirit sits, same as adding by name does.
+      group.drinks.splice(menuPickTarget.slot, 1);
+      group.retired.push(outgoing);
+      if (!group.drinks.length) lastMenu.splice(gi, 1);
+      placeDrinkInSection(dressed);
+    }
+
+    renderMenu(lastMenu);
+
+    // Aim at where the drink actually landed, so a second pick corrects a wrong
+    // one instead of quietly doing nothing.
+    const landed = lastMenu.find(g => g.category === drink.category);
+    const slot = landed ? landed.drinks.findIndex(d => d.name === name) : -1;
+    menuPickTarget = slot === -1 ? null : { category: drink.category, slot: slot };
+
+    // Redraw the list first so the one just used reads "On menu", then say so -
+    // the redraw clears the message, so the order matters.
+    document.getElementById('menu-add-title').textContent = 'Replace ' + drink.name;
+    onMenuAddSearch(document.getElementById('menu-add-input').value);
+    const msg = document.getElementById('menu-add-msg');
+    if (msg) msg.textContent = sameSection
+      ? `${drink.name} replaces ${outgoing.name}.`
+      : `${drink.name} is a ${drink.category} drink, so it went there - `
+        + `${outgoing.name} came off ${fromCat}.`;
   }
 
   // ---- What the menu on screen is short of ---------------------------------
@@ -479,6 +543,8 @@ const finder = (() => {
   }
 
   function openAddToMenu() {
+    menuPickTarget = null;
+    document.getElementById('menu-add-title').textContent = 'Add to the Menu';
     const input = document.getElementById('menu-add-input');
     input.value = '';
     document.getElementById('menu-add-results').innerHTML = '';
@@ -487,8 +553,30 @@ const finder = (() => {
     setTimeout(() => input.focus(), 50);
   }
 
+  // Same picker, aimed at one card. The title names the drink coming off so it
+  // is obvious which Replace was held - the menu behind it does not move.
+  function openReplacePicker(categoryName, slot) {
+    const group = lastMenu.find(g => g.category === categoryName);
+    const outgoing = group && group.drinks[slot];
+    if (!outgoing) return;
+    menuPickTarget = { category: categoryName, slot: slot };
+    document.getElementById('menu-add-title').textContent = 'Replace ' + outgoing.name;
+    const input = document.getElementById('menu-add-input');
+    input.value = '';
+    document.getElementById('menu-add-results').innerHTML = '';
+    document.getElementById('menu-add-msg').textContent = '';
+    document.getElementById('menu-add-modal').style.display = 'flex';
+    // The finger that held the button is still down, and the click it will send
+    // on lifting would land on whatever the modal just put under it.
+    const box = document.getElementById('menu-add-box');
+    box.style.pointerEvents = 'none';
+    setTimeout(() => { box.style.pointerEvents = ''; }, 400);
+    setTimeout(() => input.focus(), 450);
+  }
+
   function closeAddToMenu() {
     document.getElementById('menu-add-modal').style.display = 'none';
+    menuPickTarget = null;
   }
 
   function onMenuAddSearch(query) {
@@ -516,11 +604,64 @@ const finder = (() => {
       const btn = document.createElement('button');
       btn.className = 'menu-card-btn';
       const already = onMenu.has(d.name);
-      btn.textContent = already ? 'On menu' : 'Add';
+      btn.textContent = already ? 'On menu' : (menuPickTarget ? 'Use this' : 'Add');
       btn.disabled = already;
-      if (!already) btn.addEventListener('click', () => addDrinkToMenu(d.name));
+      if (!already) btn.addEventListener('click',
+        menuPickTarget ? () => replaceMenuDrinkByName(d.name)
+                       : () => addDrinkToMenu(d.name));
       li.appendChild(btn);
       list.appendChild(li);
+    });
+  }
+
+  // Tap and press-and-hold on one button. The click a touch sends on lifting is
+  // swallowed after a hold, so one gesture never does both things, and a finger
+  // that slides off the button cancels rather than firing.
+  const LONG_PRESS_MS = 500;
+  const LONG_PRESS_SLOP = 14;   // a thumb wanders; a scroll travels much further
+  function wireLongPress(btn, onTap, onHold) {
+    let timer = null, held = false, pressAt = 0, x0 = 0, y0 = 0;
+    const clear = () => { if (timer) clearTimeout(timer); timer = null; };
+    const start = (x, y) => {
+      clear();
+      held = false;
+      pressAt = Date.now();
+      x0 = x; y0 = y;
+      timer = setTimeout(() => { timer = null; held = true; onHold(); }, LONG_PRESS_MS);
+    };
+    const strayed = (x, y) =>
+      Math.abs(x - x0) > LONG_PRESS_SLOP || Math.abs(y - y0) > LONG_PRESS_SLOP;
+
+    btn.addEventListener('touchstart', e => {
+      const t = e.touches[0];
+      if (t) start(t.clientX, t.clientY);
+    }, { passive: true });
+    btn.addEventListener('touchmove', e => {
+      const t = e.touches[0];
+      if (t && strayed(t.clientX, t.clientY)) clear();
+    }, { passive: true });
+    btn.addEventListener('touchend', clear);
+    btn.addEventListener('touchcancel', () => { clear(); held = false; });
+
+    btn.addEventListener('mousedown', e => { if (e.button === 0) start(e.clientX, e.clientY); });
+    btn.addEventListener('mouseup', clear);
+    btn.addEventListener('mouseleave', clear);
+
+    // iOS raises its own text-selection menu on a long press; the page's
+    // gesture is the point here.
+    btn.addEventListener('contextmenu', e => e.preventDefault());
+
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      clear();
+      // Swallow the click after a hold, and after a press that ran long but
+      // strayed too far to count: somebody holding for the picker and wobbling
+      // should get nothing, never a swap of the menu they are trying to keep.
+      const wasLong = held || (pressAt && Date.now() - pressAt >= LONG_PRESS_MS);
+      held = false;
+      pressAt = 0;
+      if (wasLong) return;
+      onTap();
     });
   }
 
@@ -1255,17 +1396,16 @@ const finder = (() => {
           </button>
           <div class="menu-card-actions">
             <button class="menu-card-btn menu-delete-btn" title="Take this off the menu">Delete</button>
-            <button class="menu-card-btn menu-replace-btn" title="Show me a different one">Replace</button>
+            <button class="menu-card-btn menu-replace-btn" title="Tap for a different one - press and hold to pick one by name">Replace</button>
           </div>`;
         card.querySelector('.menu-drink-open').addEventListener('click', () => openMenuDrink(idx));
         card.querySelector('.menu-delete-btn').addEventListener('click', e => {
           e.stopPropagation();
           deleteMenuDrink(group.category, slot);
         });
-        card.querySelector('.menu-replace-btn').addEventListener('click', e => {
-          e.stopPropagation();
-          replaceMenuDrink(group.category, slot);
-        });
+        wireLongPress(card.querySelector('.menu-replace-btn'),
+          () => replaceMenuDrink(group.category, slot),
+          () => openReplacePicker(group.category, slot));
         list.appendChild(card);
       });
       section.appendChild(list);
@@ -1795,7 +1935,7 @@ const finder = (() => {
   // Bumped with every change to this file, shown at the foot of Help. The
   // site is served with cache-control: max-age=600 and no revalidation, so a
   // phone can run an old copy for a while - this says which one it has.
-  const BUILD = '2026-12-15m';
+  const BUILD = '2026-12-19b';
 
   function openHelp() {
     const b = document.getElementById('finder-build');
