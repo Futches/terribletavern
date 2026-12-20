@@ -1297,6 +1297,7 @@
   }
   .print-category {
     break-inside: avoid;
+    page-break-inside: avoid;   /* Safari still wants the old spelling */
     margin-bottom: 22px;
   }
   /* A ruled box across the column, rather than dashes either side: the
@@ -1311,10 +1312,19 @@
     border: 1.5px solid #000;
     padding: 8px 6px 7px;
     line-height: 1;
+    /* Never leave a heading stranded at the foot of a page or column. */
+    break-after: avoid;
+    page-break-after: avoid;
   }
   .print-drink {
     text-align: center;
     margin-bottom: 14px;
+    /* A drink keeps its name and its ingredients on one page. When a section
+       is too tall to stay whole, the break lands between drinks, not inside
+       one. .print-category alone could not promise this: a section that does
+       not fit gets broken wherever it happens to run out of room. */
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
   .print-drink-name {
     font-weight: bold;

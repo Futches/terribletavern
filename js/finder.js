@@ -1688,9 +1688,9 @@ const finder = (() => {
     // Under the title: the menu's own name if it has one, otherwise today.
     const headLine = currentMenuName
       || now.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-    // In the footer, always the date, in the short slashed form.
+    // In the footer, always the date, as MM/DD/YYYY.
     const footDate = now.toLocaleDateString('en-US',
-      { month: 'short', day: '2-digit', year: 'numeric' }).replace(/,? /g, '/');
+      { month: '2-digit', day: '2-digit', year: 'numeric' });
 
     const categoriesHtml = lastMenu.map(group => {
       const drinksHtml = group.drinks.map(drink => {
@@ -2207,7 +2207,7 @@ const finder = (() => {
   // Bumped with every change to this file, shown at the foot of Help. The
   // site is served with cache-control: max-age=600 and no revalidation, so a
   // phone can run an old copy for a while - this says which one it has.
-  const BUILD = '2026-12-20a';
+  const BUILD = '2026-12-20b';
 
   function openHelp() {
     const b = document.getElementById('finder-build');
