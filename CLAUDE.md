@@ -74,6 +74,31 @@ A cocktail finder for a home bar. Static site, no build step, no framework.
   sync, so a new CSS rule may be missing while the markup that needs it is
   live. Prefer reusing an existing class. Hard-reload when testing, and expect
   the owner to need the same.
+- **`break-inside: avoid` on a section is not a promise.** It only holds when
+  the section fits the page; one too tall gets broken wherever it runs out of
+  room, which once split a drink across two sheets. `.print-drink` carries its
+  own `break-inside: avoid` so the break lands between drinks. Both spellings,
+  new and `page-break-*`, since Safari prefers the old one.
+- **A printed footer must not be `position: fixed`.** Fixed prints over the
+  last lines of every page it shares with the menu. It is in the flow, and
+  `.print-columns` carries a `min-height` so a one-page menu still pushes it
+  to the foot of the sheet.
+
+## Shipping a change
+
+- Bump the build on every change the owner will see: `?v=YYYYMMDDx` on each
+  asset link in both `index.html` files, and `BUILD` in `js/finder.js` and
+  `tavern-admin/admin.js`. He reads the stamp (Finder: bottom of the Help
+  panel behind **?**; Admin: foot of the page) to tell whether his phone has
+  the new code. Without it he is looking at cached code and neither of you
+  knows.
+- The print layout can be looked at without a print dialog: pull the
+  `@media print` block out of `finder.css` by brace-matching and inject it as
+  a plain `<style>`, with the viewport at 740px (Letter minus margins). That
+  is how the header, the footer and the column breaks were checked.
+- Prove a CSS rule with a control, not by reading it. Turning
+  `break-inside: avoid` off split 2 drinks and on split none; without the
+  control the test would have passed whether or not the rule did anything.
 
 ## Conventions
 
