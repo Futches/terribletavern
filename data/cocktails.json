@@ -11629,12 +11629,12 @@
   },
   {
     "name": "Contraband",
-    "category": "Rum",
-    "spirits": "Rum",
-    "ingredients": "0.5 oz Baileys, 0.5 oz Frangelico, top with Ice Chocolate, 0.5 oz Hazelnut",
+    "category": "Amaro / Bitter-Forward",
+    "spirits": "Liqueur",
+    "ingredients": "0.5 oz Baileys, 0.5 oz Frangelico, top with Ice Chocolate",
     "method": "Shake with ice, double strain into chilled coupe",
     "glass": "Coupe",
-    "notes": "",
+    "notes": "A liqueur-led nightcap rather than a rum drink: there is no spirit in it. Filed with the other liqueur-led builds. Frangelico is hazelnut liqueur, so the hazelnut that used to sit on a second line was the same bottle twice.",
     "season": "Winter",
     "sequence": "Nightcap",
     "moods": [

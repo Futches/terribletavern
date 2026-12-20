@@ -924,7 +924,8 @@
           "name": "Pear Liqueur",
           "match": [
             "pear liqueur",
-            "poire"
+            "poire",
+            "pear liquor"
           ]
         },
         {
@@ -970,7 +971,8 @@
         {
           "name": "Frangelico",
           "match": [
-            "frangelico"
+            "frangelico",
+            "hazelnut liqueur"
           ]
         },
         {
