@@ -51,6 +51,9 @@ const finder = (() => {
   const MY_RECIPES_KEY = 'terribleTavernMyRecipes';
   let savedMenus = [];           // menus kept by name, newest save wins
   const SAVED_MENUS_KEY = 'terribleTavernMenus';
+  // The name of the saved menu on screen, if the menu on screen is a saved one.
+  // The printed menu heads itself with this instead of today's date.
+  let currentMenuName = '';
   let searchMode = 'name';       // 'name' | 'ingredient'
   let recipeIngIndex = [];       // lazily built, powers ingredient autocomplete
   let resultIndex = 0;
@@ -276,6 +279,7 @@ const finder = (() => {
     if (at === -1) savedMenus.push(record);
     else savedMenus[at] = record;        // same name, newer save: replace it, tombstone included
 
+    currentMenuName = name;            // what is on screen is now this menu
     writeSavedMenus();
     updateSavedMenusLabel();
     renderSavedMenus();
@@ -318,6 +322,7 @@ const finder = (() => {
         .map(d => Object.assign({}, d, { _menuEligibility: menuEligibility(d) }));
     });
 
+    currentMenuName = rec.name;
     renderMenu(menu);
     showStep('step-menu');
     const note = document.getElementById('menu-saved-note');
@@ -542,6 +547,8 @@ const finder = (() => {
   }
 
   function buildMenu() {
+    // A freshly built menu is nobody's saved menu until it is saved.
+    currentMenuName = '';
     const spiritOrder = SPIRITS.filter(s => s.value !== null).map(s => s.value);
     const spiritsToUse = state.spirit.length > 0
       ? spiritOrder.filter(v => state.spirit.includes(v))
@@ -1677,7 +1684,13 @@ const finder = (() => {
   function printMenu() {
     if (!lastMenu.length) return;
     const root = document.getElementById('print-menu-root');
-    const dateStr = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    const now = new Date();
+    // Under the title: the menu's own name if it has one, otherwise today.
+    const headLine = currentMenuName
+      || now.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    // In the footer, always the date, in the short slashed form.
+    const footDate = now.toLocaleDateString('en-US',
+      { month: 'short', day: '2-digit', year: 'numeric' }).replace(/,? /g, '/');
 
     const categoriesHtml = lastMenu.map(group => {
       const drinksHtml = group.drinks.map(drink => {
@@ -1700,13 +1713,17 @@ const finder = (() => {
 
     root.innerHTML = `
       <div class="print-header">
-        <div>
+        <div class="print-headings">
           <h1 class="print-title">Terrible Tavern</h1>
-          <div class="print-subtitle">${dateStr}</div>
+          <div class="print-subtitle">${escapeHtml(headLine)}</div>
         </div>
         <img class="print-logo" src="/images/tt-black-logo.png" alt="">
       </div>
       <div class="print-columns ${colClass}">${categoriesHtml}</div>
+      <div class="print-footer">
+        <span>terribletavern.com</span>
+        <span>${footDate}</span>
+      </div>
     `;
 
     window.print();
@@ -2166,6 +2183,7 @@ const finder = (() => {
   function restart() {
     state = { mode: null, mood: [], spirit: [], sequence: [], pendingStart: false };
     lastMenu = [];
+    currentMenuName = '';
     results = [];
     resultIndex = 0;
     history = [];
@@ -2189,7 +2207,7 @@ const finder = (() => {
   // Bumped with every change to this file, shown at the foot of Help. The
   // site is served with cache-control: max-age=600 and no revalidation, so a
   // phone can run an old copy for a while - this says which one it has.
-  const BUILD = '2026-12-19f';
+  const BUILD = '2026-12-20a';
 
   function openHelp() {
     const b = document.getElementById('finder-build');

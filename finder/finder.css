@@ -1241,35 +1241,52 @@
     display: block !important;
     background: #fff;
     color: #000;
-    padding: 32px;
+    /* Sides and bottom as they were; the top had room going spare, and the
+       bigger title needs it. */
+    padding: 10px 32px 18px;
     font-family: 'Copperplate', 'Copperplate Gothic Light', 'Baskerville', serif;
   }
   .print-header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: stretch;
     border-bottom: 2px solid #000;
     padding-bottom: 12px;
     margin-bottom: 20px;
   }
+  /* Title and date sit as one block so the logo can be sized to match it. */
+  .print-headings {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
   .print-title {
-    font-size: 2rem;
-    letter-spacing: 0.35em;
+    /* Half again on the old 2rem. Tighter letter-spacing keeps it on one
+       line at this size; nowrap makes sure of it. */
+    font-size: 3rem;
+    letter-spacing: 0.2em;
     font-weight: bold;
     margin: 0;
+    white-space: nowrap;
+    line-height: 1.05;
   }
   .print-subtitle {
     font-size: 0.85rem;
     letter-spacing: 0.1em;
-    margin-top: 6px;
+    margin-top: 8px;
   }
   .print-logo {
-    width: 90px;
-    height: 90px;
+    /* Matches the height of the title plus the line under it. */
+    width: 80px;
+    height: 80px;
     object-fit: contain;
+    align-self: center;
   }
   .print-columns {
     column-gap: 36px;
+    /* Fills the sheet so the footer below lands at the foot of the page on a
+       menu that fits on one, rather than floating halfway up. */
+    min-height: calc(100vh - 200px);
   }
   .print-columns.one-col {
     column-count: 1;
@@ -1282,19 +1299,18 @@
     break-inside: avoid;
     margin-bottom: 22px;
   }
+  /* A ruled box across the column, rather than dashes either side: the
+     section headings were getting lost among the drink names. No fill,
+     because printers leave backgrounds off unless you ask for them. */
   .print-category-title {
     text-align: center;
     letter-spacing: 0.3em;
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     font-weight: bold;
     margin: 18px 0 14px;
-  }
-  .print-category-title::before,
-  .print-category-title::after {
-    content: '— — — — —';
-    letter-spacing: 0.2em;
-    margin: 0 10px;
-    font-weight: normal;
+    border: 1.5px solid #000;
+    padding: 8px 6px 7px;
+    line-height: 1;
   }
   .print-drink {
     text-align: center;
@@ -1310,6 +1326,17 @@
     letter-spacing: 0.06em;
     font-size: 0.78rem;
     line-height: 1.5;
+  }
+  /* In the flow, not fixed: a fixed footer prints over the last lines of
+     every page it shares with the menu. */
+  .print-footer {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    margin-top: 16px;
+    padding-top: 6px;
+    border-top: 1px solid #000;
   }
 }
 
