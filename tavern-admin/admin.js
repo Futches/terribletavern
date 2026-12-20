@@ -2,6 +2,7 @@ const GITHUB_API = 'https://api.github.com';
 const REPO = 'Futches/terribletavern';
 const BRANCH = 'claude/create-tavern-website-Q10zE';
 const FILE_PATH = 'data/tavern-tonight.json';
+const MENUS_PATH = 'data/saved-menus.json';
 const TAVERN_URL = 'https://terribletavern.com/finder?tavern=1';
 const STORAGE = 'tavernAdmin';
 const TIER_ORDER = ['Essentials', 'Advanced', 'Deep Cuts'];
@@ -20,10 +21,16 @@ let lastRead = null;
 let readError = null;
 // Bumped whenever admin.js changes, shown at the foot of the page so it is
 // possible to tell at a glance whether a phone is running the current file.
-const BUILD = '2026-12-15k';
+const BUILD = '2026-12-19f';
 let activeTier = 2;
 let adminCustomItems = []; // [{name, category}]
 let recipeIngIndex = [];
+// Saved menus, merged from this browser and the published file. The Finder
+// writes them to the same storage - same origin, so no copying needed.
+let savedMenus = [];
+// How many the published file held when we read it; null = we never read it,
+// so publishing would be writing blind.
+let menusRead = null;
 
 const adminApp = (() => {
 
@@ -52,9 +59,9 @@ const adminApp = (() => {
   // GitHub's contents API and Safari both cache this GET. A stale file id makes
   // the next write a conflict, so publishing twice in a row used to fail until
   // the cache expired. Bust it every time.
-  async function getFileSha() {
+  async function getFileSha(path) {
     const r = await fetch(
-      `${GITHUB_API}/repos/${REPO}/contents/${FILE_PATH}?ref=${BRANCH}&t=${Date.now()}`,
+      `${GITHUB_API}/repos/${REPO}/contents/${path || FILE_PATH}?ref=${BRANCH}&t=${Date.now()}`,
       { headers: ghHeaders(), cache: 'no-store' }
     );
     if (!r.ok) return null;
@@ -194,6 +201,7 @@ const adminApp = (() => {
     brandFamilies = await brRes.json();
     recipeIngIndex = buildRecipeIngredientIndex();
     loadCustomItems();
+    await loadSavedMenus();
 
     if (config.token) {
       await readCurrentInventory();
@@ -510,6 +518,157 @@ const adminApp = (() => {
   // Publishing overwrites the live file outright. Two ways that goes wrong:
   // the inventory never loaded (we would write an empty bar), or a cleared
   // browser quietly dropped a pile of bottles. Neither should pass silently.
+  // ── Saved menus ───────────────────────────────────────────────────────
+  // The Finder writes these to localStorage under the same origin, so a menu
+  // saved there is already here. Publishing is what makes it outlast the
+  // browser: Safari clears a site's storage after about a week unvisited.
+  const MENUS_KEY = 'terribleTavernMenus';
+
+  async function loadSavedMenus() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(MENUS_KEY) || '[]');
+      savedMenus = raw.filter(m => m && m.name && (Array.isArray(m.drinks) || m.deleted));
+    } catch(e) { savedMenus = []; }
+
+    // Merge in what is already published, newest save winning, so publishing
+    // from this device cannot quietly drop a menu saved on another one.
+    try {
+      const r = await fetch('../data/saved-menus.json', { cache: 'no-cache' });
+      if (!r.ok) { menusRead = 0; return; }
+      const d = await r.json();
+      const published = Array.isArray(d) ? d : (d.menus || []);
+      menusRead = published.filter(m => m && m.name && Array.isArray(m.drinks)).length;
+      published.forEach(pm => {
+        if (!pm || !pm.name || !Array.isArray(pm.drinks)) return;
+        const mine = savedMenus.find(m => m.name === pm.name);
+        if (!mine) { savedMenus.push(pm); return; }
+        if (String(pm.saved || '') > String(mine.saved || '')) savedMenus[savedMenus.indexOf(mine)] = pm;
+      });
+      writeSavedMenus();
+    } catch(e) {
+      // Could not read the published file, so we have no idea what is live.
+      menusRead = null;
+    }
+  }
+
+  function writeSavedMenus() {
+    try { localStorage.setItem(MENUS_KEY, JSON.stringify(savedMenus)); }
+    catch(e) { console.warn('Could not save menus to this device:', e); }
+  }
+
+  function liveMenus() { return savedMenus.filter(m => !m.deleted); }
+
+  function showMenus() {
+    showScreen('screen-menus');
+    renderMenus();
+  }
+
+  function renderMenus() {
+    const box = document.getElementById('menus-list');
+    const msg = document.getElementById('menus-msg');
+    if (msg) msg.textContent = '';
+    const menus = liveMenus().slice()
+      .sort((a, b) => String(b.saved || '').localeCompare(String(a.saved || '')));
+
+    document.getElementById('menus-summary').textContent = menusRead === null
+      ? 'Could not read what is published, so publishing is blocked until you reload.'
+      : `${menus.length} saved here · ${menusRead} published on the site.`;
+
+    if (!menus.length) {
+      box.innerHTML = '<p class="admin-subtitle">No saved menus. Build one in the Finder and tap '
+                    + 'Save This Menu, then come back here to publish it.</p>';
+      return;
+    }
+    box.innerHTML = menus.map(m => {
+      const when = m.saved
+        ? new Date(m.saved).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+        : '';
+      const vibe = (m.mood || []).join(', ');
+      const n = m.drinks.length;
+      return `<div class="sl-row">
+        <span class="sl-name">${slEsc(m.name)}<br>
+          <span class="sl-note">${n} drink${n === 1 ? '' : 's'}${vibe ? ' · ' + slEsc(vibe) : ''}${when ? ' · ' + when : ''}</span>
+        </span>
+        <button class="rf-chip menus-remove" data-name="${slEsc(m.name)}">Remove</button>
+      </div>`;
+    }).join('');
+    box.querySelectorAll('.menus-remove').forEach(b => {
+      b.addEventListener('click', () => removeMenu(b.dataset.name));
+    });
+  }
+
+  function removeMenu(name) {
+    const rec = savedMenus.find(m => m.name === name && !m.deleted);
+    if (!rec) return;
+    if (!window.confirm(`Remove the saved menu "${name}"? It goes when you publish.`)) return;
+    savedMenus[savedMenus.indexOf(rec)] =
+      { name: name, saved: new Date().toISOString(), deleted: true };
+    writeSavedMenus();
+    renderMenus();
+    document.getElementById('menus-msg').textContent =
+      'Removed here. Tap Publish Saved Menus to take it off the site.';
+  }
+
+  async function publishMenus() {
+    const btn = document.getElementById('menus-publish-btn');
+    const msg = document.getElementById('menus-msg');
+    msg.textContent = '';
+
+    if (menusRead === null) {
+      msg.textContent = "Couldn't read what's published, so publishing now could wipe it. Reload the page first.";
+      return;
+    }
+    const going = menusRead - liveMenus().length;
+    if (going > 0 && !window.confirm(
+          `This will remove ${going} saved menu${going === 1 ? '' : 's'} from the site. Publish anyway?`)) {
+      msg.textContent = 'Nothing published.';
+      return;
+    }
+
+    btn.textContent = 'Publishing…';
+    btn.disabled = true;
+    try {
+      // Tombstones are this browser's bookkeeping; the site gets the menus.
+      const content = { menus: liveMenus() };
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(content, null, 2))));
+      const send = async () => {
+        const sha = await getFileSha(MENUS_PATH);
+        const body = { message: 'Update saved menus', content: encoded, branch: BRANCH };
+        if (sha) body.sha = sha;
+        return fetch(`${GITHUB_API}/repos/${REPO}/contents/${MENUS_PATH}`,
+                     { method: 'PUT', headers: ghHeaders(), body: JSON.stringify(body) });
+      };
+
+      let r = await send();
+      if (r.status === 409 || r.status === 422) r = await send();
+
+      if (!r.ok) {
+        let detail = '';
+        try { detail = (await r.json()).message || ''; } catch(e) {}
+        throw new Error(
+          r.status === 401 || r.status === 403
+            ? 'Your GitHub token was rejected. Tap Reset Setup and paste a new one.'
+            : r.status === 409 || r.status === 422
+              ? 'The saved menus changed elsewhere. Reload the page and publish again.'
+              : `GitHub said ${r.status}${detail ? ': ' + detail : ''}`);
+      }
+
+      // What we just wrote is live now, and the tombstones have done their job.
+      savedMenus = liveMenus();
+      writeSavedMenus();
+      menusRead = savedMenus.length;
+      renderMenus();
+      btn.textContent = '✓ Published! Live in ~1 min';
+      setTimeout(() => { btn.textContent = 'Publish Saved Menus'; btn.disabled = false; }, 6000);
+    } catch(e) {
+      btn.textContent = 'Publish Saved Menus';
+      btn.disabled = false;
+      msg.textContent = e.message && !/^\s*$/.test(e.message)
+        ? e.message
+        : 'Could not reach GitHub — check your connection and try again.';
+    }
+  }
+
   function publishWouldDestroy() {
     if (!lastRead) {
       return "Tonight's bar hasn't loaded yet, so publishing now would wipe it. Reload the page first.";
@@ -542,7 +701,7 @@ const adminApp = (() => {
       const content = { items: [...tonight], custom: adminCustomItems };
       const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(content, null, 2))));
       const send = async () => {
-        const sha = await getFileSha();
+        const sha = await getFileSha(FILE_PATH);
         const body = { message: 'Update tavern inventory', content: encoded, branch: BRANCH };
         if (sha) body.sha = sha;
         return fetch(`${GITHUB_API}/repos/${REPO}/contents/${FILE_PATH}`,
@@ -984,5 +1143,6 @@ const adminApp = (() => {
 
   return { connect, showQR, showAdmin, publish, clearAll, resetSetup, copyToken,
            showRecipes, decodeSubmission, saveToBook,
-           showShopping, buildShopping, shoppingPDF, shoppingShare, backToAdmin };
+           showShopping, buildShopping, shoppingPDF, shoppingShare, backToAdmin,
+           showMenus, publishMenus };
 })();

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=20261215k">
+  <link rel="stylesheet" href="admin.css?v=20261219f">
 </head>
 <body>
 
@@ -66,9 +66,23 @@
           <button class="admin-btn secondary" onclick="adminApp.showQR()">View QR Code</button>
           <button class="admin-btn secondary" onclick="adminApp.showRecipes()">Add a Drink to the Book</button>
           <button class="admin-btn secondary" onclick="adminApp.showShopping()">Make Shopping List</button>
+          <button class="admin-btn secondary" onclick="adminApp.showMenus()">Saved Menus</button>
           <button class="admin-btn ghost" onclick="adminApp.clearAll()">Clear All</button>
           <button class="admin-btn ghost" onclick="adminApp.resetSetup()">Reset Setup</button>
           <p class="qr-hint" id="admin-build"></p>
+        </div>
+      </div>
+
+      <!-- Menus saved in the Finder, kept for good by publishing them -->
+      <div class="admin-screen hidden" id="screen-menus">
+        <h2 class="admin-title">Saved Menus</h2>
+        <p class="admin-subtitle">Menus you saved in the Finder live in this browser only &mdash; Safari clears them after about a week unvisited. Publishing keeps them for good and puts them on every device.</p>
+        <p class="admin-subtitle" id="menus-summary"></p>
+        <div id="menus-list"></div>
+        <div class="admin-actions">
+          <button class="admin-btn primary" id="menus-publish-btn" onclick="adminApp.publishMenus()">Publish Saved Menus</button>
+          <p class="admin-error" id="menus-msg"></p>
+          <button class="admin-btn ghost" onclick="adminApp.backToAdmin()">Done</button>
         </div>
       </div>
 
@@ -137,7 +151,7 @@
   </main>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="../js/matching.js?v=20261215k"></script>
-  <script src="admin.js?v=20261215k"></script>
+  <script src="../js/matching.js?v=20261219f"></script>
+  <script src="admin.js?v=20261219f"></script>
 </body>
 </html>

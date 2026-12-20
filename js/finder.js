@@ -49,6 +49,8 @@ const finder = (() => {
   let lastMenu = [];
   let myRecipes = [];            // drinks this device has written
   const MY_RECIPES_KEY = 'terribleTavernMyRecipes';
+  let savedMenus = [];           // menus kept by name, newest save wins
+  const SAVED_MENUS_KEY = 'terribleTavernMenus';
   let searchMode = 'name';       // 'name' | 'ingredient'
   let recipeIngIndex = [];       // lazily built, powers ingredient autocomplete
   let resultIndex = 0;
@@ -116,8 +118,14 @@ const finder = (() => {
       myBar = new Set(JSON.parse(localStorage.getItem('terribleTavernBar') || '[]'));
       customBar = ownCustom();
     }
+    // Saved menus are the owner's planning tool, not part of the guest view.
+    if (!tavernMode) {
+      savedMenus = loadSavedMenus();
+      await adoptPublishedMenus();
+    }
     updateMyBarLabel();
     updateMyRecipesLabel();
+    updateSavedMenusLabel();
   }
 
   // ── Your own recipes ──────────────────────────────────────────────────
@@ -151,6 +159,226 @@ const finder = (() => {
       mood_score: 4,   // unrated, but should not sink below the whole book
       attribution: f.attribution || ''
     };
+  }
+
+  // Menu names are typed by hand, so "Mike & Sue's" must not break the list.
+  function escapeHtml(t) {
+    return String(t).replace(/[&<>"]/g, c =>
+      ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+  }
+
+  // ── Saved menus ───────────────────────────────────────────────────────
+  // A saved menu is the drink NAMES, not a copy of the recipes: reopening
+  // "Christmas 2026" next December should pick up every correction made to
+  // those drinks since, not preserve the mistakes they had on the day.
+  // The vibe and spirits that built it ride along so Replace keeps drawing
+  // from the same pool it drew from originally.
+  function loadSavedMenus() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SAVED_MENUS_KEY) || '[]');
+      return raw.filter(m => m && m.name && (Array.isArray(m.drinks) || m.deleted));
+    } catch(e) { return []; }
+  }
+
+  function writeSavedMenus() {
+    try {
+      localStorage.setItem(SAVED_MENUS_KEY, JSON.stringify(savedMenus));
+    } catch(e) {
+      // Storage full or blocked. The list still works for this session and is
+      // re-read from the published file next time; never let this empty it.
+      console.warn('Could not save menus to this device:', e);
+    }
+  }
+
+  // The published file is how a menu reaches another device, and how a browser
+  // that cleared its storage gets its menus back. Newest save wins, so a menu
+  // just saved here is not overwritten by an older published copy - and a
+  // deletion made here (kept as a tombstone) is not undone by one either.
+  async function adoptPublishedMenus() {
+    let published = [];
+    try {
+      const r = await fetch('../data/saved-menus.json', { cache: 'no-cache' });
+      if (!r.ok) return;                 // 404 until the first publish: nothing to merge
+      const d = await r.json();
+      published = Array.isArray(d) ? d : (d.menus || []);
+    } catch(e) { return; }               // offline, or the file is not there yet
+
+    let changed = false;
+    published.forEach(pm => {
+      if (!pm || !pm.name || !Array.isArray(pm.drinks)) return;
+      const mine = savedMenus.find(m => m.name === pm.name);
+      if (!mine) { savedMenus.push(pm); changed = true; return; }
+      if (String(pm.saved || '') > String(mine.saved || '')) {
+        savedMenus[savedMenus.indexOf(mine)] = pm;
+        changed = true;
+      }
+    });
+    if (changed) writeSavedMenus();
+  }
+
+  // What the list and the Finder act on; tombstones are bookkeeping only.
+  function liveMenus() { return savedMenus.filter(m => !m.deleted); }
+
+  function updateSavedMenusLabel() {
+    const el = document.getElementById('saved-menus-label');
+    const n = liveMenus().length;
+    if (el) el.textContent = n ? `Saved Menus (${n})` : 'Saved Menus';
+    const btn = document.getElementById('saved-menus-btn');
+    // Nothing of the owner's planning belongs in the guest view.
+    if (btn) btn.style.display = tavernMode ? 'none' : '';
+  }
+
+  function defaultMenuName() {
+    const when = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const vibe = state.mood.length ? state.mood[0] : '';
+    const base = vibe ? `${vibe} - ${when}` : `Menu - ${when}`;
+    // Saving twice in a day should not silently overwrite the morning's work.
+    if (!liveMenus().some(m => m.name === base)) return base;
+    for (let i = 2; i < 50; i++) {
+      const tryName = `${base} (${i})`;
+      if (!liveMenus().some(m => m.name === tryName)) return tryName;
+    }
+    return base;
+  }
+
+  // Reached from the menu screen as often as from the welcome screen, so Back
+  // goes to whichever he came from rather than always dumping him at the start.
+  function backFromSavedMenus() {
+    if (lastMenu.length) showStep('step-menu');
+    else restart();
+  }
+
+  function openSavedMenus() {
+    // A name left over from a previous visit would be offered for a different
+    // menu, so start from the default each time.
+    const input = document.getElementById('saved-menu-name');
+    if (input) input.value = '';
+    renderSavedMenus();
+    showStep('step-savedmenus');
+  }
+
+  function saveThisMenu() {
+    const input = document.getElementById('saved-menu-name');
+    const msg = document.getElementById('saved-menu-msg');
+    const name = (input.value || '').trim();
+    if (!lastMenu.length) { msg.textContent = 'There is no menu on screen to save.'; return; }
+    if (!name) { msg.textContent = 'Give it a name first.'; input.focus(); return; }
+
+    const record = {
+      name,
+      saved: new Date().toISOString(),
+      mood: state.mood.slice(),
+      spirit: state.spirit.slice(),
+      sequence: state.sequence.slice(),
+      drinks: lastMenu.reduce((all, g) => all.concat(g.drinks.map(d => d.name)), [])
+    };
+    const at = savedMenus.findIndex(m => m.name === name);
+    if (at === -1) savedMenus.push(record);
+    else savedMenus[at] = record;        // same name, newer save: replace it, tombstone included
+
+    writeSavedMenus();
+    updateSavedMenusLabel();
+    renderSavedMenus();
+    document.getElementById('saved-menu-msg').textContent =
+      `Saved "${name}" to this device. Publish it from Bar Admin to keep it for good.`;
+  }
+
+  function openSavedMenu(name) {
+    const rec = liveMenus().find(m => m.name === name);
+    if (!rec) return;
+    // Restore what built it, so Replace draws from the same pool as before.
+    state.mood = (rec.mood || []).slice();
+    state.spirit = (rec.spirit || []).slice();
+    state.sequence = (rec.sequence || []).slice();
+    state.mode = 'menu';
+
+    const menu = [];
+    const missing = [];
+    rec.drinks.forEach(dn => {
+      const drink = cocktails.find(d => d.name === dn);
+      if (!drink) { missing.push(dn); return; }
+      const dressed = Object.assign({}, drink, {
+        _menuEligibility: Object.assign({}, menuEligibility(drink), { eligible: true })
+      });
+      const group = menu.find(g => g.category === drink.category);
+      if (group) group.drinks.push(dressed);
+      else menu.push({ category: drink.category, drinks: [dressed], bench: [], retired: [] });
+    });
+
+    // Sections in the usual order, whatever order the names were saved in.
+    const order = SPIRITS.filter(x => x.value !== null).map(x => x.value);
+    menu.sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
+
+    // Replace needs something to deal. Draw each section's bench from its own
+    // pool, minus whatever the saved menu already put on the card.
+    menu.forEach(g => {
+      const onMenu = new Set(g.drinks.map(d => d.name));
+      g.bench = poolForCategory(g.category, g.drinks.length + 1)
+        .filter(d => !onMenu.has(d.name))
+        .map(d => Object.assign({}, d, { _menuEligibility: menuEligibility(d) }));
+    });
+
+    renderMenu(menu);
+    showStep('step-menu');
+    const note = document.getElementById('menu-saved-note');
+    if (note) {
+      note.textContent = missing.length
+        ? `"${rec.name}" - ${missing.length} drink${missing.length === 1 ? '' : 's'} `
+          + `no longer in the book: ${missing.join(', ')}`
+        : `"${rec.name}", saved ${new Date(rec.saved).toLocaleDateString('en-US',
+            { month: 'long', day: 'numeric', year: 'numeric' })}`;
+      note.style.display = 'block';
+    }
+  }
+
+  function deleteSavedMenu(name) {
+    const rec = savedMenus.find(m => m.name === name && !m.deleted);
+    if (!rec) return;
+    if (!window.confirm(`Delete the saved menu "${name}"?`)) return;
+    // Kept as a tombstone, newer than the published copy, so loading the page
+    // again does not quietly bring it back from the site.
+    savedMenus[savedMenus.indexOf(rec)] =
+      { name: name, saved: new Date().toISOString(), deleted: true };
+    writeSavedMenus();
+    updateSavedMenusLabel();
+    renderSavedMenus();
+  }
+
+  function renderSavedMenus() {
+    const box = document.getElementById('saved-menu-save-box');
+    const input = document.getElementById('saved-menu-name');
+    const msg = document.getElementById('saved-menu-msg');
+    if (msg) msg.textContent = '';
+    // Only offer to save when there is a menu on screen to save.
+    if (box) box.style.display = lastMenu.length ? '' : 'none';
+    if (input && lastMenu.length && !input.value) input.value = defaultMenuName();
+
+    const list = document.getElementById('savedmenus-list');
+    list.innerHTML = '';
+    const menus = liveMenus().slice().sort((a, b) => String(b.saved || '').localeCompare(String(a.saved || '')));
+    if (!menus.length) {
+      list.innerHTML = '<p class="search-empty">No saved menus yet. Build a menu, then save it from here.</p>';
+      return;
+    }
+    menus.forEach(m => {
+      const card = document.createElement('div');
+      card.className = 'myrecipe-card';
+      const when = m.saved
+        ? new Date(m.saved).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+        : '';
+      const n = m.drinks.length;
+      const vibe = (m.mood || []).join(', ');
+      card.innerHTML = `
+        <div class="myrecipe-name">${escapeHtml(m.name)}</div>
+        <div class="myrecipe-meta">${n} drink${n === 1 ? '' : 's'}${vibe ? ' · ' + escapeHtml(vibe) : ''}${when ? ' · ' + when : ''}</div>
+        <div class="myrecipe-actions">
+          <button class="myrecipe-btn" data-act="open">Open</button>
+          <button class="myrecipe-btn delete" data-act="delete">Delete</button>
+        </div>`;
+      card.querySelector('[data-act="open"]').addEventListener('click', () => openSavedMenu(m.name));
+      card.querySelector('[data-act="delete"]').addEventListener('click', () => deleteSavedMenu(m.name));
+      list.appendChild(card);
+    });
   }
 
   function updateMyBarLabel() {
@@ -1373,6 +1601,10 @@ const finder = (() => {
 
   function renderMenu(menu) {
     lastMenu = menu;
+    // openSavedMenu re-shows this straight after calling us; anything else
+    // that redraws the menu has moved on from whatever was opened.
+    const note = document.getElementById('menu-saved-note');
+    if (note) { note.textContent = ''; note.style.display = 'none'; }
     const container = document.getElementById('menu-list');
     container.innerHTML = '';
     const pdfBtn = document.getElementById('menu-pdf-btn');
@@ -1933,6 +2165,7 @@ const finder = (() => {
 
   function restart() {
     state = { mode: null, mood: [], spirit: [], sequence: [], pendingStart: false };
+    lastMenu = [];
     results = [];
     resultIndex = 0;
     history = [];
@@ -1956,7 +2189,7 @@ const finder = (() => {
   // Bumped with every change to this file, shown at the foot of Help. The
   // site is served with cache-control: max-age=600 and no revalidation, so a
   // phone can run an old copy for a while - this says which one it has.
-  const BUILD = '2026-12-19e';
+  const BUILD = '2026-12-19f';
 
   function openHelp() {
     const b = document.getElementById('finder-build');
@@ -1971,5 +2204,6 @@ const finder = (() => {
   return { start, next, back, restart, share, openSearch, onSearch, openMyBar, saveMyBar, clearMyBar, useDefaultBar, stockMyBar, skipBarCheck, tavernBannerTap, closeTavernModal, returnToHomeBar, closeSubModal, openHelp, closeHelp, chooseMode, printMenu, setSearchMode, onFilterChange,
            openMyRecipes, openAddRecipe, saveRecipe,
            openAddToMenu, closeAddToMenu, onMenuAddSearch,
-           openMenuShopping, closeMenuShopping, shareMenuShopping  };
+           openMenuShopping, closeMenuShopping, shareMenuShopping,
+           openSavedMenus, saveThisMenu, backFromSavedMenus  };
 })();

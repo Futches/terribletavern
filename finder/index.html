@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/styles.css?v=20261219e">
-  <link rel="stylesheet" href="finder.css?v=20261219e">
+  <link rel="stylesheet" href="../css/styles.css?v=20261219f">
+  <link rel="stylesheet" href="finder.css?v=20261219f">
 </head>
 <body class="finder-page">
 
@@ -38,7 +38,8 @@
         <div class="help-section">
           <div class="help-section-title">Replace</div>
           <p>Don't fancy one of them? Tap <em>Replace</em> on a drink and we'll swap in another from that same section. Keep tapping to keep looking — once the ones you can make run out, we start offering the near misses, closest first.</p>
-          <p>Got a particular drink in mind? <em>Press and hold</em> <em>Replace</em> on any card to open the search without scrolling to the bottom — the same as <em>Add a Drink to the Menu</em>. Tap <em>Add</em> and it joins its own spirit’s section, so a section can run as deep as you like. It goes on whether or not it fits the vibe you picked, and whether or not you can pour it; use <em>Delete</em> on anything you don’t want.</p>
+          <p><em>Save This Menu</em> keeps it under a name you choose. A saved menu keeps the drinks, not the recipes, so reopening one later picks up anything that's been corrected since. It lives in this browser until you publish it from the Bar Admin page, which keeps it for good and puts it on every device.</p>
+            <p>Got a particular drink in mind? <em>Press and hold</em> <em>Replace</em> on any card to open the search without scrolling to the bottom — the same as <em>Add a Drink to the Menu</em>. Tap <em>Add</em> and it joins its own spirit’s section, so a section can run as deep as you like. It goes on whether or not it fits the vibe you picked, and whether or not you can pour it; use <em>Delete</em> on anything you don’t want.</p>
         </div>
 
         <div class="help-section">
@@ -146,6 +147,9 @@
         <button class="finder-btn ghost" id="my-recipes-btn" style="width:100%;flex:none" onclick="finder.openMyRecipes()">
           <span id="my-recipes-label">Add a Drink</span>
         </button>
+        <button class="finder-btn ghost" id="saved-menus-btn" style="width:100%;flex:none" onclick="finder.openSavedMenus()">
+          <span id="saved-menus-label">Saved Menus</span>
+        </button>
       </div>
 
       <!-- My Recipes -->
@@ -155,6 +159,22 @@
         <div id="myrecipes-list"></div>
         <button class="finder-btn primary" style="width:100%" onclick="finder.openAddRecipe()">+ Write a New Drink</button>
         <button class="finder-btn ghost" style="margin-top:8px;" onclick="finder.restart()"><svg class="btn-arrow" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="13" y1="8" x2="3" y2="8"></line><polyline points="7,4 3,8 7,12"></polyline></svg> Back</button>
+      </div>
+
+      <!-- Saved menus -->
+      <div class="finder-step" id="step-savedmenus">
+        <h2 class="finder-question">Saved Menus</h2>
+        <p class="finder-subtitle">A saved menu keeps the drinks, not the recipes &mdash; reopening one picks up anything that's been corrected since. They live on this device until you publish them from the Bar Admin page.</p>
+
+        <div id="saved-menu-save-box" style="display:none;">
+          <label class="rf-label" for="saved-menu-name">Save the menu on screen as</label>
+          <input type="text" id="saved-menu-name" class="search-input" autocomplete="off" autocorrect="off" spellcheck="false">
+          <button class="finder-btn primary" style="width:100%;margin-top:10px;" onclick="finder.saveThisMenu()">Save</button>
+        </div>
+        <p class="menu-add-msg" id="saved-menu-msg"></p>
+
+        <div id="savedmenus-list"></div>
+        <button class="finder-btn ghost" style="margin-top:8px;" onclick="finder.backFromSavedMenus()"><svg class="btn-arrow" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="13" y1="8" x2="3" y2="8"></line><polyline points="7,4 3,8 7,12"></polyline></svg> Back</button>
       </div>
 
       <!-- Add / edit a recipe -->
@@ -301,9 +321,11 @@
       <div class="finder-step" id="step-menu">
         <h2 class="finder-question">Your Menu</h2>
         <p class="finder-subtitle">Tap any drink for the full recipe.</p>
+        <p class="finder-subtitle" id="menu-saved-note" style="display:none;"></p>
         <div id="menu-list"></div>
         <button class="finder-btn secondary" style="width:100%;margin-top:16px;" onclick="finder.openAddToMenu()">Add a Drink to the Menu</button>
         <button class="finder-btn secondary" id="menu-shop-btn" style="width:100%;margin-top:16px;" onclick="finder.openMenuShopping()">What Do I Need?</button>
+        <button class="finder-btn secondary" id="menu-save-btn" style="width:100%;margin-top:16px;" onclick="finder.openSavedMenus()">Save This Menu</button>
         <button class="finder-btn secondary" id="menu-pdf-btn" style="width:100%;margin-top:16px;" onclick="finder.printMenu()">PDF This Menu</button>
         <button class="finder-btn ghost" style="margin-top:8px;" onclick="finder.restart()">Start Over</button>
       </div>
@@ -356,7 +378,7 @@
 
   <div id="print-menu-root"></div>
 
-  <script src="../js/matching.js?v=20261219e"></script>
-  <script src="../js/finder.js?v=20261219e"></script>
+  <script src="../js/matching.js?v=20261219f"></script>
+  <script src="../js/finder.js?v=20261219f"></script>
 </body>
 </html>
