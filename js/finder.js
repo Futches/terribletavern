@@ -39,6 +39,7 @@ const finder = (() => {
   let spiritSubs = {};
   let barIngredients = {};
   let easySubs = [];
+  let categoryNotes = {};   // guidance for 'amaro', 'bitters', 'rum' with no bottle named
   let brandFamilies = {};   // brand name -> the substitutions.json key that covers it
   let myBar = new Set();
   let customBar = []; // [{name, category}]
@@ -69,13 +70,14 @@ const finder = (() => {
     // owner publishes, which no asset version can predict, so revalidate every
     // time: the ETag makes it a 304 and costs nothing when nothing has changed.
     const fresh = url => fetch(url, { cache: 'no-cache' });
-    const [cRes, sRes, bRes, ssRes, esRes, brRes] = await Promise.all([
+    const [cRes, sRes, bRes, ssRes, esRes, brRes, cnRes] = await Promise.all([
       fresh('../data/cocktails.json'),
       fresh('../data/substitutions.json'),
       fresh('../data/bar-ingredients.json'),
       fresh('../data/spirit-subs.json'),
       fresh('../data/easy-substitutions.json'),
       fresh('../data/brands.json'),
+      fresh('../data/category-notes.json').catch(() => null),
     ]);
     cocktails = await cRes.json();
     substitutions = await sRes.json();
@@ -83,6 +85,9 @@ const finder = (() => {
     spiritSubs = await ssRes.json();
     easySubs = await esRes.json();
     brandFamilies = await brRes.json();
+    // Wording only. Missing notes must never stop the drinks from loading.
+    try { categoryNotes = cnRes && cnRes.ok ? await cnRes.json() : {}; }
+    catch(e) { console.error('category-notes.json did not load', e); categoryNotes = {}; }
 
     // myBar and customBar are reassigned below (and again when a guest enters
     // the tavern), so the matcher is handed getters rather than the values.
@@ -1156,6 +1161,55 @@ const finder = (() => {
     return familySubFromBar(lower);
   }
 
+  // ---- "Amaro", and nothing more --------------------------------------------
+  // Some recipes name a kind of bottle and leave the choice open. The note says
+  // how to choose, and opens with one that is actually on this shelf.
+  // named = the recipe asked for a particular bottle of that kind, we are short
+  // of it, and no written note covers it.
+  function categoryNoteFor(ing, drink, named) {
+    const bare = M.bareName(ing);
+    const entries = Object.entries(categoryNotes).filter(([k]) => k[0] !== '_').map(([, v]) => v);
+    let note = entries.find(n => (!n.measured || /^\s*[\d.]+\s*oz/i.test(ing)) &&
+                                 n.terms.some(t => M.bareName(t) === bare));
+    if (!note && named) {
+      note = entries.find(n => n.family &&
+        n.family.split('|').some(w => keywordMatches(w, ing.toLowerCase())));
+    }
+    if (!note) return null;
+
+    const onShelf = name => myBar.has(name) ||
+      customBar.some(c => c.checked !== false && keywordMatches(name.toLowerCase(), c.name.toLowerCase()));
+    // "amaro (Averna or Montenegro)": the recipe's own picks outrank ours, then
+    // the one that suits this kind of drink, then the order in the file.
+    const inBrackets = ((ing.match(/\((.*?)\)/) || [])[1] || '').toLowerCase();
+    const lead = note.lead && drink && note.lead[drink.category];
+    const rank = ([name, label]) => {
+      const asked = inBrackets && label.toLowerCase().split(/[^a-zà-ÿ']+/)
+        .some(w => w.length > 4 && w !== 'amaro' && inBrackets.includes(w));
+      return asked ? 0 : name === lead ? 1 : 2;
+    };
+    const pours = (note.pour || []).slice().sort((a, b) => rank(a) - rank(b));
+    return { about: note.about, swap: note.swap, named: !!(named && !note.terms.some(t => M.bareName(t) === bare)),
+             have: pours.filter(p => onShelf(p[0])), pours };
+  }
+
+  const escText = t => String(t).replace(/[&<>"]/g, c =>
+    ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+
+  function categoryNoteHtml(note) {
+    const list = ps => ps.map(([, label, brings]) => `${escText(label)} (${escText(brings)})`).join('; ');
+    let html = '';
+    if (note.have.length) {
+      const [[, label, brings], ...rest] = note.have;
+      const whose = tavernMode ? 'the' : 'your';
+      html += `<p class="sub-standin"><strong>${note.named ? 'The nearest thing to hand is' : 'Start with'} ${whose} ${escText(label)}</strong> - ${escText(brings)}.</p>`;
+      if (rest.length) html += `<p style="margin-bottom:16px;">${tavernMode ? 'Also behind the bar' : 'You also have'}: ${list(rest.slice(0, 3))}.</p>`;
+    } else if (note.pours.length) {
+      html += `<p style="margin-bottom:16px;"><strong>Good choices:</strong> ${list(note.pours.slice(0, 3))}.</p>`;
+    }
+    return html + `<p style="margin-bottom:16px;">${escText(note.about)}</p>`;
+  }
+
   function renderResult() {
     const drink = results[resultIndex];
     const season = getSeason();
@@ -1200,7 +1254,10 @@ const finder = (() => {
       // a way forward. A written note if there is one, otherwise advice shaped
       // by what kind of ingredient it is. Anything already on the shelf only
       // gets a button when a real note exists - no filler on rows you can pour.
-      const sub = lookupSub(ing) || ((barIsSetUp && !have) ? genericSub(ing) : null);
+      const written = lookupSub(ing);
+      const category = categoryNoteFor(ing, drink, barIsSetUp && !have && !written);
+      const sub = (category && category.swap) || written ||
+                  ((barIsSetUp && !have) ? genericSub(ing) : null);
       const li = document.createElement('li');
       li.className = 'ingredient-item';
 
@@ -1214,12 +1271,13 @@ const finder = (() => {
 
       // You own the family but not this bottle: the drink is still on, but say so
       // and push them toward the guidance instead of leaving it to be noticed.
-      const needsSub = barIsSetUp && match.via === 'base';
-      if (sub || needsSub) {
+      // Not for "rum" or "rum blend" though: no bottle was named to be short of.
+      const needsSub = barIsSetUp && match.via === 'base' && !(category && !category.named);
+      if (sub || needsSub || category) {
         const btn = document.createElement('button');
         btn.className = 'sub-toggle' + (needsSub ? ' needs-sub' : '');
         btn.textContent = needsSub ? 'Use what you have' : 'Note';
-        btn.addEventListener('click', () => openNoThisModal(ing, sub, needsSub ? match.base : null));
+        btn.addEventListener('click', () => openNoThisModal(ing, sub, needsSub ? match.base : null, category));
         row.appendChild(btn);
       }
       li.appendChild(row);
@@ -1936,7 +1994,7 @@ const finder = (() => {
   }
 
   // baseSpirit is set when the bar covers the family but not this exact bottle.
-  function openNoThisModal(ingredientName, quickSub, baseSpirit) {
+  function openNoThisModal(ingredientName, quickSub, baseSpirit, category) {
     const titleEl = document.getElementById('spirit-sub-title');
     const contentEl = document.getElementById('spirit-sub-content');
     titleEl.textContent = ingredientName;
@@ -1954,14 +2012,16 @@ const finder = (() => {
       html += `<p class="sub-standin"><strong>You have ${baseSpirit}, just not this bottle.</strong> `
             + `The drink still works — here's how to get closest.</p>`;
     }
-    if (detail) {
+    if (category) {
+      html += categoryNoteHtml(category);
+    } else if (detail) {
       html += `<p style="margin-bottom:16px;">${detail}</p>`;
     } else if (baseSpirit) {
       html += `<p style="margin-bottom:16px;">Any ${baseSpirit} you have will carry this drink. `
             + `The recipe was built around a particular bottle, so expect the character to shift toward `
             + `whatever you pour — taste it and adjust the sweet or citrus a touch if it lands off balance.</p>`;
     }
-    html += `<p style="border-top:1px solid rgba(245,230,211,0.1);padding-top:12px;">`
+    if (quickSub || !category) html += `<p style="border-top:1px solid rgba(245,230,211,0.1);padding-top:12px;">`
           + `<span style="color:var(--color-rust);letter-spacing:0.1em;font-size:0.72rem;">ALTERNATIVE</span><br>`
           + `${quickSub || `Any ${baseSpirit || 'comparable bottle'}.`}</p>`;
     contentEl.innerHTML = html;
@@ -2207,7 +2267,7 @@ const finder = (() => {
   // Bumped with every change to this file, shown at the foot of Help. The
   // site is served with cache-control: max-age=600 and no revalidation, so a
   // phone can run an old copy for a while - this says which one it has.
-  const BUILD = '2026-12-20f';
+  const BUILD = '2026-12-20g';
 
   function openHelp() {
     const b = document.getElementById('finder-build');

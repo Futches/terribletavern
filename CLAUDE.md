@@ -49,6 +49,20 @@ A cocktail finder for a home bar. Static site, no build step, no framework.
   shelf did not satisfy a recipe asking for cloves. `itemNameAnswers` adds the
   name, but only for an UNQUALIFIED mention: ground allspice is not Allspice
   Dram and a cherry is not cherry liqueur.
+- **One bottle, many spellings.** Put another name for the same bottle in
+  `match[]` ("Martini Rosso" is sweet vermouth), a bare category word in
+  `family[]` (whole ingredient only, phrases allowed), and a phrase the bottle
+  must stay out of in `not[]` (pear liqueur is not *prickly* pear). Accents,
+  hyphens and "St."/"St" are folded by `keywordMatches`; a keyword that carries
+  an accent keeps it, or "rosé" would claim rose petals. A hand-added bottle
+  also counts as the listed bottle its name contains, by two-word keywords
+  only. After any change here, diff every bottle against every ingredient old
+  versus new - "Carpano Dry" was passing for sweet vermouth and nobody knew.
+- **A vague ingredient gets guidance from `data/category-notes.json`.** "Amaro"
+  with no bottle named opens a Note that starts with one on the shelf. Wording
+  only; it never affects makeability. If a note says "start with your X", then
+  X should also satisfy the ingredient through `family[]`, unless X is only a
+  stand-in.
 - **Accumulate the rungs that keep what was asked for.** `filter()` returned the
   first non-empty rung, so Holiday Specials + Whiskey answered "Result 1 of 1"
   while three other Christmas whiskey drinks went unseen. It now gathers the

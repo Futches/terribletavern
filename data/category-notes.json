@@ -1,0 +1,1218 @@
+{
+  "_comment": "Guidance for ingredients a recipe names only as a category - 'amaro', 'bitters', 'rum'. terms: the whole ingredient must be one of these. pour: [bottle name as ticked in Bar Admin, what to call it, what it brings], best first; the note opens with the first one actually in the bar. lead: a better first choice for one drink category. about: how to choose. swap: what to do with none of them. family: also use this for a named bottle of that kind we are short of and have no note for. measured: only when the recipe gives ounces. Wording only - this file never affects whether a drink counts as makeable.",
+  "amaro": {
+    "terms": [
+      "amaro",
+      "amari"
+    ],
+    "family": "amaro",
+    "about": "Amaro is a whole family of Italian bittersweet liqueurs, each with its own character. Lighter, orangey ones keep a shaken citrus drink bright; darker, cola-like ones suit stirred whiskey and rum drinks. The further you go toward bitter, the less you need.",
+    "pour": [
+      [
+        "Amaro Montenegro",
+        "Amaro Montenegro",
+        "soft, with orange and rose, and the easiest fit"
+      ],
+      [
+        "Amaro Nonino",
+        "Amaro Nonino",
+        "light and honeyed, at its best with whiskey"
+      ],
+      [
+        "Amaro Averna",
+        "Amaro Averna",
+        "rich, with caramel and citrus"
+      ],
+      [
+        "Amaro Ciociaro",
+        "Amaro Ciociaro",
+        "bitter orange and cola"
+      ],
+      [
+        "Amaro Meletti",
+        "Amaro Meletti",
+        "caramel and saffron, gently floral"
+      ],
+      [
+        "Cardamaro",
+        "Cardamaro",
+        "wine-based and mild, a little like sherry"
+      ],
+      [
+        "Ramazzotti",
+        "Ramazzotti",
+        "root beer and orange peel"
+      ],
+      [
+        "Amaro Dell'Etna",
+        "Amaro Dell'Etna",
+        "sweet spice and orange"
+      ],
+      [
+        "Amaro Nardini",
+        "Amaro Nardini",
+        "dark, with mint and licorice"
+      ],
+      [
+        "Braulio",
+        "Braulio",
+        "piney and cool, drier than most"
+      ],
+      [
+        "Cynar",
+        "Cynar",
+        "earthy and firmly bitter"
+      ],
+      [
+        "Fernet-Branca",
+        "Fernet-Branca",
+        "very bitter and minty, so start with half the amount"
+      ]
+    ],
+    "lead": {
+      "Whiskey / Bourbon / Rye": "Amaro Nonino"
+    },
+    "swap": "Campari or Aperol with a small splash of sweet vermouth. Brighter and less herbal, but it keeps the bittersweet balance."
+  },
+  "bitters": {
+    "terms": [
+      "bitters"
+    ],
+    "family": "bitters",
+    "about": "When a recipe just says bitters it means aromatic bitters, and Angostura is the standard. Once you know the drink, this is the easiest place to make it your own.",
+    "pour": [
+      [
+        "Angostura Bitters",
+        "Angostura",
+        "clove, cinnamon and gentian, the default"
+      ],
+      [
+        "Peychaud's Bitters",
+        "Peychaud's",
+        "lighter, with anise and cherry"
+      ],
+      [
+        "Orange Bitters",
+        "orange bitters",
+        "brighter, good with gin and whiskey"
+      ],
+      [
+        "Black Walnut Bitters",
+        "black walnut bitters",
+        "nutty, good with bourbon and aged rum"
+      ],
+      [
+        "Mole / Chocolate Bitters",
+        "mole or chocolate bitters",
+        "cocoa and spice, good with mezcal, rum and bourbon"
+      ]
+    ],
+    "swap": "Leave them out and add a strip of orange peel. Bitters season a drink rather than build it."
+  },
+  "vermouth": {
+    "terms": [
+      "vermouth"
+    ],
+    "family": "vermouth",
+    "about": "Sweet or dry matters more than the label. As a rule, sweet (red) goes with whiskey, rum and anything with Campari, and dry goes with gin and vodka. Keep it in the fridge once it is open.",
+    "pour": [
+      [
+        "Sweet Vermouth",
+        "sweet vermouth",
+        "round and spiced"
+      ],
+      [
+        "Dry Vermouth",
+        "dry vermouth",
+        "crisp and herbal"
+      ],
+      [
+        "Blanc / Bianco Vermouth",
+        "blanc vermouth",
+        "pale but gently sweet, a good middle ground"
+      ]
+    ],
+    "lead": {
+      "Gin": "Dry Vermouth",
+      "Vodka": "Dry Vermouth"
+    },
+    "swap": "Lillet Blanc in place of dry. For sweet, red wine with a little sugar and a dash of bitters."
+  },
+  "sherry": {
+    "terms": [
+      "sherry"
+    ],
+    "family": "sherry",
+    "about": "Sherry runs from bone dry to syrup. If the recipe doesn't say, use a dry, nutty one, and save the sweet styles for when they are asked for by name.",
+    "pour": [
+      [
+        "Amontillado Sherry",
+        "amontillado",
+        "dry and nutty, the safe middle"
+      ],
+      [
+        "Fino Sherry",
+        "fino",
+        "very dry and salty"
+      ],
+      [
+        "Oloroso Sherry",
+        "oloroso",
+        "darker and richer, good with aged spirits"
+      ],
+      [
+        "Cream Sherry",
+        "cream sherry",
+        "sweet, so cut back the other sweetener"
+      ]
+    ],
+    "swap": "Dry vermouth, or dry white wine with a tiny pinch of salt."
+  },
+  "sweet sherry": {
+    "terms": [
+      "pedro ximenez",
+      "pedro ximenez sherry",
+      "px sherry",
+      "cream sherry"
+    ],
+    "about": "This is one of the sweet sherries, so a dry one on its own will leave the drink thin and sharp. Pedro Ximénez is the sweetest, almost raisin syrup; cream sherry is milder.",
+    "pour": [
+      [
+        "Pedro Ximénez Sherry",
+        "Pedro Ximénez",
+        "raisin and molasses, very sweet"
+      ],
+      [
+        "Cream Sherry",
+        "cream sherry",
+        "sweet and nutty"
+      ],
+      [
+        "Oloroso Sherry",
+        "oloroso",
+        "the right nutty depth, but dry, so add a teaspoon of simple syrup"
+      ],
+      [
+        "Amontillado Sherry",
+        "amontillado",
+        "lighter and dry, so add a teaspoon of simple syrup"
+      ]
+    ],
+    "swap": "Sweet vermouth with a teaspoon of maple syrup."
+  },
+  "chartreuse": {
+    "terms": [
+      "chartreuse"
+    ],
+    "about": "There are two. If the recipe doesn't say which, it usually means green, which is stronger and more herbal. Yellow is softer and sweeter.",
+    "pour": [
+      [
+        "Green Chartreuse",
+        "green Chartreuse",
+        "strong and intensely herbal"
+      ],
+      [
+        "Yellow Chartreuse",
+        "yellow Chartreuse",
+        "milder, with honey and saffron"
+      ]
+    ],
+    "swap": "Strega or Genepy. Neither is as intense, but both stay herbal."
+  },
+  "aperitivo": {
+    "terms": [
+      "aperitivo",
+      "apertivo",
+      "italian aperitivo",
+      "red aperitivo"
+    ],
+    "family": "aperitivo|apertivo",
+    "about": "This means one of the bright red Italian bitters. Aperol is the gentle end and Campari the bitter end, so with Campari start a little short and taste.",
+    "pour": [
+      [
+        "Aperol",
+        "Aperol",
+        "light, orange and gently bitter"
+      ],
+      [
+        "Select Aperitivo",
+        "Select",
+        "between Aperol and Campari"
+      ],
+      [
+        "Cappelletti",
+        "Cappelletti",
+        "wine-based and soft"
+      ],
+      [
+        "Campari",
+        "Campari",
+        "noticeably more bitter"
+      ]
+    ],
+    "swap": "Sweet vermouth with a dash of orange bitters."
+  },
+  "aperitif": {
+    "terms": [
+      "aperitif",
+      "house aperitif blend"
+    ],
+    "about": "A loose word for something light and slightly bitter to open with, and the bar that wrote this had its own in mind. Keep it low in alcohol and not too sweet.",
+    "pour": [
+      [
+        "Aperol",
+        "Aperol",
+        "orange and gently bitter"
+      ],
+      [
+        "Lillet Blanc / Cocchi Americano",
+        "Lillet Blanc or Cocchi Americano",
+        "wine-based, citrus and a touch of quinine"
+      ],
+      [
+        "Dry Vermouth",
+        "dry vermouth",
+        "crisp and herbal"
+      ]
+    ],
+    "swap": "Dry vermouth with a strip of orange peel."
+  },
+  "herbal liqueur": {
+    "terms": [
+      "herbal liqueur"
+    ],
+    "about": "The recipe leaves this open. You want something sweet, herbal and fairly strong. They are all assertive, so measure carefully.",
+    "pour": [
+      [
+        "Yellow Chartreuse",
+        "yellow Chartreuse",
+        "honey and saffron, blends easily"
+      ],
+      [
+        "Strega",
+        "Strega",
+        "saffron, mint and fennel"
+      ],
+      [
+        "Bénédictine",
+        "Bénédictine",
+        "honey and baking spice"
+      ],
+      [
+        "Green Chartreuse",
+        "green Chartreuse",
+        "the boldest, so go a little light"
+      ],
+      [
+        "Galliano",
+        "Galliano",
+        "vanilla and anise"
+      ],
+      [
+        "Génépy",
+        "Génépy",
+        "alpine herbs, lighter"
+      ]
+    ],
+    "swap": "Honey syrup with a few leaves of rosemary or thyme muddled in."
+  },
+  "alpine liqueur": {
+    "terms": [
+      "alpine liqueur"
+    ],
+    "about": "This means a mountain-herb liqueur, piney and slightly sweet. Génépy is the classic.",
+    "pour": [
+      [
+        "Génépy",
+        "Génépy",
+        "the classic choice"
+      ],
+      [
+        "Green Chartreuse",
+        "green Chartreuse",
+        "stronger, so use a little less"
+      ],
+      [
+        "Yellow Chartreuse",
+        "yellow Chartreuse",
+        "softer and sweeter"
+      ],
+      [
+        "Braulio",
+        "Braulio",
+        "an alpine amaro, more bitter"
+      ],
+      [
+        "Strega",
+        "Strega",
+        "sweeter, with saffron and mint"
+      ]
+    ],
+    "swap": "Simple syrup with a sprig of rosemary muddled in."
+  },
+  "gentian": {
+    "terms": [
+      "gentian",
+      "gentian liqueur"
+    ],
+    "about": "Gentian is a bitter root. This means a pale, earthy French-style aperitif, dry and quite bitter.",
+    "pour": [
+      [
+        "Suze",
+        "Suze",
+        "the benchmark, earthy and bitter"
+      ],
+      [
+        "Salers Aperitif",
+        "Salers",
+        "drier and more rustic"
+      ],
+      [
+        "Luxardo Bitter Bianco",
+        "Luxardo Bitter Bianco",
+        "not a gentian aperitif as such, but pale and bitter like one"
+      ]
+    ],
+    "swap": "Dry vermouth with an extra dash of bitters."
+  },
+  "orange liqueur": {
+    "terms": [
+      "orange liqueur"
+    ],
+    "about": "Triple sec, Cointreau, curaçao and Grand Marnier all count. Clear ones are crisper, which suits citrus drinks. Brandy-based ones are rounder, which suits whiskey and aged spirits.",
+    "pour": [
+      [
+        "Cointreau / Triple Sec",
+        "Cointreau or triple sec",
+        "clean and crisp"
+      ],
+      [
+        "Pierre Ferrand Dry Curaçao",
+        "Pierre Ferrand dry curaçao",
+        "drier, with a little spice"
+      ],
+      [
+        "Grand Marnier",
+        "Grand Marnier",
+        "richer, on a Cognac base"
+      ],
+      [
+        "Combier",
+        "Combier",
+        "clean and crisp"
+      ]
+    ],
+    "swap": "Orange juice with a little simple syrup. Softer, with none of the alcohol."
+  },
+  "rum": {
+    "terms": [
+      "rum"
+    ],
+    "about": "The recipe doesn't name a style. White keeps a drink with lime and mint clean; aged adds caramel and suits pineapple, spice and anything stirred.",
+    "pour": [
+      [
+        "Dark / Aged Rum",
+        "aged rum",
+        "caramel and oak, the more flexible one"
+      ],
+      [
+        "White Rum",
+        "white rum",
+        "clean and light"
+      ],
+      [
+        "Spiced Rum",
+        "spiced rum",
+        "vanilla and spice, so ease off any other spice"
+      ]
+    ]
+  },
+  "rum blend": {
+    "terms": [
+      "rum blend"
+    ],
+    "about": "Bars mix two or more rums so one drink gets both depth and lift. Split the pour between two you have, half and half to start, with the stronger or funkier one as the smaller share if you want to adjust.",
+    "pour": [
+      [
+        "Dark / Aged Rum",
+        "aged rum",
+        "the base of the blend"
+      ],
+      [
+        "White Rum",
+        "white rum",
+        "lightens it"
+      ],
+      [
+        "Overproof Rum",
+        "overproof rum",
+        "a small share adds punch"
+      ],
+      [
+        "Spiced Rum",
+        "spiced rum",
+        "a small share adds vanilla"
+      ]
+    ]
+  },
+  "tequila": {
+    "terms": [
+      "tequila"
+    ],
+    "about": "Blanco is the default for anything shaken with citrus. Reposado is rounder from its time in oak and suits stirred or spiced drinks. Look for 100% agave.",
+    "pour": [
+      [
+        "Blanco Tequila",
+        "blanco tequila",
+        "bright and peppery"
+      ],
+      [
+        "Reposado Tequila",
+        "reposado tequila",
+        "softer, with a little vanilla"
+      ],
+      [
+        "Añejo Tequila",
+        "añejo tequila",
+        "oaky, better stirred than shaken"
+      ]
+    ]
+  },
+  "whiskey": {
+    "terms": [
+      "whiskey",
+      "whisky"
+    ],
+    "about": "The recipe leaves the style open. Bourbon is the sweeter, rounder choice and the usual one for sours. Rye is spicier and stands up to vermouth and amaro.",
+    "pour": [
+      [
+        "Bourbon",
+        "bourbon",
+        "round, with vanilla and caramel"
+      ],
+      [
+        "Rye Whiskey",
+        "rye",
+        "drier and spicier"
+      ],
+      [
+        "Irish Whiskey",
+        "Irish whiskey",
+        "light and smooth"
+      ]
+    ]
+  },
+  "gin": {
+    "terms": [
+      "gin",
+      "dry gin"
+    ],
+    "about": "Plain gin in a recipe means London Dry: crisp and led by juniper. A floral or cucumber gin works too, but it will show in the drink.",
+    "pour": [
+      [
+        "Gin",
+        "gin",
+        "a London Dry style is what the recipe has in mind"
+      ],
+      [
+        "Old Tom Gin",
+        "Old Tom gin",
+        "a little sweeter"
+      ],
+      [
+        "Navy Strength Gin",
+        "navy strength gin",
+        "stronger, so pour slightly less"
+      ]
+    ]
+  },
+  "soda": {
+    "terms": [
+      "soda"
+    ],
+    "about": "Soda here means plain sparkling water, not a soft drink. Open it cold and fresh and add it last.",
+    "pour": [
+      [
+        "Club Soda",
+        "club soda",
+        "plain and fizzy"
+      ]
+    ],
+    "swap": "Any plain sparkling water."
+  },
+  "sparkling wine": {
+    "terms": [
+      "sparkling wine",
+      "bubbles",
+      "bubble",
+      "bubbly"
+    ],
+    "about": "Any dry sparkling wine does the job: Prosecco, Cava or Champagne. Look for brut on the label, and save the good Champagne for drinking on its own.",
+    "pour": [
+      [
+        "Prosecco / Champagne",
+        "sparkling wine",
+        "brut if you have it"
+      ]
+    ],
+    "swap": "Club soda for the fizz without the alcohol."
+  },
+  "fizz": {
+    "terms": [
+      "fizz"
+    ],
+    "about": "The recipe only asks for something fizzy to finish. Sparkling wine makes it richer, soda makes it lighter.",
+    "pour": [
+      [
+        "Prosecco / Champagne",
+        "sparkling wine",
+        "more body"
+      ],
+      [
+        "Club Soda",
+        "club soda",
+        "lighter"
+      ]
+    ],
+    "swap": "Any plain sparkling water."
+  },
+  "wine": {
+    "terms": [
+      "wine"
+    ],
+    "about": "The recipe doesn't say which. With vodka and fruit, a dry sparkling or crisp white is the natural fit.",
+    "pour": [
+      [
+        "Prosecco / Champagne",
+        "sparkling wine",
+        "lifts a fruity drink"
+      ],
+      [
+        "Dry White Wine",
+        "dry white wine",
+        "crisp, without the fizz"
+      ]
+    ],
+    "swap": "Club soda with a squeeze of lemon."
+  },
+  "citrus": {
+    "terms": [
+      "citrus",
+      "citrus juice"
+    ],
+    "about": "This means fresh lemon or lime juice, or a mix. Lemon suits whiskey, gin and brandy; lime suits rum, tequila and mezcal. Orange is too sweet to do this job alone.",
+    "pour": [
+      [
+        "Lemons",
+        "lemon",
+        "clean and tart"
+      ],
+      [
+        "Limes",
+        "lime",
+        "sharper and greener"
+      ]
+    ],
+    "lead": {
+      "Tequila / Mezcal": "Limes",
+      "Rum": "Limes"
+    },
+    "swap": "Another tart juice, such as grapefruit. Use a little more of it."
+  },
+  "cream": {
+    "terms": [
+      "cream"
+    ],
+    "about": "Heavy (whipping) cream is what you want. Shake it hard and keep it cold.",
+    "pour": [
+      [
+        "Heavy Cream",
+        "heavy cream",
+        "rich and stable when shaken"
+      ],
+      [
+        "Coconut Cream",
+        "coconut cream",
+        "dairy-free, but sweet and unmistakably coconut"
+      ]
+    ],
+    "swap": "Half and half, for a thinner drink."
+  },
+  "brine": {
+    "terms": [
+      "brine"
+    ],
+    "about": "The salty liquid from a jar. Olive is the Martini standard. Brines vary a lot in salt, so start with half and taste.",
+    "pour": [
+      [
+        "Olive Brine",
+        "olive brine",
+        "savory and mild"
+      ],
+      [
+        "Pickle Brine",
+        "pickle brine",
+        "sharper, with vinegar and dill"
+      ]
+    ],
+    "swap": "A pinch of salt dissolved in a little water."
+  },
+  "ginger": {
+    "terms": [
+      "ginger"
+    ],
+    "about": "The recipe doesn't say what form. Measured in ounces, read it as ginger syrup. Fresh ginger is hotter and unsweetened, so muddle a few thin slices and add a little simple syrup.",
+    "pour": [
+      [
+        "Ginger Syrup",
+        "ginger syrup",
+        "sweet and spicy, and the simplest"
+      ],
+      [
+        "Fresh Ginger",
+        "fresh ginger",
+        "muddle 2 or 3 thin slices and strain well"
+      ]
+    ],
+    "swap": "Top with ginger beer and leave out any soda."
+  },
+  "cinnamon": {
+    "terms": [
+      "cinnamon"
+    ],
+    "about": "With no amount given this is usually a garnish: a light dusting, or a stick in the glass. If the recipe gives ounces, it means cinnamon syrup.",
+    "pour": [
+      [
+        "Cinnamon",
+        "cinnamon",
+        "grate a little over the top or use a stick"
+      ],
+      [
+        "Cinnamon Syrup",
+        "cinnamon syrup",
+        "a small splash, and cut the other sweetener to match"
+      ]
+    ],
+    "swap": "A little grated nutmeg."
+  },
+  "vanilla": {
+    "terms": [
+      "vanilla"
+    ],
+    "about": "The recipe doesn't say what form. Measured in ounces, read it as vanilla syrup or a vanilla liqueur. Never pour extract by the ounce; a couple of drops is plenty.",
+    "pour": [
+      [
+        "Vanilla Syrup",
+        "vanilla syrup",
+        "the most likely meaning"
+      ],
+      [
+        "Giffard Vanilla",
+        "Giffard vanilla liqueur",
+        "sweet, with some alcohol"
+      ],
+      [
+        "Licor 43",
+        "Licor 43",
+        "vanilla and citrus"
+      ],
+      [
+        "Vanilla Bean",
+        "vanilla bean",
+        "steep it in simple syrup first"
+      ]
+    ],
+    "swap": "Simple syrup with 2 drops of vanilla extract."
+  },
+  "maple": {
+    "terms": [
+      "maple"
+    ],
+    "about": "Real maple syrup, straight from the bottle. Dark or amber has more flavor.",
+    "pour": [
+      [
+        "Maple Syrup",
+        "maple syrup",
+        "rich, so measure it"
+      ]
+    ],
+    "swap": "Demerara or brown sugar syrup."
+  },
+  "honey": {
+    "terms": [
+      "honey"
+    ],
+    "about": "Straight honey seizes up in a cold shaker. Stir it with an equal amount of warm water first, then use the recipe's amount of that.",
+    "swap": "Agave syrup or simple syrup."
+  },
+  "agave": {
+    "terms": [
+      "agave"
+    ],
+    "about": "This means agave syrup, also sold as agave nectar. It is sweeter than simple syrup, and thinning it with an equal part of warm water helps it mix.",
+    "swap": "Simple syrup or honey syrup."
+  },
+  "demerara": {
+    "terms": [
+      "demerara"
+    ],
+    "about": "This means demerara syrup: equal parts demerara sugar and hot water, stirred until dissolved.",
+    "pour": [
+      [
+        "Demerara Syrup",
+        "demerara syrup",
+        "light molasses"
+      ],
+      [
+        "Turbinado Syrup",
+        "turbinado syrup",
+        "nearly the same thing"
+      ]
+    ],
+    "swap": "Brown sugar syrup or simple syrup."
+  },
+  "allspice": {
+    "terms": [
+      "allspice"
+    ],
+    "measured": true,
+    "about": "Measured in ounces this means allspice dram, the liqueur. Never pour ground allspice by the ounce; a pinch is plenty.",
+    "pour": [
+      [
+        "Allspice Dram",
+        "allspice dram",
+        "clove and cinnamon on a rum base"
+      ],
+      [
+        "St. Elizabeth Allspice Dram",
+        "St. Elizabeth allspice dram",
+        "clove and cinnamon on a rum base"
+      ]
+    ],
+    "swap": "A pinch of ground allspice and a splash of dark rum."
+  },
+  "elderflower": {
+    "terms": [
+      "elderflower"
+    ],
+    "about": "This means elderflower liqueur, and St. Germain is the usual one. An elderflower cordial works too, but it is sweeter and has no alcohol.",
+    "pour": [
+      [
+        "St. Germain (Elderflower)",
+        "St. Germain",
+        "floral, with pear and lychee"
+      ]
+    ],
+    "swap": "Elderflower cordial, using a little less."
+  },
+  "hibiscus": {
+    "terms": [
+      "hibiscus"
+    ],
+    "about": "Read this as hibiscus syrup: steep dried hibiscus in hot simple syrup for 10 minutes, then strain. It is tart as well as sweet.",
+    "pour": [
+      [
+        "Hibiscus Syrup",
+        "hibiscus syrup",
+        "tart, floral and deep red"
+      ]
+    ],
+    "swap": "Grenadine or cranberry juice, for the color and some of the tartness."
+  },
+  "coconut": {
+    "terms": [
+      "coconut"
+    ],
+    "about": "The recipe doesn't say what form. Coconut cream is sweet and thick; coconut milk is not sweet, so add a little simple syrup with it.",
+    "pour": [
+      [
+        "Coconut Cream",
+        "coconut cream",
+        "sweet and rich"
+      ],
+      [
+        "Coconut Syrup",
+        "coconut syrup",
+        "lighter, stays clear"
+      ],
+      [
+        "Coconut Milk",
+        "coconut milk",
+        "unsweetened"
+      ]
+    ],
+    "swap": "Coconut rum, taking a little off the base spirit."
+  },
+  "cocoa": {
+    "terms": [
+      "cocoa"
+    ],
+    "about": "Read this as a chocolate liqueur or a cocoa syrup rather than dry powder, which clumps in a cold drink.",
+    "pour": [
+      [
+        "Creme de Cacao",
+        "crème de cacao",
+        "chocolate and vanilla"
+      ],
+      [
+        "Mole / Chocolate Bitters",
+        "chocolate bitters",
+        "2 or 3 dashes for aroma, plus a little simple syrup"
+      ]
+    ],
+    "swap": "A teaspoon of cocoa stirred into warm simple syrup."
+  },
+  "mole": {
+    "terms": [
+      "mole"
+    ],
+    "about": "Given in dashes, this means mole bitters: chocolate, cinnamon and a little chile.",
+    "pour": [
+      [
+        "Mole / Chocolate Bitters",
+        "mole or chocolate bitters",
+        "cocoa and spice"
+      ]
+    ],
+    "swap": "Angostura with a tiny pinch of chili powder."
+  },
+  "ancho": {
+    "terms": [
+      "ancho"
+    ],
+    "about": "This means ancho chile liqueur, and Ancho Reyes is the usual one: warm, sweet and gently smoky rather than hot.",
+    "pour": [
+      [
+        "Ancho Reyes",
+        "Ancho Reyes",
+        "warm, smoky chile"
+      ]
+    ],
+    "swap": "Simple syrup with a small pinch of mild chili powder."
+  },
+  "raspberry": {
+    "terms": [
+      "raspberry"
+    ],
+    "measured": true,
+    "about": "The recipe doesn't say what form. Measured in ounces like this, take it as juice or puree: muddle or blend the fresh fruit, then strain. A syrup or liqueur works too, but it is sweeter, so cut back the other sweetener.",
+    "pour": [
+      [
+        "Raspberries",
+        "fresh raspberries",
+        "muddle 6 to 8 and strain"
+      ],
+      [
+        "Raspberry Syrup",
+        "raspberry syrup",
+        "simple and bright"
+      ],
+      [
+        "Chambord",
+        "Chambord",
+        "darker and sweeter"
+      ]
+    ]
+  },
+  "blueberry": {
+    "terms": [
+      "blueberry"
+    ],
+    "measured": true,
+    "about": "The recipe doesn't say what form. Measured in ounces like this, take it as juice or puree: muddle or blend the fresh fruit, then strain. A syrup or liqueur works too, but it is sweeter, so cut back the other sweetener.",
+    "pour": [
+      [
+        "Blueberries",
+        "fresh blueberries",
+        "muddle a small handful and strain"
+      ],
+      [
+        "organic blueberry syrup",
+        "blueberry syrup",
+        "simple and sweet"
+      ]
+    ]
+  },
+  "strawberry": {
+    "terms": [
+      "strawberry"
+    ],
+    "measured": true,
+    "about": "The recipe doesn't say what form. Measured in ounces like this, take it as juice or puree: muddle or blend the fresh fruit, then strain. A syrup or liqueur works too, but it is sweeter, so cut back the other sweetener.",
+    "pour": [
+      [
+        "Strawberries",
+        "fresh strawberries",
+        "muddle 2 or 3 and strain"
+      ]
+    ]
+  },
+  "blackberry": {
+    "terms": [
+      "blackberry"
+    ],
+    "measured": true,
+    "about": "The recipe doesn't say what form. Measured in ounces like this, take it as juice or puree: muddle or blend the fresh fruit, then strain. A syrup or liqueur works too, but it is sweeter, so cut back the other sweetener.",
+    "pour": [
+      [
+        "Blackberries",
+        "fresh blackberries",
+        "muddle 4 or 5 and strain"
+      ],
+      [
+        "Chambord",
+        "Chambord",
+        "close in flavor, and sweeter"
+      ]
+    ]
+  },
+  "peach": {
+    "terms": [
+      "peach"
+    ],
+    "measured": true,
+    "about": "The recipe doesn't say what form. Measured in ounces like this, take it as juice or puree: muddle or blend the fresh fruit, then strain. A syrup or liqueur works too, but it is sweeter, so cut back the other sweetener.",
+    "pour": [
+      [
+        "Peach Nectar",
+        "peach nectar",
+        "ready to pour"
+      ],
+      [
+        "Peaches",
+        "fresh peach",
+        "blend and strain"
+      ],
+      [
+        "Peach Schnapps",
+        "peach schnapps",
+        "sweeter, with some alcohol"
+      ]
+    ]
+  },
+  "apple": {
+    "terms": [
+      "apple"
+    ],
+    "measured": true,
+    "about": "The recipe doesn't say what form. Measured in ounces like this, take it as juice or puree: muddle or blend the fresh fruit, then strain. A syrup or liqueur works too, but it is sweeter, so cut back the other sweetener.",
+    "pour": [
+      [
+        "Apple Juice / Cider",
+        "apple juice or cider",
+        "ready to pour"
+      ],
+      [
+        "Apple",
+        "fresh apple",
+        "muddle or juice it"
+      ],
+      [
+        "Apple Syrup",
+        "apple syrup",
+        "sweeter"
+      ]
+    ]
+  },
+  "banana": {
+    "terms": [
+      "banana"
+    ],
+    "measured": true,
+    "about": "The recipe doesn't say what form. Measured in ounces like this, take it as juice or puree: muddle or blend the fresh fruit, then strain. A syrup or liqueur works too, but it is sweeter, so cut back the other sweetener.",
+    "pour": [
+      [
+        "Giffard Banane du Brésil",
+        "Giffard Banane du Brésil",
+        "banana liqueur, the cleanest way to do it"
+      ],
+      [
+        "Banana",
+        "fresh banana",
+        "blend it, as it won't muddle smoothly"
+      ]
+    ]
+  },
+  "passionfruit": {
+    "terms": [
+      "passionfruit",
+      "passion fruit"
+    ],
+    "measured": true,
+    "about": "The recipe doesn't say what form. Measured in ounces like this, take it as juice or puree: muddle or blend the fresh fruit, then strain. A syrup or liqueur works too, but it is sweeter, so cut back the other sweetener.",
+    "pour": [
+      [
+        "Passionfruit",
+        "fresh passion fruit",
+        "scoop out the pulp and strain it"
+      ],
+      [
+        "Passion Fruit Syrup",
+        "passion fruit syrup",
+        "sweeter, so cut the other sweetener"
+      ],
+      [
+        "Passion Fruit Liqueur",
+        "passion fruit liqueur",
+        "sweet, with some alcohol"
+      ]
+    ]
+  },
+  "mango": {
+    "terms": [
+      "mango"
+    ],
+    "measured": true,
+    "about": "The recipe doesn't say what form. Measured in ounces like this, take it as juice or puree: muddle or blend the fresh fruit, then strain. A syrup or liqueur works too, but it is sweeter, so cut back the other sweetener.",
+    "pour": [
+      [
+        "Mango Juice",
+        "mango juice or nectar",
+        "ready to pour"
+      ],
+      [
+        "Mango",
+        "fresh mango",
+        "blend and strain"
+      ],
+      [
+        "Mango Syrup",
+        "mango syrup",
+        "sweeter"
+      ]
+    ]
+  },
+  "pear": {
+    "terms": [
+      "pear"
+    ],
+    "measured": true,
+    "about": "The recipe doesn't say what form. Measured in ounces like this, take it as juice or puree: muddle or blend the fresh fruit, then strain. A syrup or liqueur works too, but it is sweeter, so cut back the other sweetener.",
+    "pour": [
+      [
+        "Pear Syrup",
+        "pear nectar or syrup",
+        "ready to pour"
+      ],
+      [
+        "Pear",
+        "fresh pear",
+        "blend and strain"
+      ],
+      [
+        "Pear Liqueur",
+        "pear liqueur",
+        "sweeter, with some alcohol"
+      ]
+    ]
+  },
+  "cherry": {
+    "terms": [
+      "cherry"
+    ],
+    "measured": true,
+    "about": "The recipe doesn't say what form. Measured in ounces like this, take it as juice or puree: muddle or blend the fresh fruit, then strain. A syrup or liqueur works too, but it is sweeter, so cut back the other sweetener.",
+    "pour": [
+      [
+        "Cherry Syrup",
+        "cherry syrup",
+        "simple and sweet"
+      ],
+      [
+        "Cherry",
+        "fresh cherries",
+        "pit and muddle 4 or 5"
+      ],
+      [
+        "Cherry Liqueur",
+        "cherry liqueur",
+        "sweeter, with some alcohol"
+      ]
+    ]
+  },
+  "watermelon": {
+    "terms": [
+      "watermelon"
+    ],
+    "measured": true,
+    "about": "The recipe doesn't say what form. Measured in ounces like this, take it as juice or puree: muddle or blend the fresh fruit, then strain. A syrup or liqueur works too, but it is sweeter, so cut back the other sweetener.",
+    "pour": [
+      [
+        "Watermelon",
+        "fresh watermelon",
+        "blend and strain"
+      ]
+    ]
+  },
+  "guava": {
+    "terms": [
+      "guava"
+    ],
+    "measured": true,
+    "about": "The recipe doesn't say what form. Measured in ounces like this, take it as juice or puree: muddle or blend the fresh fruit, then strain. A syrup or liqueur works too, but it is sweeter, so cut back the other sweetener.",
+    "pour": [
+      [
+        "Guava Juice",
+        "guava juice or nectar",
+        "ready to pour"
+      ],
+      [
+        "Guava",
+        "fresh guava",
+        "blend and strain"
+      ]
+    ]
+  },
+  "rhubarb": {
+    "terms": [
+      "rhubarb"
+    ],
+    "measured": true,
+    "about": "The recipe doesn't say what form. Measured in ounces like this, take it as juice or puree: muddle or blend the fresh fruit, then strain. A syrup or liqueur works too, but it is sweeter, so cut back the other sweetener.",
+    "pour": [
+      [
+        "Rhubarb Syrup",
+        "rhubarb syrup",
+        "tart and pink"
+      ],
+      [
+        "Rhubarb",
+        "fresh rhubarb",
+        "simmer it with sugar first"
+      ]
+    ]
+  },
+  "pomegranate": {
+    "terms": [
+      "pomegranate"
+    ],
+    "measured": true,
+    "about": "The recipe doesn't say what form. Measured in ounces like this, take it as juice or puree: muddle or blend the fresh fruit, then strain. A syrup or liqueur works too, but it is sweeter, so cut back the other sweetener.",
+    "pour": [
+      [
+        "Pomegranate Juice",
+        "pomegranate juice",
+        "ready to pour"
+      ],
+      [
+        "Grenadine",
+        "grenadine",
+        "pomegranate syrup, so much sweeter"
+      ]
+    ]
+  },
+  "apricot": {
+    "terms": [
+      "apricot"
+    ],
+    "measured": true,
+    "about": "The recipe doesn't say what form. Measured in ounces like this, take it as juice or puree: muddle or blend the fresh fruit, then strain. A syrup or liqueur works too, but it is sweeter, so cut back the other sweetener.",
+    "pour": [
+      [
+        "Apricot Liqueur",
+        "apricot liqueur",
+        "sweet, with some alcohol"
+      ]
+    ]
+  }
+}

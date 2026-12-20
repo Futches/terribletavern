@@ -72,7 +72,9 @@
             "lemon"
           ],
           "family": [
-            "citrus"
+            "citrus",
+            "citrus juice",
+            "citrus peel"
           ]
         },
         {
@@ -81,7 +83,9 @@
             "lime"
           ],
           "family": [
-            "citrus"
+            "citrus",
+            "citrus juice",
+            "citrus peel"
           ]
         },
         {
@@ -91,7 +95,9 @@
             "orange"
           ],
           "family": [
-            "citrus"
+            "citrus",
+            "citrus juice",
+            "citrus peel"
           ]
         }
       ],
@@ -100,6 +106,10 @@
           "name": "Simple Syrup",
           "match": [
             "simple syrup"
+          ],
+          "family": [
+            "rich syrup",
+            "sugarcane simple"
           ]
         },
         {
@@ -112,6 +122,9 @@
           "name": "Sugar",
           "match": [
             "sugar"
+          ],
+          "family": [
+            "sugared rim"
           ]
         }
       ],
@@ -136,7 +149,9 @@
             "sparkling water"
           ],
           "family": [
-            "soda"
+            "soda",
+            "fizz",
+            "bubbly water"
           ]
         },
         {
@@ -187,7 +202,8 @@
             "jamaican rum",
             "rhum",
             "blackstrap rum",
-            "demerara rum"
+            "demerara rum",
+            "black strap"
           ],
           "base": [
             "rum"
@@ -229,12 +245,23 @@
           "name": "Aperol",
           "match": [
             "aperol"
+          ],
+          "family": [
+            "aperitivo",
+            "apertivo",
+            "italian aperitivo",
+            "aperitif"
           ]
         },
         {
           "name": "Campari",
           "match": [
             "campari"
+          ],
+          "family": [
+            "aperitivo",
+            "apertivo",
+            "italian aperitivo"
           ]
         },
         {
@@ -280,7 +307,9 @@
           "match": [
             "kahlua",
             "kahlúa",
-            "coffee liqueur"
+            "coffee liqueur",
+            "mr. black",
+            "st. george nola"
           ]
         }
       ],
@@ -290,8 +319,18 @@
           "match": [
             "sweet vermouth",
             "vermouth di torino",
-            "carpano",
-            "dolin rouge"
+            "dolin rouge",
+            "carpano antica",
+            "carpano classico",
+            "carpano rosso",
+            "cocchi di torino",
+            "martini rosso",
+            "martini rubino",
+            "vermouth rosso",
+            "rosso vermouth",
+            "italian vermouth",
+            "punt e mes",
+            "cinzano 1757"
           ],
           "family": [
             "vermouth"
@@ -300,7 +339,9 @@
         {
           "name": "Dry Vermouth",
           "match": [
-            "dry vermouth"
+            "dry vermouth",
+            "noilly prat",
+            "carpano dry"
           ],
           "family": [
             "vermouth"
@@ -313,6 +354,13 @@
             "champagne",
             "sparkling wine",
             "cava"
+          ],
+          "family": [
+            "bubbles",
+            "bubbly",
+            "fizz",
+            "wine",
+            "bubble"
           ]
         }
       ],
@@ -434,7 +482,11 @@
           "name": "Coconut Cream",
           "match": [
             "coconut cream",
-            "cream of coconut"
+            "cream of coconut",
+            "coco lopez"
+          ],
+          "family": [
+            "coconut"
           ]
         }
       ]
@@ -544,7 +596,8 @@
           "match": [
             "applejack",
             "apple brandy",
-            "laird's"
+            "laird's",
+            "apple jack"
           ],
           "base": [
             "brandy"
@@ -634,13 +687,18 @@
             "green chartreuse"
           ],
           "family": [
-            "chartreuse"
+            "chartreuse",
+            "herbal liqueur"
           ]
         },
         {
           "name": "Yellow Chartreuse",
           "match": [
             "yellow chartreuse"
+          ],
+          "family": [
+            "herbal liqueur",
+            "chartreuse"
           ]
         },
         {
@@ -648,6 +706,9 @@
           "match": [
             "benedictine",
             "bénédictine"
+          ],
+          "family": [
+            "herbal liqueur"
           ]
         },
         {
@@ -686,7 +747,8 @@
         {
           "name": "Amaro Averna",
           "match": [
-            "averna"
+            "averna",
+            "averno"
           ],
           "family": [
             "amaro"
@@ -704,7 +766,8 @@
         {
           "name": "Cardamaro",
           "match": [
-            "cardamaro"
+            "cardamaro",
+            "caramaro"
           ],
           "family": [
             "amaro"
@@ -713,7 +776,8 @@
         {
           "name": "Amaro Meletti",
           "match": [
-            "meletti"
+            "meletti",
+            "maletti"
           ],
           "family": [
             "amaro"
@@ -751,18 +815,29 @@
           "name": "Ramazzotti",
           "match": [
             "ramazzotti"
+          ],
+          "family": [
+            "amaro"
           ]
         },
         {
           "name": "Braulio",
           "match": [
             "braulio"
+          ],
+          "family": [
+            "amaro"
           ]
         },
         {
           "name": "Cappelletti",
           "match": [
             "cappelletti"
+          ],
+          "family": [
+            "aperitivo",
+            "apertivo",
+            "italian aperitivo"
           ]
         },
         {
@@ -770,6 +845,11 @@
           "match": [
             "select aperitivo",
             "select"
+          ],
+          "family": [
+            "aperitivo",
+            "apertivo",
+            "italian aperitivo"
           ]
         },
         {
@@ -777,12 +857,20 @@
           "match": [
             "salers",
             "saler's"
+          ],
+          "family": [
+            "gentian",
+            "gentian liqueur"
           ]
         },
         {
           "name": "Suze",
           "match": [
             "suze"
+          ],
+          "family": [
+            "gentian",
+            "gentian liqueur"
           ]
         },
         {
@@ -809,12 +897,18 @@
           "name": "Strega",
           "match": [
             "strega"
+          ],
+          "family": [
+            "herbal liqueur"
           ]
         },
         {
           "name": "Galliano",
           "match": [
             "galliano"
+          ],
+          "family": [
+            "herbal liqueur"
           ]
         },
         {
@@ -837,6 +931,9 @@
             "genepy",
             "alpine liqueur",
             "alpine aperitif"
+          ],
+          "family": [
+            "herbal liqueur"
           ]
         },
         {
@@ -876,6 +973,9 @@
           "match": [
             "creme de cacao",
             "crème de cacao"
+          ],
+          "family": [
+            "cocoa"
           ]
         },
         {
@@ -889,7 +989,8 @@
           "name": "Apricot Liqueur",
           "match": [
             "apricot liqueur",
-            "apricot brandy"
+            "apricot brandy",
+            "apricot du roussillon"
           ]
         },
         {
@@ -906,7 +1007,8 @@
           "match": [
             "chambord",
             "raspberry liqueur",
-            "crème de cassis"
+            "crème de cassis",
+            "cassis"
           ]
         },
         {
@@ -916,7 +1018,8 @@
             "giffard banana",
             "banana liqueur",
             "crème de banane",
-            "creme de banane"
+            "creme de banane",
+            "banane du bresil"
           ]
         },
         {
@@ -932,7 +1035,12 @@
           "match": [
             "pear liqueur",
             "poire",
-            "pear liquor"
+            "pear liquor",
+            "spiced pear"
+          ],
+          "not": [
+            "prickly pear",
+            "grey goose"
           ]
         },
         {
@@ -946,7 +1054,12 @@
           "name": "Ancho Reyes",
           "match": [
             "ancho reyes",
-            "chile liqueur"
+            "chile liqueur",
+            "ancho verde",
+            "poblano liqueur"
+          ],
+          "family": [
+            "ancho"
           ]
         },
         {
@@ -959,7 +1072,8 @@
           "name": "Licor 43",
           "match": [
             "licor 43",
-            "cuarenta y tres"
+            "cuarenta y tres",
+            "liquor 43"
           ]
         },
         {
@@ -1000,7 +1114,10 @@
           "name": "Giffard Vanilla",
           "match": [
             "giffard vanilla",
-            "vanilla liqueur"
+            "vanilla liqueur",
+            "giffard vanille",
+            "vanille de madagascar",
+            "madagascar de vanille"
           ],
           "family": [
             "vanilla"
@@ -1042,7 +1159,8 @@
           "name": "Peach Schnapps",
           "match": [
             "peach schnapps",
-            "peach liqueur"
+            "peach liqueur",
+            "creme de peche"
           ]
         },
         {
@@ -1078,6 +1196,9 @@
           "match": [
             "lillet",
             "cocchi americano"
+          ],
+          "family": [
+            "aperitif"
           ]
         },
         {
@@ -1087,7 +1208,11 @@
             "bianco vermouth",
             "dolin blanc",
             "cocchi bianco",
-            "white vermouth"
+            "white vermouth",
+            "martini ambrato",
+            "blanco vermouth",
+            "vermouth blanco",
+            "el bandarra white"
           ],
           "family": [
             "vermouth"
@@ -1139,7 +1264,11 @@
           "match": [
             "white wine",
             "sauvignon blanc",
-            "pinot grigio"
+            "pinot grigio",
+            "gruner veltliner"
+          ],
+          "family": [
+            "wine"
           ]
         },
         {
@@ -1148,7 +1277,8 @@
             "red wine",
             "cabernet",
             "merlot",
-            "pinot noir"
+            "pinot noir",
+            "syrah"
           ]
         },
         {
@@ -1181,7 +1311,12 @@
           "match": [
             "mole bitters",
             "chocolate bitters",
-            "cocoa bitters"
+            "cocoa bitters",
+            "aztec chocolate"
+          ],
+          "family": [
+            "mole",
+            "mole coco bitters"
           ]
         },
         {
@@ -1259,6 +1394,9 @@
           "match": [
             "hellfire bitters",
             "fiery bitters"
+          ],
+          "family": [
+            "spicy bitters"
           ]
         },
         {
@@ -1306,7 +1444,8 @@
         {
           "name": "Cinnamon Syrup",
           "match": [
-            "cinnamon syrup"
+            "cinnamon syrup",
+            "cinnamon simple"
           ],
           "family": [
             "cinnamon"
@@ -1368,6 +1507,9 @@
           "match": [
             "pear syrup",
             "pear nectar"
+          ],
+          "family": [
+            "pear juice"
           ]
         },
         {
@@ -1448,7 +1590,8 @@
           "name": "Jalapeño Syrup",
           "match": [
             "jalapeño syrup",
-            "jalapeno syrup"
+            "jalapeno syrup",
+            "jalapena syrup"
           ]
         },
         {
@@ -1476,6 +1619,9 @@
           "match": [
             "chamomile syrup",
             "chamomile"
+          ],
+          "family": [
+            "camomile"
           ]
         },
         {
@@ -1531,7 +1677,8 @@
         {
           "name": "Peaches",
           "match": [
-            "fresh peach"
+            "fresh peach",
+            "peach puree"
           ]
         },
         {
@@ -1598,7 +1745,8 @@
             "ginger root"
           ],
           "family": [
-            "ginger"
+            "ginger",
+            "ginger juice"
           ]
         },
         {
@@ -1617,7 +1765,9 @@
             "cinnamon bark"
           ],
           "family": [
-            "cinnamon"
+            "cinnamon",
+            "cinnamon dust",
+            "mexican cinnamon"
           ]
         },
         {
@@ -1673,7 +1823,9 @@
             "fresh passionfruit",
             "passionfruit pulp",
             "passion fruit",
-            "lilikoi"
+            "lilikoi",
+            "passionfruit juice",
+            "passionfruit puree"
           ]
         },
         {
@@ -1681,6 +1833,9 @@
           "match": [
             "fresh cherry",
             "sour cherry"
+          ],
+          "family": [
+            "black cherry"
           ]
         },
         {
@@ -1694,6 +1849,9 @@
           "match": [
             "fresh pear",
             "bartlett pear"
+          ],
+          "family": [
+            "pear puree"
           ]
         },
         {
@@ -1826,7 +1984,8 @@
           "match": [
             "cold brew",
             "espresso",
-            "coffee"
+            "coffee",
+            "coldbrew"
           ]
         },
         {
@@ -1839,6 +1998,9 @@
           "name": "Coconut Milk",
           "match": [
             "coconut milk"
+          ],
+          "family": [
+            "coconut"
           ]
         },
         {
@@ -1911,7 +2073,8 @@
         {
           "name": "Salt",
           "match": [
-            "salt"
+            "salt",
+            "saline"
           ]
         },
         {
@@ -1945,6 +2108,9 @@
           "match": [
             "pickle brine",
             "pickle juice"
+          ],
+          "family": [
+            "brine"
           ]
         },
         {
@@ -1952,6 +2118,9 @@
           "match": [
             "olive brine",
             "olive juice"
+          ],
+          "family": [
+            "brine"
           ]
         },
         {

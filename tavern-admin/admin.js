@@ -21,7 +21,7 @@ let lastRead = null;
 let readError = null;
 // Bumped whenever admin.js changes, shown at the foot of the page so it is
 // possible to tell at a glance whether a phone is running the current file.
-const BUILD = '2026-12-20f';
+const BUILD = '2026-12-20g';
 let activeTier = 2;
 let adminCustomItems = []; // [{name, category}]
 let recipeIngIndex = [];
@@ -970,7 +970,7 @@ const adminApp = (() => {
     // aliases, its family tag, its base spirit - needs a shared word, so an
     // index over those words is complete, not a heuristic.
     const sing = w => w.replace(/ies$/, 'y').replace(/(?:es|s)$/, '');
-    const words = t => String(t).toLowerCase().replace(/[^a-z0-9\s]/g, ' ')
+    const words = t => TavernMatch.fold(t).replace(/[^a-z0-9\s]/g, ' ')
                         .split(/\s+/).filter(Boolean).map(sing);
     const byWord = new Map();
     const pool = [];

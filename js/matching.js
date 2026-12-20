@@ -11,6 +11,14 @@
 (function (root) {
   'use strict';
 
+  // One spelling for things people type several ways: accents, curly quotes,
+  // "St." against "St", "infused-gin" against "infused gin". "Passoã" on a
+  // recipe and "passoa" on the bottle list are the same bottle.
+  const deaccentAll = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const unpunctuate = t => t.replace(/[\u2018\u2019]/g, "'").replace(/([a-z])\./gi, '$1')
+                            .replace(/-/g, ' ').replace(/\s+/g, ' ');
+  const fold = t => deaccentAll(unpunctuate(String(t).toLowerCase()));
+
   function createMatcher(opts) {
     const barIngredients = opts.barIngredients || {};
     const easySubs       = opts.easySubs || [];
@@ -18,7 +26,8 @@
     const getBar         = typeof opts.bar === 'function' ? opts.bar : () => opts.bar || new Set();
     const getCustom      = typeof opts.customBar === 'function' ? opts.customBar : () => opts.customBar || [];
     // The lifted code reads these names directly.
-    const myBar = { get size() { return getBar().size; }, has: n => getBar().has(n) };
+    const myBar = { get size() { return getBar().size; },
+                    has: n => getBar().has(n) || impliedByCustom.has(n) };
     const customBar = { [Symbol.iterator]: function* () { yield* getCustom(); },
                         get length() { return getCustom().length; } };
 
@@ -55,14 +64,68 @@
     // Whole-word keyword matcher (allows a trailing plural s/es), compiled once per keyword.
     // Plain substring matching wrongly satisfies "ginger beer" from "gin", "lemonade" from
     // "lemon", "pineapple juice" from "apple juice", etc.
+    //
+    // A second pass ignores spelling differences. A keyword that carries an
+    // accent keeps it: "rosé" folded to "rose" would claim rose petals.
     const kwRegexCache = new Map();
+    const foldCache = new Map();
+    const wholeWord = kw =>
+      new RegExp('(?<![a-z])' + kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:s|es)?(?![a-z])', 'i');
     function keywordMatches(kw, lower) {
       let re = kwRegexCache.get(kw);
       if (!re) {
-        re = new RegExp('(?<![a-z])' + kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:s|es)?(?![a-z])', 'i');
+        const plain = unpunctuate(kw);
+        re = { exact: wholeWord(kw), loose: deaccentAll(plain) === plain ? wholeWord(plain) : null };
         kwRegexCache.set(kw, re);
       }
-      return re.test(lower);
+      if (re.exact.test(lower)) return true;
+      if (!re.loose) return false;
+      let folded = foldCache.get(lower);
+      if (folded === undefined) { folded = fold(lower); foldCache.set(lower, folded); }
+      return re.loose.test(folded);
+    }
+
+    // A hand-added bottle is often one the list already knows under a shorter
+    // name: "St. George Spiced Pear Liquor" is the list's pear liqueur, and
+    // recipes just say "St. George Spiced Pear". So a custom bottle whose name
+    // contains a listed bottle's keyword counts as that bottle too.
+    //
+    // Two-word keywords only, longest wins: one word would make "Maple Bitters"
+    // maple syrup and "Quince Brandy" a cognac. Infusions are left out - basil
+    // gin is neither basil nor plain gin.
+    let impliedByCustom = new Set();
+    let impliedKey = '';
+    const customNames = () => [...customBar].filter(c => c && c.name && c.checked !== false)
+                                            .map(c => String(c.name).toLowerCase());
+    function refreshCustom() {
+      const names = customNames();
+      const key = names.join('|');
+      if (key === impliedKey) return;
+      impliedKey = key;
+      impliedByCustom = new Set();
+      names.forEach(name => {
+        if (/infus|washed|flavou?red/.test(name)) return;
+        let best = null;
+        try {
+          for (const item of allItems())
+            for (const kw of item.match || [])
+              if (kw.trim().includes(' ') && keywordMatches(kw, name) &&
+                  (!best || kw.length > best.kw.length)) best = { kw, item };
+        } catch(e) { barDataProblem(e); }
+        if (best) impliedByCustom.add(best.item.name);
+      });
+    }
+
+    // "organic blueberry syrup" on the shelf is the recipe's blueberry syrup.
+    const customAnswers = (custom, lower) => keywordMatches(
+      custom.name.toLowerCase().replace(/^(organic|homemade|house[- ]made|local|fresh)\s+(?=\S+\s)/, ''), lower);
+
+    // An ingredient down to its bare name: no quantity, no bracketed advice,
+    // no accents, singular. "2 dashes Bitters" and "bitter" are one term.
+    const singular = t => t.replace(/ies$/, 'y').replace(/(?:es|s)$/, '');
+    function bareName(ing) {
+      return singular(fold(stripQuantity(String(ing).toLowerCase().trim()))
+        .replace(/\(.*?\)/g, ' ').replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ').trim());
     }
 
     // Liquor families a recipe can name. A recipe asking for a specific bottle is
@@ -76,13 +139,17 @@
     // bitters" when the shelf holds Angostura, "soda" when it holds Club Soda.
     // Deliberately narrow — only a recipe naming the bare category counts, so
     // owning sweet vermouth never passes for the dry vermouth a recipe asked for.
+    // A tag may be a phrase ("herbal liqueur"), but the whole ingredient has to
+    // be that phrase: equality, never containment.
     function familyCovers(lower) {
-      const bare = stripQuantity(lower).replace(/[^a-z\s]/g, '').trim();
-      if (!bare || bare.indexOf(' ') !== -1) return false;
+      if (/\(/.test(lower)) return false;   // the recipe went on to name a bottle
+      const bare = bareName(lower);
+      if (!bare) return false;
+      refreshCustom();
       try {
         for (const item of allItems()) {
           if (!item.family || !myBar.has(item.name)) continue;
-          if (item.family.includes(bare)) return true;
+          if (item.family.some(tag => bareName(tag) === bare)) return true;
         }
       } catch(e) { barDataProblem(e); }
       return false;
@@ -108,8 +175,12 @@
       return ICE_FORMATS.has(bare);
     }
 
+    // Nobody is short of water either.
+    const WATER = new Set(['water', 'cold water', 'hot water', 'warm water', 'boiling water', 'ice water']);
+
     // Which families the bar currently covers, e.g. Set{'gin','rum'}.
     function ownedBaseSpirits() {
+      refreshCustom();
       const owned = new Set();
       try {
         for (const item of allItems()) {
@@ -154,11 +225,16 @@
       return bare === own;
     }
 
+    // "prickly pear liqueur" contains "pear liqueur" word for word and is a
+    // cactus fruit. not[] on a bottle names the phrases it must stay out of.
+    const notThisItem = (item, lower) => !!item.not && item.not.some(kw => keywordMatches(kw, lower));
+
     function ingredientMatch(ingStr) {
       if (myBar.size === 0 && customBar.length === 0) return { via: 'exact' };
       const lower = ingStr.toLowerCase();
       // Ice never counts against you; the Note button still offers guidance.
-      if (isIceFormat(lower)) return { via: 'exact' };
+      if (isIceFormat(lower) || WATER.has(bareName(lower))) return { via: 'exact' };
+      refreshCustom();
 
       // Owning generic "Gin" matches the word gin inside "Hendrick's Neptunia gin",
       // so a bare family word alone is not proof you have the bottle being asked for.
@@ -168,6 +244,7 @@
         for (const item of allItems()) {
           if (!myBar.has(item.name)) continue;
           if (itemNameAnswers(item, lower)) matchedSpecific = true;
+          if (notThisItem(item, lower)) continue;
           for (const kw of item.match) {
             if (!keywordMatches(kw, lower)) continue;
             if (BASE_SPIRITS.includes(kw)) familyWord = kw === 'whisky' ? 'whiskey' : kw;
@@ -177,7 +254,7 @@
       } catch(e) { barDataProblem(e); return { via: null }; }
       for (const custom of customBar) {
         if (custom.checked === false) continue;
-        if (keywordMatches(custom.name.toLowerCase(), lower)) matchedSpecific = true;
+        if (customAnswers(custom, lower)) matchedSpecific = true;
       }
       if (matchedSpecific) return { via: 'exact' };
       // "bitters" when you own Angostura: you can pour it, no guidance needed.
@@ -227,16 +304,17 @@
     function ingredientInBar(ingStr) {
       if (myBar.size === 0 && customBar.length === 0) return true;
       const lower = ingStr.toLowerCase();
+      refreshCustom();
       try {
         for (const item of allItems()) {
           if (!myBar.has(item.name)) continue;
           if (itemNameAnswers(item, lower)) return true;
-          if (item.match.some(kw => keywordMatches(kw, lower))) return true;
+          if (!notThisItem(item, lower) && item.match.some(kw => keywordMatches(kw, lower))) return true;
         }
       } catch(e) { barDataProblem(e); return false; }
       for (const custom of customBar) {
         if (custom.checked === false) continue;
-        if (keywordMatches(custom.name.toLowerCase(), lower)) return true;
+        if (customAnswers(custom, lower)) return true;
       }
       return false;
     }
@@ -285,9 +363,9 @@
              namesSpecificBottle, itemNameAnswers, ingredientMatch,
              ingredientAvailable, ingredientInBar, drinkMakeability,
              isEasilySubstitutable, menuEligibility,
-             parseIngredients, stripQuantity,
+             parseIngredients, stripQuantity, bareName,
              BASE_SPIRITS, NOT_A_BASE_SPIRIT };
   }
 
-  root.TavernMatch = { createMatcher };
+  root.TavernMatch = { createMatcher, fold };
 })(typeof window !== 'undefined' ? window : globalThis);

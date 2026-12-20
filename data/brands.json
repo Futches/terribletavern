@@ -1,5 +1,5 @@
 {
-  "_comment": "Brand -> the substitutions.json key whose advice applies. A recipe names a bottle ('Laphroaig 10yr'); the advice is filed under its category ('scotch'). Only used to find a substitution note - this file never affects whether a drink counts as makeable. Add a brand here and it inherits its category's note.",
+  "_comment": "Brand -> the substitutions.json key whose advice applies. A recipe names a bottle ('Laphroaig 10yr'); the advice is filed under its category ('scotch'). Used to find a substitution note, and to count a named bottle as covered when the bar holds that spirit (shown as 'Use what you have'). Add a brand here and it inherits both.",
 
   "laphroaig": "scotch",
   "lagavulin": "scotch",
@@ -23,6 +23,10 @@
   "black grouse": "scotch",
   "aberlour": "scotch",
   "cragganmore": "scotch",
+  "johnny walker": "scotch",
+  "glendronach": "scotch",
+  "glen grant": "scotch",
+  "naked malt": "scotch",
   "compass box": "scotch",
 
   "buffalo trace": "bourbon",
@@ -49,6 +53,8 @@
   "larceny": "bourbon",
   "ridgeline": "bourbon",
   "old grand-dad": "bourbon",
+  "rabbit hole": "bourbon",
+  "bulleit": "bourbon",
 
   "rittenhouse": "rye",
   "templeton": "rye",
@@ -69,6 +75,8 @@
   "roku": "gin",
   "nolet's": "gin",
   "death's door": "gin",
+  "hendrick's": "gin",
+  "tanquerey": "gin",
 
   "ketel one": "vodka",
   "grey goose": "vodka",
@@ -81,6 +89,7 @@
   "stoli": "vodka",
   "smirnoff": "vodka",
   "reyka": "vodka",
+  "ciroc": "vodka",
 
   "hennessy": "cognac",
   "courvoisier": "cognac",
@@ -94,6 +103,7 @@
   "montelobos": "mezcal",
   "banhez": "mezcal",
   "rayu": "mezcal",
+  "lost explorer": "mezcal",
 
   "espolon": "tequila",
   "espolòn": "tequila",
@@ -114,6 +124,11 @@
   "don julio": "tequila",
   "rooster rojo": "tequila",
   "siete leguas": "tequila",
+  "corralejo": "tequila",
+  "codigo": "tequila",
+  "cuervo": "tequila",
+  "lunazul": "tequila",
+  "komos": "tequila",
 
   "appleton": "rum",
   "plantation": "rum",
@@ -131,5 +146,6 @@
   "doorly's": "rum",
   "el dorado": "rum",
   "zacapa": "rum",
+  "zaccappa": "rum",
   "banks": "rum"
 }
