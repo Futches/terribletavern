@@ -879,6 +879,13 @@
           ]
         },
         {
+          "name": "Ice Chocolate",
+          "match": [
+            "ice chocolate",
+            "iced chocolate"
+          ]
+        },
+        {
           "name": "Apricot Liqueur",
           "match": [
             "apricot liqueur",
