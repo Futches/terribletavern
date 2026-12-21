@@ -88,15 +88,22 @@ A cocktail finder for a home bar. Static site, no build step, no framework.
   sync, so a new CSS rule may be missing while the markup that needs it is
   live. Prefer reusing an existing class. Hard-reload when testing, and expect
   the owner to need the same.
-- **Safari drops every `break-inside` once a `column-count` is in play.** When
-  printing it ignores the columns AND the keep-together rules, so the last
-  drink on page 1 left its ingredients on page 2 even though `.print-drink`
-  said `break-inside: avoid`. Columns are now only for browsers that are not
-  Safari (`@supports not (font: -apple-system-body)`). Sections may flow across
-  pages; `.print-drink` and `.print-lead` (heading plus first drink) stay whole.
-  Test print in Safari's engine, not only Chrome: a small Swift program with a
-  `WKWebView` and `printOperation(with:)` saves a real PDF, and PDFKit can check
-  that each name and its ingredients share a page.
+- **Never trust Safari with page breaks.** It drops every `break-inside` when a
+  `column-count` is in play, and even without one it plans breaks for a page at
+  100% and then cuts the paper at whatever scale is in force: at 98% drinks
+  split again. CSS cannot fix that; two builds tried. So in Safari's engine
+  (`CSS.supports('font', '-apple-system-body')`, which includes every iPhone
+  browser) "PDF This Menu" builds a real PDF in `js/menu-pdf.js`, which lays out
+  its own pages and only places whole drinks. Other browsers still print the
+  page with the `@media print` rules, in two columns. A change to the look of
+  the menu has to be made in both.
+- **Test print at a scale other than 100%, in Safari's engine.** A small Swift
+  program with a `WKWebView` can press the button and keep the PDF, and PDFKit
+  can check that each name and its ingredients share a page.
+- **A note about one bottle goes in `category-notes.json` with `standin`.** It
+  shows only when that bottle is missing, and `blends` can offer two owned
+  bottles mixed. "Averna" got filler because the advice was filed under "amaro
+  averna" and the recipe said only "Averna".
 - **A real bottle with no checkbox lands under "To make".** Add it to
   `bar-ingredients.json`, unticked. Seven drinks whose bottle nobody could
   identify were deleted at the owner's request (2026-12-20); do not restore them.

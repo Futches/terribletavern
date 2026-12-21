@@ -1166,14 +1166,20 @@ const finder = (() => {
   // how to choose, and opens with one that is actually on this shelf.
   // named = the recipe asked for a particular bottle of that kind, we are short
   // of it, and no written note covers it.
-  function categoryNoteFor(ing, drink, named) {
+  // missing = this ingredient is not covered by the bar, whatever else is known.
+  function categoryNoteFor(ing, drink, named, missing) {
     const bare = M.bareName(ing);
     const entries = Object.entries(categoryNotes).filter(([k]) => k[0] !== '_').map(([, v]) => v);
-    let note = entries.find(n => (!n.measured || /^\s*[\d.]+\s*oz/i.test(ing)) &&
+    let note = entries.find(n => (!n.standin || missing) && (!n.measured || /^\s*[\d.]+\s*oz/i.test(ing)) &&
                                  n.terms.some(t => M.bareName(t) === bare));
     if (!note && named) {
+      // "Braulio" never says the word amaro; the bottle's own family tag does.
+      const lower = ing.toLowerCase();
+      const kin = new Set(Object.values(barIngredients).flatMap(t => Object.values(t.categories || {})).flat()
+        .filter(i => i.family && (i.match || []).some(kw => keywordMatches(kw, lower)))
+        .flatMap(i => i.family));
       note = entries.find(n => n.family &&
-        n.family.split('|').some(w => keywordMatches(w, ing.toLowerCase())));
+        n.family.split('|').some(w => kin.has(w) || keywordMatches(w, lower)));
     }
     if (!note) return null;
 
@@ -1189,12 +1195,25 @@ const finder = (() => {
       return asked ? 0 : name === lead ? 1 : 2;
     };
     const pours = (note.pour || []).slice().sort((a, b) => rank(a) - rank(b));
-    return { about: note.about, swap: note.swap, named: !!(named && !note.terms.some(t => M.bareName(t) === bare)),
+    const blend = (note.blends || []).find(b => b.of.every(onShelf));
+    return { about: note.about, swap: note.swap, blend, ounces: parseFloat((ing.match(/^\s*([\d.]+)\s*oz/i) || [])[1]),
+             named: !!note.standin || !!(named && !note.terms.some(t => M.bareName(t) === bare)),
              have: pours.filter(p => onShelf(p[0])), pours };
   }
 
   const escText = t => String(t).replace(/[&<>"]/g, c =>
     ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+
+  function blendHtml({ blend, ounces }) {
+    const [a, b] = blend.say || blend.of;
+    const [p, q] = blend.parts;
+    // Only when it comes out at something a jigger can pour.
+    const pours = [ounces * p / (p + q), ounces * q / (p + q)];
+    const amounts = pours.every(x => x > 0 && Number.isInteger(x * 4))
+      ? `<strong>Closer still, mix ${pours[0]} oz ${escText(a)} with ${pours[1]} oz ${escText(b)}.</strong>`
+      : `<strong>Closer still, mix ${p} parts ${escText(a)} with ${q} part${q > 1 ? 's' : ''} ${escText(b)}.</strong>`;
+    return `<p style="margin-bottom:16px;">${amounts} ${escText(blend.why)}</p>`;
+  }
 
   function categoryNoteHtml(note) {
     const list = ps => ps.map(([, label, brings]) => `${escText(label)} (${escText(brings)})`).join('; ');
@@ -1203,7 +1222,8 @@ const finder = (() => {
       const [[, label, brings], ...rest] = note.have;
       const whose = tavernMode ? 'the' : 'your';
       html += `<p class="sub-standin"><strong>${note.named ? 'The nearest thing to hand is' : 'Start with'} ${whose} ${escText(label)}</strong> - ${escText(brings)}.</p>`;
-      if (rest.length) html += `<p style="margin-bottom:16px;">${tavernMode ? 'Also behind the bar' : 'You also have'}: ${list(rest.slice(0, 3))}.</p>`;
+      if (note.blend) html += blendHtml(note);
+      else if (rest.length) html += `<p style="margin-bottom:16px;">${tavernMode ? 'Also behind the bar' : 'You also have'}: ${list(rest.slice(0, 3))}.</p>`;
     } else if (note.pours.length) {
       html += `<p style="margin-bottom:16px;"><strong>Good choices:</strong> ${list(note.pours.slice(0, 3))}.</p>`;
     }
@@ -1255,7 +1275,7 @@ const finder = (() => {
       // by what kind of ingredient it is. Anything already on the shelf only
       // gets a button when a real note exists - no filler on rows you can pour.
       const written = lookupSub(ing);
-      const category = categoryNoteFor(ing, drink, barIsSetUp && !have && !written);
+      const category = categoryNoteFor(ing, drink, barIsSetUp && !have && !written, !have || !barIsSetUp);
       const sub = (category && category.swap) || written ||
                   ((barIsSetUp && !have) ? genericSub(ing) : null);
       const li = document.createElement('li');
@@ -1739,7 +1759,51 @@ const finder = (() => {
     showStep('step-result');
   }
 
-  function printMenu() {
+  // Safari cannot be trusted with page breaks (see js/menu-pdf.js), so there
+  // the button hands over a finished PDF instead of printing the page.
+  async function menuPdf(headLine, footDate) {
+    // A phone or iPad gets the share sheet, which has Print and Save to Files.
+    // A Mac gets the PDF in a new tab, which has to be opened during the tap
+    // itself or Safari blocks it as a pop-up.
+    const touch = navigator.maxTouchPoints > 0;
+    const tab = touch ? null : window.open('', '_blank');
+    try {
+      const blob = await TavernPDF.build({
+        subtitle: headLine,
+        date: footDate,
+        logo: '/images/tt-black-logo.png',
+        groups: lastMenu.map(g => ({
+          category: g.category,
+          drinks: g.drinks.map(d => ({
+            name: d.name,
+            ingredients: parseIngredients(d.ingredients).map(stripQuantity).join(' / ')
+          }))
+        }))
+      });
+      const url = URL.createObjectURL(blob);
+      setTimeout(() => URL.revokeObjectURL(url), 10 * 60 * 1000);
+      if (tab) { tab.location.href = url; return true; }
+
+      const file = new File([blob], 'Terrible Tavern Menu.pdf', { type: 'application/pdf' });
+      if (touch && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file] }); return true; }
+        catch(e) { if (e.name === 'AbortError') return true; }   // he closed the sheet
+      }
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = file.name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      return true;
+    } catch(e) {
+      console.error('Could not make the menu PDF', e);
+      if (tab) tab.close();
+      return false;
+    }
+  }
+
+  async function printMenu() {
     if (!lastMenu.length) return;
     const root = document.getElementById('print-menu-root');
     const now = new Date();
@@ -1749,6 +1813,9 @@ const finder = (() => {
     // In the footer, always the date, as MM/DD/YYYY.
     const footDate = now.toLocaleDateString('en-US',
       { month: '2-digit', day: '2-digit', year: 'numeric' });
+
+    // Only Safari's engine knows -apple-system-body; every iPhone browser is one.
+    if (CSS.supports('font', '-apple-system-body') && await menuPdf(headLine, footDate)) return;
 
     const categoriesHtml = lastMenu.map(group => {
       const drinksHtml = group.drinks.map(drink => {
@@ -2270,7 +2337,7 @@ const finder = (() => {
   // Bumped with every change to this file, shown at the foot of Help. The
   // site is served with cache-control: max-age=600 and no revalidation, so a
   // phone can run an old copy for a while - this says which one it has.
-  const BUILD = '2026-12-20i';
+  const BUILD = '2026-12-20j';
 
   function openHelp() {
     const b = document.getElementById('finder-build');

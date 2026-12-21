@@ -1,5 +1,82 @@
 {
-  "_comment": "Guidance for ingredients a recipe names only as a category - 'amaro', 'bitters', 'rum'. terms: the whole ingredient must be one of these. pour: [bottle name as ticked in Bar Admin, what to call it, what it brings], best first; the note opens with the first one actually in the bar. lead: a better first choice for one drink category. about: how to choose. swap: what to do with none of them. family: also use this for a named bottle of that kind we are short of and have no note for. measured: only when the recipe gives ounces. Wording only - this file never affects whether a drink counts as makeable.",
+  "_comment": "Guidance for ingredients a recipe names only as a category - 'amaro', 'bitters', 'rum'. terms: the whole ingredient must be one of these. pour: [bottle name as ticked in Bar Admin, what to call it, what it brings], best first; the note opens with the first one actually in the bar. lead: a better first choice for one drink category. about: how to choose. swap: what to do with none of them. family: also use this for a named bottle of that kind we are short of and have no note for. measured: only when the recipe gives ounces. Wording only - this file never affects whether a drink counts as makeable. standin: this entry is about one bottle, shown only when that bottle is not in the bar. blends: two bottles that together come closer than either alone, shown when the bar has both; parts are the ratio.",
+  "averna": {
+    "terms": [
+      "averna",
+      "amaro averna",
+      "averna amaro",
+      "averno amaro",
+      "averno"
+    ],
+    "standin": true,
+    "about": "Averna is dark, thick and sweet, with caramel, bitter orange and a little licorice. Whatever takes its place should be dark and sweet too.",
+    "pour": [
+      [
+        "Amaro Ciociaro",
+        "Amaro Ciociaro",
+        "dark, with bitter orange and cola, and much the same weight"
+      ],
+      [
+        "Ramazzotti",
+        "Ramazzotti",
+        "dark and sweet, with root beer and orange peel"
+      ],
+      [
+        "St. Agrestis Amaro",
+        "St. Agrestis Amaro",
+        "dark, with baking spice"
+      ],
+      [
+        "Amaro Meletti",
+        "Amaro Meletti",
+        "caramel and saffron, a little lighter"
+      ],
+      [
+        "Amaro Montenegro",
+        "Amaro Montenegro",
+        "lighter and more floral, so expect a brighter drink"
+      ],
+      [
+        "Amaro Nonino",
+        "Amaro Nonino",
+        "lighter and honeyed"
+      ],
+      [
+        "Cardamaro",
+        "Cardamaro",
+        "milder and wine-based"
+      ]
+    ],
+    "blends": [
+      {
+        "of": [
+          "Amaro Ciociaro",
+          "Amaro Montenegro"
+        ],
+        "parts": [
+          2,
+          1
+        ],
+        "why": "The Ciociaro brings the dark cola and bitter orange, and the Montenegro rounds it off and sweetens it."
+      },
+      {
+        "of": [
+          "Amaro Montenegro",
+          "Kahlúa / Coffee Liqueur"
+        ],
+        "say": [
+          "Amaro Montenegro",
+          "coffee liqueur"
+        ],
+        "parts": [
+          2,
+          1
+        ],
+        "why": "The coffee liqueur gives the Montenegro the dark color and caramel it lacks."
+      }
+    ],
+    "swap": "Sweet vermouth with a dash of Angostura and a barspoon of demerara syrup. Lighter in body, but still bittersweet."
+  },
   "amaro": {
     "terms": [
       "amaro",
