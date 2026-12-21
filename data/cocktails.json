@@ -1357,26 +1357,6 @@
     "attribution": ""
   },
   {
-    "name": "Kentucky Resolution",
-    "category": "Whiskey / Bourbon / Rye",
-    "spirits": "Jefferson's Bourbon",
-    "ingredients": "2 oz Jefferson's bourbon, 0.75 oz lemon, 3-4 thyme leaves, 0.5 oz Aviary",
-    "method": "Shake and strain over ice",
-    "glass": "Rocks glass",
-    "notes": "",
-    "season": "Spring",
-    "sequence": "First Round",
-    "moods": [
-      "Refreshing",
-      "Crowd Pleaser",
-      "Day Drinking",
-      "Tailgating"
-    ],
-    "primary_mood": "Refreshing",
-    "mood_score": 3,
-    "attribution": "W+C Fields seasonal"
-  },
-  {
     "name": "Knock on Wood",
     "category": "Whiskey / Bourbon / Rye",
     "spirits": "Scotch",
@@ -2098,28 +2078,6 @@
     "primary_mood": "Contemplative",
     "mood_score": 3,
     "attribution": ""
-  },
-  {
-    "name": "Potent Potables",
-    "category": "Whiskey / Bourbon / Rye",
-    "spirits": "Japanese Whiskey",
-    "ingredients": "2 oz Japanese whiskey, 0.5 oz foro, cinnamon, 0.75 oz yuzu, 3-4 smoked pineapple",
-    "method": "Stir or shake with ice, strain over large ice",
-    "glass": "Rocks glass",
-    "notes": "",
-    "season": "Winter",
-    "sequence": "Nightcap",
-    "moods": [
-      "Campfire",
-      "Nightcap",
-      "Cozy",
-      "Adventurous",
-      "Contemplative",
-      "Venting"
-    ],
-    "primary_mood": "Campfire",
-    "mood_score": 3,
-    "attribution": "Dranks"
   },
   {
     "name": "Red Hook",
@@ -3827,25 +3785,6 @@
     "primary_mood": "Adventurous",
     "mood_score": 4,
     "attribution": ""
-  },
-  {
-    "name": "Calle Elote",
-    "category": "Tequila / Mezcal",
-    "spirits": "Mezcal",
-    "ingredients": "2 oz Mezcal, 0.5 oz corn liquor, 0.5 oz Ancho Reyes, 0.5 oz orange, 0.75 oz lime, 0.5 oz agave, 3-4 cilantro leaves",
-    "method": "Shake with ice, strain over ice",
-    "glass": "Rocks glass",
-    "notes": "",
-    "season": "Summer",
-    "sequence": "First Round",
-    "moods": [
-      "Refreshing",
-      "Adventurous",
-      "Day Drinking"
-    ],
-    "primary_mood": "Adventurous",
-    "mood_score": 4,
-    "attribution": "Dranks"
   },
   {
     "name": "Carlos No. 5",
@@ -6067,26 +6006,6 @@
       "Adventurous"
     ],
     "primary_mood": "Cozy",
-    "mood_score": 3,
-    "attribution": ""
-  },
-  {
-    "name": "T&T",
-    "category": "Tequila / Mezcal",
-    "spirits": "Tequila",
-    "ingredients": "2 oz El Tequileno Blanco Tequila, 0.75 oz Pink Grapefruit, top with Tonic, 0.5 oz Magic Fire",
-    "method": "Build over ice, top with tonic",
-    "glass": "Highball glass",
-    "notes": "",
-    "season": "Summer",
-    "sequence": "First Round",
-    "moods": [
-      "Refreshing",
-      "Porch Sipper",
-      "Adventurous",
-      "Day Drinking"
-    ],
-    "primary_mood": "Refreshing",
     "mood_score": 3,
     "attribution": ""
   },
@@ -11849,25 +11768,6 @@
     "attribution": ""
   },
   {
-    "name": "Havana Nights",
-    "category": "Rum",
-    "spirits": "Tattersall Aquavit, Crème de Fleur",
-    "ingredients": "1.5 oz Tattersall Aquavit, 0.5 oz crème de fleur, 1 oz fresh pineapple juice, 0.75 oz fresh lime juice, 0.25 oz agave nectar, 2 dashes Angostura bitters",
-    "method": "Shake, strain",
-    "glass": "Coupe",
-    "notes": "Aquavit (Scandinavian caraway spirit) in a tropical context is unexpected and delicious. Crème de fleur (violet-rose liqueur) adds floral notes. Pineapple + caraway is a surprising but harmonious pairing.",
-    "season": "Summer",
-    "sequence": "First Round",
-    "moods": [
-      "Refreshing",
-      "Adventurous",
-      "Day Drinking"
-    ],
-    "primary_mood": "Adventurous",
-    "mood_score": 3,
-    "attribution": ""
-  },
-  {
     "name": "Hemingway Daiquiri",
     "category": "Rum",
     "spirits": "Rum",
@@ -14024,25 +13924,6 @@
     "attribution": ""
   },
   {
-    "name": "Caffè Corretto",
-    "category": "Amaro / Bitter-Forward",
-    "spirits": "St. Elder Espresso Liqueur, Amaro Averna",
-    "ingredients": "1 oz St. Elder espresso liqueur, 0.75 oz Amaro Averna, 0.5 oz Giffard Vanille de Madagascar, 0.5 oz St. Johnsbury Great Pumpkin, 1 oz Metcalfe maple cream",
-    "method": "Shake gently, strain",
-    "glass": "Coupe or Martini glass",
-    "notes": "Italian espresso corrected with liqueur, elevated to dessert cocktail. Pumpkin + maple + vanilla + coffee — autumnal indulgence. Serve slightly chilled.",
-    "season": "All-Season",
-    "sequence": "Any Time",
-    "moods": [
-      "Nightcap",
-      "Dessert",
-      "Venting"
-    ],
-    "primary_mood": "Dessert",
-    "mood_score": 4,
-    "attribution": ""
-  },
-  {
     "name": "Caldera Complex",
     "category": "Amaro / Bitter-Forward",
     "spirits": "2015 Rhum JM Select, Cynar, Manzanilla Sherry, Absinthe",
@@ -14516,24 +14397,6 @@
     ],
     "primary_mood": "Adventurous",
     "mood_score": 3,
-    "attribution": ""
-  },
-  {
-    "name": "Royal Pêche",
-    "category": "Brandy / Cognac",
-    "spirits": "Brandy",
-    "ingredients": "2 oz Blackberry Infused Patron Silver, 0.5 oz Pêche de Vie, 0.75 oz Lemon, 1 oz Egg White",
-    "method": "Dry shake, then shake with ice, double strain",
-    "glass": "Coupe",
-    "notes": "",
-    "season": "Spring",
-    "sequence": "First Round",
-    "moods": [
-      "Date Night",
-      "Adventurous"
-    ],
-    "primary_mood": "Adventurous",
-    "mood_score": 4,
     "attribution": ""
   },
   {

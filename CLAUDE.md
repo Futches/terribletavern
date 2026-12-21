@@ -17,7 +17,7 @@ A cocktail finder for a home bar. Static site, no build step, no framework.
   pastes in once and which lives in his browser only.
 - Never ship a write-capable token to visitors. Anything needing guest writes
   needs real infrastructure (Supabase + a serverless function) first.
-- `data/cocktails.json` is the book: ~745 drinks. `data/tavern-tonight.json` is
+- `data/cocktails.json` is the book: ~737 drinks. `data/tavern-tonight.json` is
   the published inventory guests see via the QR code.
 
 ## Two bars, kept separate
@@ -98,8 +98,8 @@ A cocktail finder for a home bar. Static site, no build step, no framework.
   `WKWebView` and `printOperation(with:)` saves a real PDF, and PDFKit can check
   that each name and its ingredients share a page.
 - **A real bottle with no checkbox lands under "To make".** Add it to
-  `bar-ingredients.json`, unticked. Not added because nobody could confirm them:
-  Aviary, foro, Pêche de Vie, crème de fleur, Magic Fire, corn liquor.
+  `bar-ingredients.json`, unticked. Seven drinks whose bottle nobody could
+  identify were deleted at the owner's request (2026-12-20); do not restore them.
 - **A printed footer must not be `position: fixed`.** Fixed prints over the
   last lines of every page it shares with the menu. It is in the flow, and
   `.print-columns` carries a `min-height` so a one-page menu still pushes it
