@@ -286,6 +286,10 @@
             "st germaine",
             "st-germain",
             "st germain liqueur"
+          ],
+          "not": [
+            "pamplemousse",
+            "pampelmousse"
           ]
         },
         {

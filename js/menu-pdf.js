@@ -1,10 +1,10 @@
-// The printed menu as a real PDF, for Safari on the Mac, iPhone and iPad.
+// The printed menu, made as a finished PDF rather than by printing the page.
 //
 // Safari cannot be trusted to break a printed web page: it decides where the
 // breaks go for a page at 100% and then cuts the paper at whatever scale is in
-// force, so at 98% the last drink on page 1 leaves its ingredients on page 2.
-// Here the pages are laid out by this file, and a drink is only ever placed
-// whole. Printing the finished PDF at any scale shrinks whole pages.
+// force, so at 98% the last drink on page 1 left its ingredients on page 2.
+// Here the pages are laid out by this file. Printing the finished PDF at any
+// scale shrinks whole pages.
 //
 // Each page is drawn at 300 dpi (that keeps Copperplate, which a website is
 // not able to embed in a PDF) with the same words underneath as invisible
@@ -13,19 +13,28 @@ const TavernPDF = (() => {
   // Letter paper. One unit is 0.8pt, which is the size Safari printed at.
   const W = 765, H = 990, PT = 0.8, DPI = 300;
   const LEFT = 77, RIGHT = 688, MID = (LEFT + RIGHT) / 2, WIDE = RIGHT - LEFT;
-  const TOP = 58, BOTTOM = 938;          // where drinks may go on a page
+  const FIRST = 169, TOP = 58;           // where drinks start: page 1, later pages
+  const BOTTOM = 908;                    // and where they must stop
   const FOOT = 918;                      // the footer's rule, on the last page
+  // The owner's rule: these come after every other section.
+  const LAST = ['Spritz / Sparkling', 'Amaro / Bitter-Forward', 'Brandy / Cognac'];
   const BODY = "'Copperplate','Copperplate Gothic Light','Baskerville',serif";
 
+  const style = (weight, size, space, family) =>
+    ({ weight, size, space, family, font: `${weight} ${size}px ${family}` });
   const STYLE = {
-    title: { font: "700 48px 'Cinzel',serif", size: 48, space: 9.6 },
-    sub:   { font: `400 13.6px ${BODY}`, size: 13.6, space: 1.36 },
-    head:  { font: `700 14.4px ${BODY}`, size: 14.4, space: 4.32 },
-    name:  { font: `700 15.2px ${BODY}`, size: 15.2, space: 1.82 },
-    ing:   { font: `400 12.5px ${BODY}`, size: 12.5, space: 0.75 },
-    foot:  { font: `400 11.2px ${BODY}`, size: 11.2, space: 0.9 }
+    title: style(700, 48, 9.6, "'Cinzel',serif"),
+    sub:   style(400, 13.6, 1.36, BODY),
+    head:  style(700, 14.4, 4.32, BODY),
+    name:  style(700, 15.2, 1.82, BODY),
+    ing:   style(400, 12.5, 0.75, BODY),
+    foot:  style(400, 11.2, 0.9, BODY)
   };
-  const ING_LINE = 19;
+  const scaled = (st, k) => style(st.weight, st.size * k, st.space * k, st.family);
+  // Heights at full size: the heading box and the space under it, a line of a
+  // drink's name, the space below the name, a line of ingredients, and the
+  // space between drinks and between sections.
+  const BOX = 48, NAME = 20, UNDER = 5, LINE = 19, DRINK_GAP = 17, SECTION_GAP = 26;
 
   // Letter by letter, because canvas letterSpacing is missing in older Safari.
   function width(ctx, text, st) {
@@ -47,38 +56,75 @@ const TavernPDF = (() => {
     return lines;
   }
 
-  // Decide what goes on which page. A block is a drink, or a heading with its
-  // first drink, and is never divided.
-  function layout(ctx, menu) {
-    const blocks = [];
-    menu.groups.forEach(g => g.drinks.forEach((d, i) => {
-      const lines = wrap(ctx, d.ingredients, STYLE.ing, WIDE);
-      const names = wrap(ctx, d.name, STYLE.name, WIDE);
-      const heading = i === 0 ? g.category : null;
-      blocks.push({ heading, names, lines,
-        height: (heading ? 48 : 0) + names.length * 20 + 5 + lines.length * ING_LINE });
-    }));
-
-    const pages = [[]];
-    let y = 169;                          // under the title on page 1
-    const gap = b => (b.heading ? 26 : 17);
-    blocks.forEach(b => {
-      const page = pages[pages.length - 1];
-      let at = page.length ? y + gap(b) : y;
-      if (page.length && at + b.height > BOTTOM) {
-        pages.push([]);
-        at = TOP;
-      }
-      pages[pages.length - 1].push({ block: b, y: at });
-      y = at + b.height;
+  // Every section, measured with its type at k times full size. A block is a
+  // drink, or the heading with its first drink, and is never divided.
+  function measure(ctx, groups, k) {
+    const name = scaled(STYLE.name, k), ing = scaled(STYLE.ing, k);
+    return groups.filter(g => g.drinks.length).map(g => {
+      const blocks = g.drinks.map((d, i) => {
+        const names = wrap(ctx, d.name, name, WIDE);
+        const lines = wrap(ctx, d.ingredients, ing, WIDE);
+        return { heading: i === 0 ? g.category : null, names, lines, k,
+          height: k * ((i === 0 ? BOX : 0) + names.length * NAME + UNDER + lines.length * LINE) };
+      });
+      const height = blocks.reduce((sum, b) => sum + b.height, k * DRINK_GAP * (blocks.length - 1));
+      return { category: g.category, blocks, height, k };
     });
-    // The footer needs room on the last page, and never gets a page to itself.
-    const last = pages[pages.length - 1];
-    if (y > FOOT - 10 && last.length > 1) {
-      const moved = last.pop();
-      pages.push([{ block: moved.block, y: TOP }]);
+  }
+
+  // Put the sections on pages in this order. divided counts the places where a
+  // section had to run on to another page.
+  function place(sections) {
+    const pages = [[]];
+    let y = FIRST, divided = 0;
+    const turn = () => { pages.push([]); y = TOP; };
+    sections.forEach(s => {
+      let page = pages[pages.length - 1];
+      let at = page.length ? y + SECTION_GAP * s.k : y;
+      if (at + s.height > BOTTOM && page.length && TOP + s.height <= BOTTOM) { turn(); at = y; }
+      if (at + s.height > BOTTOM) divided++;
+      s.blocks.forEach((b, i) => {
+        if (i) at = y + DRINK_GAP * s.k;
+        // Still too low? Only a section longer than a page gets here.
+        if (at + b.height > BOTTOM && pages[pages.length - 1].length) { turn(); at = y; if (i) divided++; }
+        pages[pages.length - 1].push({ block: b, y: at });
+        y = at + b.height;
+      });
+    });
+    return { pages, divided };
+  }
+
+  function* orders(list) {                // the order given comes first
+    if (list.length < 2) { yield list; return; }
+    for (let i = 0; i < list.length; i++)
+      for (const rest of orders(list.filter((x, j) => j !== i))) yield [list[i], ...rest];
+  }
+
+  // Try every order that keeps LAST after the rest. The best divides nothing
+  // and uses the fewest pages; on a tie, the usual order of sections wins.
+  function arrange(sections) {
+    const front = sections.filter(s => !LAST.includes(s.category));
+    const back = sections.filter(s => LAST.includes(s.category));
+    let best = null;
+    for (const f of orders(front)) for (const b of orders(back)) {
+      const p = place(f.concat(b));
+      if (!best || p.divided < best.divided ||
+          (p.divided === best.divided && p.pages.length < best.pages.length)) best = p;
     }
-    return pages;
+    return best;
+  }
+
+  // A section a little too long for its page gets slightly smaller type before
+  // it is ever divided. One too long even for that runs on, between drinks, at
+  // the largest size that divides the fewest.
+  function layout(ctx, menu) {
+    let best = null;
+    for (const k of [1, 0.95, 0.9, 0.85, 0.8]) {
+      const plan = arrange(measure(ctx, menu.groups, k));
+      if (!plan.divided) return plan.pages;
+      if (!best || plan.divided < best.divided) best = plan;
+    }
+    return best.pages;
   }
 
   function loadLogo(src) {
@@ -112,8 +158,7 @@ const TavernPDF = (() => {
       const room = WIDE - 80;
       const full = width(ctx, 'Terrible Tavern', STYLE.title);
       const k = Math.min(1, room / full);
-      put('Terrible Tavern', { font: `700 ${48 * k}px 'Cinzel',serif`, size: 48 * k,
-                               space: STYLE.title.space * k }, LEFT, 97);
+      put('Terrible Tavern', scaled(STYLE.title, k), LEFT, 97);
       put(wrap(ctx, menu.subtitle, STYLE.sub, room)[0] || '', STYLE.sub, LEFT, 128);
       if (logo) {
         const s = Math.min(68 / logo.width, 68 / logo.height);
@@ -124,15 +169,16 @@ const TavernPDF = (() => {
     }
 
     items.forEach(({ block, y }) => {
+      const k = block.k;
       if (block.heading) {
         ctx.lineWidth = 1.5;
-        ctx.strokeRect(LEFT + 0.75, y + 0.75, WIDE - 1.5, 30.5);
-        put(block.heading, STYLE.head, MID, y + 21, 'center');
-        y += 48;
+        ctx.strokeRect(LEFT + 0.75, y + 0.75, WIDE - 1.5, 30.5 * k);
+        put(block.heading, scaled(STYLE.head, k), MID, y + 21 * k, 'center');
+        y += BOX * k;
       }
-      block.names.forEach(t => { put(t, STYLE.name, MID, y + 14, 'center'); y += 20; });
-      y += 5;
-      block.lines.forEach(t => { put(t, STYLE.ing, MID, y + 13, 'center'); y += ING_LINE; });
+      block.names.forEach(t => { put(t, scaled(STYLE.name, k), MID, y + 14 * k, 'center'); y += NAME * k; });
+      y += UNDER * k;
+      block.lines.forEach(t => { put(t, scaled(STYLE.ing, k), MID, y + 13 * k, 'center'); y += LINE * k; });
     });
 
     if (last) {

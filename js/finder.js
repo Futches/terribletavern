@@ -1204,15 +1204,19 @@ const finder = (() => {
   const escText = t => String(t).replace(/[&<>"]/g, c =>
     ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
 
-  function blendHtml({ blend, ounces }) {
-    const [a, b] = blend.say || blend.of;
-    const [p, q] = blend.parts;
-    // Only when it comes out at something a jigger can pour.
-    const pours = [ounces * p / (p + q), ounces * q / (p + q)];
-    const amounts = pours.every(x => x > 0 && Number.isInteger(x * 4))
-      ? `<strong>Closer still, mix ${pours[0]} oz ${escText(a)} with ${pours[1]} oz ${escText(b)}.</strong>`
-      : `<strong>Closer still, mix ${p} parts ${escText(a)} with ${q} part${q > 1 ? 's' : ''} ${escText(b)}.</strong>`;
-    return `<p style="margin-bottom:16px;">${amounts} ${escText(blend.why)}</p>`;
+  function blendHtml({ blend, ounces, have }) {
+    const [a, b] = (blend.say || blend.of).map(escText);
+    let how = blend.text && escText(blend.text);
+    if (!how) {
+      const [p, q] = blend.parts;
+      const pours = [ounces * p / (p + q), ounces * q / (p + q)];
+      // Ounces only when they come out at something a jigger can pour.
+      if (pours.every(x => x > 0 && Number.isInteger(x * 4))) how = `mix ${pours[0]} oz ${a} with ${pours[1]} oz ${b}`;
+      else if (p === q) how = `mix equal parts ${a} and ${b}`;
+      else how = `mix ${p} parts ${a} with ${q} part${q > 1 ? 's' : ''} ${b}`;
+    }
+    const lead = have.length ? 'Closer still' : tavernMode ? 'From the bar' : 'From your bar';
+    return `<p style="margin-bottom:16px;"><strong>${lead}, ${how}.</strong> ${escText(blend.why)}</p>`;
   }
 
   function categoryNoteHtml(note) {
@@ -1224,6 +1228,8 @@ const finder = (() => {
       html += `<p class="sub-standin"><strong>${note.named ? 'The nearest thing to hand is' : 'Start with'} ${whose} ${escText(label)}</strong> - ${escText(brings)}.</p>`;
       if (note.blend) html += blendHtml(note);
       else if (rest.length) html += `<p style="margin-bottom:16px;">${tavernMode ? 'Also behind the bar' : 'You also have'}: ${list(rest.slice(0, 3))}.</p>`;
+    } else if (note.blend) {
+      html += blendHtml(note);
     } else if (note.pours.length) {
       html += `<p style="margin-bottom:16px;"><strong>Good choices:</strong> ${list(note.pours.slice(0, 3))}.</p>`;
     }
@@ -1759,18 +1765,25 @@ const finder = (() => {
     showStep('step-result');
   }
 
-  // Safari cannot be trusted with page breaks (see js/menu-pdf.js), so there
-  // the button hands over a finished PDF instead of printing the page.
-  async function menuPdf(headLine, footDate) {
+  // Hands over a finished PDF rather than printing the page: js/menu-pdf.js
+  // says why, and decides which section goes where.
+  async function printMenu() {
+    if (!lastMenu.length) return;
+    const now = new Date();
     // A phone or iPad gets the share sheet, which has Print and Save to Files.
-    // A Mac gets the PDF in a new tab, which has to be opened during the tap
-    // itself or Safari blocks it as a pop-up.
-    const touch = navigator.maxTouchPoints > 0;
-    const tab = touch ? null : window.open('', '_blank');
+    // A computer gets the PDF in a new tab, which has to be opened during the
+    // tap itself or the browser blocks it as a pop-up. (An iPad says it is a
+    // Mac, but no Mac has a touch screen.)
+    const handheld = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) ||
+      (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+    const tab = handheld ? null : window.open('', '_blank');
     try {
       const blob = await TavernPDF.build({
-        subtitle: headLine,
-        date: footDate,
+        // Under the title: the menu's own name if it has one, otherwise today.
+        subtitle: currentMenuName
+          || now.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+        // In the footer, always the date, as MM/DD/YYYY.
+        date: now.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }),
         logo: '/images/tt-black-logo.png',
         groups: lastMenu.map(g => ({
           category: g.category,
@@ -1782,12 +1795,12 @@ const finder = (() => {
       });
       const url = URL.createObjectURL(blob);
       setTimeout(() => URL.revokeObjectURL(url), 10 * 60 * 1000);
-      if (tab) { tab.location.href = url; return true; }
+      if (tab) { tab.location.href = url; return; }
 
       const file = new File([blob], 'Terrible Tavern Menu.pdf', { type: 'application/pdf' });
-      if (touch && navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file] }); return true; }
-        catch(e) { if (e.name === 'AbortError') return true; }   // he closed the sheet
+      if (handheld && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file] }); return; }
+        catch(e) { if (e.name === 'AbortError') return; }   // he closed the sheet
       }
       const a = document.createElement('a');
       a.href = url;
@@ -1795,66 +1808,11 @@ const finder = (() => {
       document.body.appendChild(a);
       a.click();
       a.remove();
-      return true;
     } catch(e) {
       console.error('Could not make the menu PDF', e);
       if (tab) tab.close();
-      return false;
+      alert('Sorry, the menu PDF could not be made. Reload the page and try again.');
     }
-  }
-
-  async function printMenu() {
-    if (!lastMenu.length) return;
-    const root = document.getElementById('print-menu-root');
-    const now = new Date();
-    // Under the title: the menu's own name if it has one, otherwise today.
-    const headLine = currentMenuName
-      || now.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-    // In the footer, always the date, as MM/DD/YYYY.
-    const footDate = now.toLocaleDateString('en-US',
-      { month: '2-digit', day: '2-digit', year: 'numeric' });
-
-    // Only Safari's engine knows -apple-system-body; every iPhone browser is one.
-    if (CSS.supports('font', '-apple-system-body') && await menuPdf(headLine, footDate)) return;
-
-    const categoriesHtml = lastMenu.map(group => {
-      const drinksHtml = group.drinks.map(drink => {
-        const ingredientsLine = parseIngredients(drink.ingredients).map(stripQuantity).join(' / ');
-        return `
-          <div class="print-drink">
-            <div class="print-drink-name">${drink.name}</div>
-            <div class="print-drink-ingredients">${ingredientsLine}</div>
-          </div>`;
-      });
-      return `
-        <div class="print-category">
-          <div class="print-lead">
-            <div class="print-category-title">${group.category}</div>
-            ${drinksHtml[0] || ''}
-          </div>
-          ${drinksHtml.slice(1).join('')}
-        </div>`;
-    }).join('');
-
-    const totalDrinks = lastMenu.reduce((sum, g) => sum + g.drinks.length, 0);
-    const colClass = totalDrinks > 7 ? 'two-col' : 'one-col';
-
-    root.innerHTML = `
-      <div class="print-header">
-        <div class="print-headings">
-          <h1 class="print-title">Terrible Tavern</h1>
-          <div class="print-subtitle">${escapeHtml(headLine)}</div>
-        </div>
-        <img class="print-logo" src="/images/tt-black-logo.png" alt="">
-      </div>
-      <div class="print-columns ${colClass}">${categoriesHtml}</div>
-      <div class="print-footer">
-        <span>terribletavern.com</span>
-        <span>${footDate}</span>
-      </div>
-    `;
-
-    window.print();
   }
 
   // ── My Recipes screens ────────────────────────────────────────────────
@@ -2337,7 +2295,7 @@ const finder = (() => {
   // Bumped with every change to this file, shown at the foot of Help. The
   // site is served with cache-control: max-age=600 and no revalidation, so a
   // phone can run an old copy for a while - this says which one it has.
-  const BUILD = '2026-12-20j';
+  const BUILD = '2026-12-20k';
 
   function openHelp() {
     const b = document.getElementById('finder-build');

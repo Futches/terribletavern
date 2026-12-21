@@ -88,18 +88,20 @@ A cocktail finder for a home bar. Static site, no build step, no framework.
   sync, so a new CSS rule may be missing while the markup that needs it is
   live. Prefer reusing an existing class. Hard-reload when testing, and expect
   the owner to need the same.
-- **Never trust Safari with page breaks.** It drops every `break-inside` when a
-  `column-count` is in play, and even without one it plans breaks for a page at
-  100% and then cuts the paper at whatever scale is in force: at 98% drinks
-  split again. CSS cannot fix that; two builds tried. So in Safari's engine
-  (`CSS.supports('font', '-apple-system-body')`, which includes every iPhone
-  browser) "PDF This Menu" builds a real PDF in `js/menu-pdf.js`, which lays out
-  its own pages and only places whole drinks. Other browsers still print the
-  page with the `@media print` rules, in two columns. A change to the look of
-  the menu has to be made in both.
-- **Test print at a scale other than 100%, in Safari's engine.** A small Swift
-  program with a `WKWebView` can press the button and keep the PDF, and PDFKit
-  can check that each name and its ingredients share a page.
+- **The printed menu is a PDF we make, not a printed web page.** Safari plans
+  page breaks for a page at 100% and then cuts the paper at whatever scale is in
+  force, so at 98% drinks split; CSS could not fix it and two builds tried.
+  `js/menu-pdf.js` lays out its own pages, in every browser. There is no
+  `@media print` for the menu any more.
+- **The owner's rules for that menu:** a drink is never divided; a spirit
+  section stays whole on one page; Spritz / Sparkling, Amaro / Bitter-Forward
+  and Brandy / Cognac come after all the others; otherwise the order is free.
+  `arrange()` tries every allowed order for the fewest pages, and type shrinks
+  to 80% before a section is divided. Only 13 or more drinks in one section
+  should ever run on.
+- **Test the PDF by pressing the real button.** A small Swift program with a
+  `WKWebView` can keep the PDF it makes, and PDFKit can check which page each
+  drink is on.
 - **A note about one bottle goes in `category-notes.json` with `standin`.** It
   shows only when that bottle is missing, and `blends` can offer two owned
   bottles mixed. "Averna" got filler because the advice was filed under "amaro
@@ -107,10 +109,6 @@ A cocktail finder for a home bar. Static site, no build step, no framework.
 - **A real bottle with no checkbox lands under "To make".** Add it to
   `bar-ingredients.json`, unticked. Seven drinks whose bottle nobody could
   identify were deleted at the owner's request (2026-12-20); do not restore them.
-- **A printed footer must not be `position: fixed`.** Fixed prints over the
-  last lines of every page it shares with the menu. It is in the flow, and
-  `.print-columns` carries a `min-height` so a one-page menu still pushes it
-  to the foot of the sheet.
 
 ## Shipping a change
 
@@ -120,10 +118,6 @@ A cocktail finder for a home bar. Static site, no build step, no framework.
   panel behind **?**; Admin: foot of the page) to tell whether his phone has
   the new code. Without it he is looking at cached code and neither of you
   knows.
-- The print layout can be looked at without a print dialog: pull the
-  `@media print` block out of `finder.css` by brace-matching and inject it as
-  a plain `<style>`, with the viewport at 740px (Letter minus margins). That
-  is how the header, the footer and the column breaks were checked.
 - Prove a CSS rule with a control, not by reading it. Turning
   `break-inside: avoid` off split 2 drinks and on split none; without the
   control the test would have passed whether or not the rule did anything.

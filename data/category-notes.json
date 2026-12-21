@@ -1,5 +1,5 @@
 {
-  "_comment": "Guidance for ingredients a recipe names only as a category - 'amaro', 'bitters', 'rum'. terms: the whole ingredient must be one of these. pour: [bottle name as ticked in Bar Admin, what to call it, what it brings], best first; the note opens with the first one actually in the bar. lead: a better first choice for one drink category. about: how to choose. swap: what to do with none of them. family: also use this for a named bottle of that kind we are short of and have no note for. measured: only when the recipe gives ounces. Wording only - this file never affects whether a drink counts as makeable. standin: this entry is about one bottle, shown only when that bottle is not in the bar. blends: two bottles that together come closer than either alone, shown when the bar has both; parts are the ratio.",
+  "_comment": "Guidance for ingredients a recipe names only as a category - 'amaro', 'bitters', 'rum'. terms: the whole ingredient must be one of these. pour: [bottle name as ticked in Bar Admin, what to call it, what it brings], best first; the note opens with the first one actually in the bar. lead: a better first choice for one drink category. about: how to choose. swap: what to do with none of them. family: also use this for a named bottle of that kind we are short of and have no note for. measured: only when the recipe gives ounces. Wording only - this file never affects whether a drink counts as makeable. standin: this entry is about one bottle, shown only when that bottle is not in the bar. blends: two bottles that together come closer than either alone, shown when the bar has both; parts are the ratio, or text says it in words when a ratio will not do (dashes, muddled fruit).",
   "averna": {
     "terms": [
       "averna",
@@ -76,6 +76,825 @@
       }
     ],
     "swap": "Sweet vermouth with a dash of Angostura and a barspoon of demerara syrup. Lighter in body, but still bittersweet."
+  },
+  "china china": {
+    "terms": [
+      "china china",
+      "china china liqueur",
+      "amer picon",
+      "bigallet china china"
+    ],
+    "standin": true,
+    "about": "China China is a French liqueur of bitter orange and burnt caramel, dark, sweet and strong.",
+    "pour": [
+      [
+        "Amaro Ciociaro",
+        "Amaro Ciociaro",
+        "bitter orange and cola, the usual stand-in for this style"
+      ],
+      [
+        "Ramazzotti",
+        "Ramazzotti",
+        "dark, with orange peel and root beer"
+      ],
+      [
+        "Amaro Montenegro",
+        "Amaro Montenegro",
+        "lighter, with orange and rose"
+      ],
+      [
+        "Grand Marnier",
+        "Grand Marnier",
+        "richer, on a Cognac base"
+      ]
+    ],
+    "blends": [
+      {
+        "of": [
+          "Amaro Ciociaro",
+          "Pierre Ferrand Dry Curaçao"
+        ],
+        "parts": [
+          1,
+          1
+        ],
+        "why": "The Ciociaro brings the bitterness and dark caramel, and the curaçao the strong, sweet orange.",
+        "say": [
+          "Amaro Ciociaro",
+          "dry curaçao"
+        ]
+      }
+    ],
+    "swap": "Any orange liqueur with 2 dashes of Angostura."
+  },
+  "suze": {
+    "terms": [
+      "suze"
+    ],
+    "standin": true,
+    "about": "Suze is a yellow French aperitif made from gentian root: earthy, floral and properly bitter.",
+    "pour": [
+      [
+        "Salers Aperitif",
+        "Salers",
+        "the same root, drier and more rustic"
+      ],
+      [
+        "Luxardo Bitter Bianco",
+        "Luxardo Bitter Bianco",
+        "pale and bitter, with more citrus than earth"
+      ],
+      [
+        "Lillet Blanc / Cocchi Americano",
+        "Lillet Blanc or Cocchi Americano",
+        "wine-based, lighter and only a little bitter"
+      ]
+    ],
+    "blends": [
+      {
+        "of": [
+          "Luxardo Bitter Bianco",
+          "Lillet Blanc / Cocchi Americano"
+        ],
+        "parts": [
+          1,
+          1
+        ],
+        "why": "The Bitter Bianco has the bite, and the wine softens it into something more floral.",
+        "say": [
+          "Luxardo Bitter Bianco",
+          "Lillet Blanc or Cocchi Americano"
+        ]
+      }
+    ],
+    "swap": "Dry vermouth with an extra dash of bitters."
+  },
+  "salers": {
+    "terms": [
+      "salers",
+      "saler's",
+      "salers aperitif"
+    ],
+    "standin": true,
+    "about": "Salers is a gentian aperitif from the Auvergne: pale, dry and earthy, a little less sweet than Suze.",
+    "pour": [
+      [
+        "Suze",
+        "Suze",
+        "the same root, sweeter and more floral"
+      ],
+      [
+        "Luxardo Bitter Bianco",
+        "Luxardo Bitter Bianco",
+        "pale and bitter, with more citrus than earth"
+      ],
+      [
+        "Lillet Blanc / Cocchi Americano",
+        "Lillet Blanc or Cocchi Americano",
+        "wine-based, lighter and only a little bitter"
+      ],
+      [
+        "Dry Vermouth",
+        "dry vermouth",
+        "dry and herbal, with little bitterness"
+      ]
+    ],
+    "blends": [
+      {
+        "of": [
+          "Luxardo Bitter Bianco",
+          "Dry Vermouth"
+        ],
+        "parts": [
+          1,
+          1
+        ],
+        "why": "The Bitter Bianco has the bite, and the vermouth keeps it dry and herbal.",
+        "say": [
+          "Luxardo Bitter Bianco",
+          "dry vermouth"
+        ]
+      }
+    ],
+    "swap": "Dry vermouth with an extra dash of bitters."
+  },
+  "barolo chinato": {
+    "terms": [
+      "cocchi barolo chinato",
+      "barolo chinato"
+    ],
+    "standin": true,
+    "about": "Barolo Chinato is a sweet red wine steeped with quinine, rhubarb and baking spice. Think of sweet vermouth with more depth and a bitter finish.",
+    "pour": [
+      [
+        "Sweet Vermouth",
+        "sweet vermouth",
+        "the same idea, simpler and less bitter"
+      ],
+      [
+        "Cardamaro",
+        "Cardamaro",
+        "wine-based and gently bitter"
+      ],
+      [
+        "Byrrh",
+        "Byrrh",
+        "red wine and quinine, a little lighter"
+      ]
+    ],
+    "blends": [
+      {
+        "of": [
+          "Sweet Vermouth",
+          "Cardamaro"
+        ],
+        "parts": [
+          1,
+          1
+        ],
+        "why": "The vermouth brings the red wine and spice, and the Cardamaro the bitter, herbal finish.",
+        "say": [
+          "sweet vermouth",
+          "Cardamaro"
+        ]
+      }
+    ],
+    "swap": "Red wine with a little simple syrup and a dash of Angostura."
+  },
+  "grapefruit liqueur": {
+    "terms": [
+      "pamplemousse liqueur",
+      "vedrenne pamplemousse liqueur",
+      "grapefruit liqueur",
+      "pink grapefruit liqueur",
+      "pamplemousse",
+      "pampelmousse"
+    ],
+    "standin": true,
+    "about": "Pamplemousse is pink grapefruit liqueur: sweet and juicy, with a light bitter edge.",
+    "pour": [
+      [
+        "Aperol",
+        "Aperol",
+        "orange rather than grapefruit, with the same gentle bitterness"
+      ],
+      [
+        "Cointreau / Triple Sec",
+        "Cointreau or triple sec",
+        "clean, sweet citrus without the bitterness"
+      ],
+      [
+        "St. Germain (Elderflower)",
+        "St. Germain",
+        "floral, with a hint of grapefruit of its own"
+      ]
+    ],
+    "blends": [
+      {
+        "of": [
+          "Aperol",
+          "St. Germain (Elderflower)"
+        ],
+        "parts": [
+          1,
+          1
+        ],
+        "why": "The Aperol gives the pink color and bitterness, and the St. Germain the sweetness and a grapefruit note.",
+        "say": [
+          "Aperol",
+          "St. Germain"
+        ]
+      }
+    ],
+    "swap": "Fresh grapefruit juice with a little simple syrup."
+  },
+  "chai liqueur": {
+    "terms": [
+      "wild moon chai liqueur",
+      "chai liqueur"
+    ],
+    "standin": true,
+    "about": "This is a sweet liqueur of black tea, cinnamon, cardamom and clove.",
+    "pour": [
+      [
+        "Becherovka",
+        "Becherovka",
+        "cinnamon, clove and ginger, but less sweet"
+      ],
+      [
+        "Chai Syrup",
+        "chai syrup",
+        "the right spices, without the alcohol"
+      ],
+      [
+        "Cinnamon Syrup",
+        "cinnamon syrup",
+        "one of the right spices, and sweet"
+      ]
+    ],
+    "blends": [
+      {
+        "of": [
+          "Becherovka",
+          "Giffard Vanilla"
+        ],
+        "parts": [
+          1,
+          1
+        ],
+        "why": "The Becherovka has the spice, and the vanilla makes it round and sweet enough for a creamy drink.",
+        "say": [
+          "Becherovka",
+          "Giffard Vanilla"
+        ]
+      }
+    ],
+    "swap": "Strong chai tea, chilled and sweetened."
+  },
+  "ancho reyes": {
+    "terms": [
+      "ancho reyes",
+      "ancho reyes ancho liqueur",
+      "ancho reyes chile",
+      "ancho reyes chili",
+      "ancho reyes chile liqueur",
+      "ancho liqueur",
+      "chile liqueur"
+    ],
+    "standin": true,
+    "about": "Ancho Reyes is made from dried poblano chiles: sweet and warm, with cinnamon and cocoa, and more smoke than heat.",
+    "pour": [],
+    "blends": [
+      {
+        "of": [
+          "Licor 43",
+          "Smoke & Spice Bitters"
+        ],
+        "text": "use the same amount of Licor 43 with 3 dashes of smoke and spice bitters",
+        "why": "The Licor 43 has the sweetness and warmth, and the bitters bring chile and smoke. For more heat, muddle in a thin slice of jalapeño."
+      },
+      {
+        "of": [
+          "Cinnamon Syrup",
+          "Hot Sauce"
+        ],
+        "text": "use the same amount of cinnamon syrup with 2 or 3 drops of hot sauce",
+        "why": "Warm spice first, then a little heat. Add the hot sauce a drop at a time."
+      }
+    ],
+    "swap": "Simple syrup with a small pinch of mild chili powder."
+  },
+  "ancho verde": {
+    "terms": [
+      "ancho reyes verde",
+      "ancho verde",
+      "poblano liqueur"
+    ],
+    "standin": true,
+    "about": "This is the green one, made from fresh poblano chiles: bright, vegetal and a little hot.",
+    "pour": [],
+    "blends": [
+      {
+        "of": [
+          "Agave Syrup",
+          "Jalapeño"
+        ],
+        "text": "use half the amount of agave syrup, and muddle in 2 thin slices of jalapeño",
+        "why": "Fresh jalapeño has the same green, vegetal heat, and the agave replaces the sweetness."
+      }
+    ],
+    "swap": "Simple syrup with a slice or two of any fresh green chile muddled in."
+  },
+  "chipotle liqueur": {
+    "terms": [
+      "thatchers chipotle liqueur",
+      "thatcher's chipotle liqueur",
+      "chipotle liqueur"
+    ],
+    "standin": true,
+    "about": "A sweet liqueur with smoky chile heat. A little goes a long way.",
+    "pour": [
+      [
+        "Ancho Reyes",
+        "Ancho Reyes",
+        "warm chile, with less smoke"
+      ]
+    ],
+    "blends": [
+      {
+        "of": [
+          "Agave Syrup",
+          "Smoke & Spice Bitters"
+        ],
+        "text": "use the same amount of agave syrup with 3 dashes of smoke and spice bitters",
+        "why": "The agave gives the sweetness, and the bitters the smoke and chile."
+      }
+    ],
+    "swap": "Simple syrup with a small pinch of chipotle or smoked paprika."
+  },
+  "italicus": {
+    "terms": [
+      "italicus",
+      "italicus bergamot liqueur",
+      "bergamot liqueur"
+    ],
+    "standin": true,
+    "about": "Italicus is a light Italian liqueur of bergamot, the citrus that scents Earl Grey tea, with rose and a soft bitterness.",
+    "pour": [
+      [
+        "St. Germain (Elderflower)",
+        "St. Germain",
+        "floral and just as sweet, without the bergamot"
+      ],
+      [
+        "Limoncello",
+        "limoncello",
+        "sweeter and more lemony"
+      ],
+      [
+        "Cointreau / Triple Sec",
+        "Cointreau or triple sec",
+        "clean citrus, stronger and less floral"
+      ]
+    ],
+    "blends": [
+      {
+        "of": [
+          "St. Germain (Elderflower)",
+          "Earl Grey Syrup"
+        ],
+        "parts": [
+          1,
+          1
+        ],
+        "why": "Earl Grey is scented with bergamot, so the syrup supplies the one flavor St. Germain is missing.",
+        "say": [
+          "St. Germain",
+          "Earl Grey syrup"
+        ]
+      }
+    ],
+    "swap": "Elderflower liqueur with a wide strip of lemon peel squeezed over the drink."
+  },
+  "combier": {
+    "terms": [
+      "combier",
+      "combier liqueur",
+      "combier orange liqueur"
+    ],
+    "standin": true,
+    "about": "Combier is a French triple sec: clear, crisp orange. Any good one does the same job.",
+    "pour": [
+      [
+        "Cointreau / Triple Sec",
+        "Cointreau or triple sec",
+        "the same style, so pour the same amount"
+      ],
+      [
+        "Pierre Ferrand Dry Curaçao",
+        "Pierre Ferrand dry curaçao",
+        "drier, with a little spice"
+      ],
+      [
+        "Grand Marnier",
+        "Grand Marnier",
+        "richer, on a Cognac base"
+      ]
+    ],
+    "swap": "Orange juice with a little simple syrup. Softer, with none of the alcohol."
+  },
+  "macadamia liqueur": {
+    "terms": [
+      "trader vic's macadamia nut liqueur",
+      "macadamia nut liqueur",
+      "macadamia liqueur"
+    ],
+    "standin": true,
+    "about": "Macadamia liqueur is sweet, buttery and nutty, with some vanilla.",
+    "pour": [
+      [
+        "Frangelico",
+        "Frangelico",
+        "hazelnut, a little drier and more toasted"
+      ],
+      [
+        "Amaretto",
+        "amaretto",
+        "sweeter, and tastes of almond"
+      ],
+      [
+        "Orgeat",
+        "orgeat",
+        "almond syrup, creamy and without the alcohol"
+      ]
+    ],
+    "blends": [
+      {
+        "of": [
+          "Frangelico",
+          "Giffard Vanilla"
+        ],
+        "parts": [
+          2,
+          1
+        ],
+        "why": "The Frangelico brings the nut, and the vanilla the soft, buttery side."
+      }
+    ],
+    "swap": "Orgeat or another nut syrup."
+  },
+  "passoa": {
+    "terms": [
+      "passoa",
+      "passoa liqueur",
+      "passion fruit liqueur",
+      "passionfruit liqueur"
+    ],
+    "standin": true,
+    "about": "Passoã is a passion fruit liqueur: tropical, tart and quite sweet.",
+    "pour": [
+      [
+        "Passion Fruit Syrup",
+        "passion fruit syrup",
+        "the right fruit, without the alcohol"
+      ],
+      [
+        "Lychee Liqueur",
+        "lychee liqueur",
+        "tropical and floral, but not tart"
+      ]
+    ],
+    "blends": [
+      {
+        "of": [
+          "Lychee Liqueur",
+          "Mango Juice"
+        ],
+        "parts": [
+          1,
+          1
+        ],
+        "why": "Together they make a rounder tropical fruit than either alone. A small squeeze of lime adds the tartness.",
+        "say": [
+          "lychee liqueur",
+          "mango juice"
+        ]
+      }
+    ],
+    "swap": "Passion fruit pulp or purée with a little simple syrup."
+  },
+  "genepy": {
+    "terms": [
+      "genepy",
+      "genepy des alpes",
+      "genepy de chamois"
+    ],
+    "standin": true,
+    "about": "Génépy is the herbal liqueur of the French Alps, a gentler cousin of Chartreuse: piney, floral and lightly sweet.",
+    "pour": [
+      [
+        "Yellow Chartreuse",
+        "yellow Chartreuse",
+        "close in strength, softer and more honeyed"
+      ],
+      [
+        "Green Chartreuse",
+        "green Chartreuse",
+        "the right herbs but much stronger, so use a little less"
+      ],
+      [
+        "Strega",
+        "Strega",
+        "sweeter, with saffron and mint"
+      ],
+      [
+        "Braulio",
+        "Braulio",
+        "an alpine amaro, more bitter"
+      ]
+    ],
+    "blends": [
+      {
+        "of": [
+          "Yellow Chartreuse",
+          "Green Chartreuse"
+        ],
+        "parts": [
+          1,
+          1
+        ],
+        "why": "The yellow keeps it gentle, and the green brings the mountain herbs.",
+        "say": [
+          "yellow Chartreuse",
+          "green Chartreuse"
+        ]
+      }
+    ],
+    "swap": "Simple syrup with a sprig of rosemary muddled in."
+  },
+  "kummel": {
+    "terms": [
+      "kummel"
+    ],
+    "standin": true,
+    "about": "Kümmel is a clear, sweet liqueur flavored with caraway, cumin and fennel. If there is caraway seed in the kitchen, shake a pinch with the drink and strain it out.",
+    "pour": [
+      [
+        "Aquavit",
+        "aquavit",
+        "the same caraway, but not sweet, so add a little syrup"
+      ],
+      [
+        "Strega",
+        "Strega",
+        "sweet and herbal, with fennel and mint but no caraway"
+      ],
+      [
+        "Becherovka",
+        "Becherovka",
+        "herbal and spiced, more clove than caraway"
+      ]
+    ],
+    "swap": "Simple syrup shaken with a pinch of caraway seed, then strained."
+  },
+  "cocchi rosa": {
+    "terms": [
+      "cocchi rosa",
+      "cocchi americano rosa"
+    ],
+    "standin": true,
+    "about": "Cocchi Rosa is a pink wine aperitif with berries, rose and a mild bitterness.",
+    "pour": [
+      [
+        "Lillet Blanc / Cocchi Americano",
+        "Lillet Blanc or Cocchi Americano",
+        "the pale version, with the same weight and less berry"
+      ],
+      [
+        "Aperol",
+        "Aperol",
+        "more orange, and more bitter"
+      ],
+      [
+        "Sweet Vermouth",
+        "sweet vermouth",
+        "darker and more spiced"
+      ]
+    ],
+    "blends": [
+      {
+        "of": [
+          "Lillet Blanc / Cocchi Americano",
+          "Aperol"
+        ],
+        "parts": [
+          1,
+          1
+        ],
+        "why": "The wine keeps it light, and the Aperol adds the pink color and the bitterness.",
+        "say": [
+          "Lillet Blanc or Cocchi Americano",
+          "Aperol"
+        ]
+      }
+    ],
+    "swap": "Dry rosé wine with a little simple syrup and a dash of bitters."
+  },
+  "creme de mure": {
+    "terms": [
+      "merlet creme de mure",
+      "creme de mure",
+      "blackberry liqueur"
+    ],
+    "standin": true,
+    "about": "Crème de mûre is blackberry liqueur: dark, jammy and sweet.",
+    "pour": [
+      [
+        "Chambord",
+        "Chambord",
+        "black raspberry, very close"
+      ],
+      [
+        "Raspberry Syrup",
+        "raspberry syrup",
+        "brighter, and without the alcohol"
+      ]
+    ],
+    "blends": [
+      {
+        "of": [
+          "Raspberry Syrup",
+          "Red Wine"
+        ],
+        "parts": [
+          1,
+          1
+        ],
+        "why": "The syrup brings the berries, and the wine makes them darker and less sugary.",
+        "say": [
+          "raspberry syrup",
+          "red wine"
+        ]
+      }
+    ],
+    "swap": "A few blackberries muddled with a little simple syrup."
+  },
+  "grand poppy": {
+    "terms": [
+      "grand poppy liqueur",
+      "grand poppy"
+    ],
+    "standin": true,
+    "about": "Grand Poppy is a bittersweet California liqueur of citrus and wild herbs.",
+    "pour": [
+      [
+        "Aperol",
+        "Aperol",
+        "orange and gently bitter"
+      ],
+      [
+        "Amaro Montenegro",
+        "Amaro Montenegro",
+        "soft and floral, with orange"
+      ]
+    ],
+    "blends": [
+      {
+        "of": [
+          "Aperol",
+          "Amaro Montenegro"
+        ],
+        "parts": [
+          1,
+          1
+        ],
+        "why": "The Aperol brings the bitter citrus, and the Montenegro the flowers and herbs."
+      }
+    ],
+    "swap": "Any orange liqueur with a dash of bitters."
+  },
+  "x-rated": {
+    "terms": [
+      "x-rated liqueur",
+      "x-rated fusion liqueur",
+      "x-rated"
+    ],
+    "standin": true,
+    "about": "X-Rated is a pink vodka liqueur of blood orange, mango and passion fruit.",
+    "pour": [
+      [
+        "Passion Fruit Liqueur",
+        "passion fruit liqueur",
+        "the right kind of tropical sweetness"
+      ],
+      [
+        "Cointreau / Triple Sec",
+        "Cointreau or triple sec",
+        "the orange, without the tropical fruit"
+      ],
+      [
+        "Lychee Liqueur",
+        "lychee liqueur",
+        "tropical and floral"
+      ]
+    ],
+    "blends": [
+      {
+        "of": [
+          "Cointreau / Triple Sec",
+          "Mango Juice"
+        ],
+        "parts": [
+          1,
+          1
+        ],
+        "why": "That covers the orange and the mango. A few drops of grenadine will turn it pink.",
+        "say": [
+          "Cointreau or triple sec",
+          "mango juice"
+        ]
+      }
+    ],
+    "swap": "Orange and mango juice with a little simple syrup."
+  },
+  "plantain liqueur": {
+    "terms": [
+      "plantain liqueur"
+    ],
+    "standin": true,
+    "about": "Plantain is a drier, starchier cousin of the banana, and the liqueur tastes much like a banana one.",
+    "pour": [
+      [
+        "Giffard Banane du Brésil",
+        "Giffard Banane du Brésil",
+        "ripe banana, a little sweeter, so go easy on any syrup"
+      ]
+    ],
+    "swap": "A slice or two of ripe banana muddled with a little brown sugar."
+  },
+  "galliano": {
+    "terms": [
+      "galliano"
+    ],
+    "standin": true,
+    "about": "Galliano is a golden Italian liqueur of vanilla, anise and mountain herbs.",
+    "pour": [
+      [
+        "Licor 43",
+        "Licor 43",
+        "the same vanilla and golden sweetness, without the anise"
+      ],
+      [
+        "Strega",
+        "Strega",
+        "the same golden herbs, with more mint and less vanilla"
+      ]
+    ],
+    "blends": [
+      {
+        "of": [
+          "Licor 43",
+          "Strega"
+        ],
+        "parts": [
+          1,
+          1
+        ],
+        "why": "The Licor 43 brings the vanilla, and the Strega the anise and herbs."
+      }
+    ],
+    "swap": "Vanilla syrup with a drop or two of absinthe or pastis."
+  },
+  "aloe liqueur": {
+    "terms": [
+      "aloe liqueur",
+      "chareau"
+    ],
+    "standin": true,
+    "about": "Aloe liqueur tastes cool and green, of cucumber, melon and a little mint.",
+    "pour": [
+      [
+        "St. Germain (Elderflower)",
+        "St. Germain",
+        "light and sweet, but floral rather than green"
+      ],
+      [
+        "Midori",
+        "Midori",
+        "melon, and sweeter"
+      ]
+    ],
+    "blends": [
+      {
+        "of": [
+          "St. Germain (Elderflower)",
+          "Cucumber"
+        ],
+        "text": "use the same amount of St. Germain, and muddle in 2 slices of cucumber",
+        "why": "The cucumber makes it cool and green, which is most of what aloe tastes like."
+      }
+    ],
+    "swap": "Simple syrup with cucumber and a mint leaf muddled in."
   },
   "amaro": {
     "terms": [
@@ -980,7 +1799,25 @@
         "warm, smoky chile"
       ]
     ],
-    "swap": "Simple syrup with a small pinch of mild chili powder."
+    "swap": "Simple syrup with a small pinch of mild chili powder.",
+    "blends": [
+      {
+        "of": [
+          "Licor 43",
+          "Smoke & Spice Bitters"
+        ],
+        "text": "use the same amount of Licor 43 with 3 dashes of smoke and spice bitters",
+        "why": "The Licor 43 has the sweetness and warmth, and the bitters bring chile and smoke. For more heat, muddle in a thin slice of jalapeño."
+      },
+      {
+        "of": [
+          "Cinnamon Syrup",
+          "Hot Sauce"
+        ],
+        "text": "use the same amount of cinnamon syrup with 2 or 3 drops of hot sauce",
+        "why": "Warm spice first, then a little heat. Add the hot sauce a drop at a time."
+      }
+    ]
   },
   "raspberry": {
     "terms": [
