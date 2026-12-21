@@ -1288,17 +1288,27 @@
        menu that fits on one, rather than floating halfway up. */
     min-height: calc(100vh - 200px);
   }
-  .print-columns.one-col {
-    column-count: 1;
+  /* Not for Safari (iPhone, iPad, Mac), which is the only thing that knows
+     -apple-system-body. It prints one column whatever this says, and any
+     column-count here also makes it ignore every break-inside below, so the
+     last drink on a page left its ingredients on the next one. */
+  @supports not (font: -apple-system-body) {
+    .print-columns.two-col {
+      column-count: 2;
+      column-fill: balance;
+    }
   }
-  .print-columns.two-col {
-    column-count: 2;
-    column-fill: balance;
-  }
+  /* A section may run on to the next page; only its drinks stay whole.
+     Holding whole sections together left half a page blank in Safari, and in
+     Chrome a long section left page 1 with nothing on it but the title. */
   .print-category {
-    break-inside: avoid;
-    page-break-inside: avoid;   /* Safari still wants the old spelling */
     margin-bottom: 22px;
+  }
+  /* The heading and its first drink, so a heading is never the last thing on
+     a page. Safari does not honor break-after on the title alone. */
+  .print-lead {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
   /* A ruled box across the column, rather than dashes either side: the
      section headings were getting lost among the drink names. No fill,
@@ -1319,10 +1329,8 @@
   .print-drink {
     text-align: center;
     margin-bottom: 14px;
-    /* A drink keeps its name and its ingredients on one page. When a section
-       is too tall to stay whole, the break lands between drinks, not inside
-       one. .print-category alone could not promise this: a section that does
-       not fit gets broken wherever it happens to run out of room. */
+    /* A drink keeps its name and its ingredients on one page, so a
+       page break lands between drinks, never inside one. */
     break-inside: avoid;
     page-break-inside: avoid;
   }

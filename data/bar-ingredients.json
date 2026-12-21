@@ -838,6 +838,9 @@
             "aperitivo",
             "apertivo",
             "italian aperitivo"
+          ],
+          "not": [
+            "sfumato"
           ]
         },
         {
@@ -1188,6 +1191,217 @@
           "match": [
             "combier"
           ]
+        },
+        {
+          "name": "Ginger Liqueur",
+          "match": [
+            "ginger liqueur",
+            "kings ginger",
+            "king's ginger",
+            "domaine de canton"
+          ]
+        },
+        {
+          "name": "Chocolate Liqueur",
+          "match": [
+            "chocolate liqueur",
+            "mozart dark chocolate",
+            "mozart chocolate",
+            "godiva"
+          ]
+        },
+        {
+          "name": "Chai Liqueur (Wild Moon)",
+          "match": [
+            "chai liqueur",
+            "wild moon chai"
+          ]
+        },
+        {
+          "name": "Maple Cream Liqueur (Metcalfe's)",
+          "match": [
+            "maple cream",
+            "maple creme",
+            "maple liqueur",
+            "maple cream liqueur"
+          ]
+        },
+        {
+          "name": "Cinnamon Schnapps",
+          "match": [
+            "cinnamon schnapps",
+            "cinnamon liqueur",
+            "fire water",
+            "goldschlager"
+          ]
+        },
+        {
+          "name": "Grapefruit Liqueur (Pamplemousse)",
+          "match": [
+            "grapefruit liqueur",
+            "pamplemousse",
+            "pampelmousse"
+          ]
+        },
+        {
+          "name": "Crème de Mûre (Blackberry Liqueur)",
+          "match": [
+            "creme de mure",
+            "blackberry liqueur"
+          ]
+        },
+        {
+          "name": "Apple Liqueur",
+          "match": [
+            "apple liqueur",
+            "briottet apple"
+          ]
+        },
+        {
+          "name": "Aloe Liqueur (Chareau)",
+          "match": [
+            "aloe liqueur",
+            "chareau"
+          ]
+        },
+        {
+          "name": "Macadamia Nut Liqueur",
+          "match": [
+            "macadamia nut liqueur",
+            "macadamia liqueur"
+          ]
+        },
+        {
+          "name": "Chipotle Liqueur",
+          "match": [
+            "chipotle liqueur"
+          ]
+        },
+        {
+          "name": "Mouse Kingdom Dark Berries",
+          "match": [
+            "mouse kingdom dark berries"
+          ]
+        },
+        {
+          "name": "Mouse Kingdom Blue",
+          "match": [
+            "mouse kingdom blue"
+          ]
+        },
+        {
+          "name": "Mandarine Napoléon",
+          "match": [
+            "mandarine napoleon",
+            "mandarin napoleon"
+          ]
+        },
+        {
+          "name": "Muyu Jasmine",
+          "match": [
+            "muyu jasmine",
+            "jasmin muyu",
+            "jasmine muyu"
+          ]
+        },
+        {
+          "name": "Tuaca",
+          "match": [
+            "tuaca"
+          ]
+        },
+        {
+          "name": "Kümmel",
+          "match": [
+            "kummel"
+          ]
+        },
+        {
+          "name": "Dimmi",
+          "match": [
+            "dimmi"
+          ]
+        },
+        {
+          "name": "X-Rated Liqueur",
+          "match": [
+            "x-rated liqueur",
+            "x-rated fusion"
+          ]
+        },
+        {
+          "name": "Grand Poppy",
+          "match": [
+            "grand poppy"
+          ]
+        },
+        {
+          "name": "Branca Menta",
+          "match": [
+            "branca menta"
+          ]
+        },
+        {
+          "name": "Sfumato Rabarbaro",
+          "match": [
+            "sfumato"
+          ],
+          "family": [
+            "amaro"
+          ]
+        },
+        {
+          "name": "St. Agrestis Amaro",
+          "match": [
+            "st. agrestis"
+          ],
+          "family": [
+            "amaro"
+          ]
+        },
+        {
+          "name": "Amaro Abano",
+          "match": [
+            "amaro abano"
+          ],
+          "family": [
+            "amaro"
+          ]
+        },
+        {
+          "name": "Linchpin Aperitivo",
+          "match": [
+            "linchpin"
+          ],
+          "family": [
+            "aperitivo",
+            "apertivo",
+            "italian aperitivo"
+          ]
+        },
+        {
+          "name": "El Bandarra Al Fresco",
+          "match": [
+            "el bandarra aperitivo",
+            "el bandarra al fresco"
+          ],
+          "family": [
+            "aperitivo",
+            "apertivo",
+            "italian aperitivo"
+          ]
+        },
+        {
+          "name": "Mount Rigi",
+          "match": [
+            "mount rigi"
+          ]
+        },
+        {
+          "name": "Seedlip Garden",
+          "match": [
+            "seedlip garden"
+          ]
         }
       ],
       "Vermouth & Wine": [
@@ -1303,6 +1517,109 @@
           "match": [
             "madeira"
           ]
+        },
+        {
+          "name": "Cocchi Rosa",
+          "match": [
+            "cocchi rosa"
+          ]
+        },
+        {
+          "name": "Cocchi Barolo Chinato",
+          "match": [
+            "barolo chinato"
+          ]
+        },
+        {
+          "name": "Byrrh",
+          "match": [
+            "byrrh"
+          ]
+        },
+        {
+          "name": "Alma de Trabanco",
+          "match": [
+            "alma de trabanco"
+          ]
+        },
+        {
+          "name": "Rosé Vermouth",
+          "match": [
+            "rose vermouth"
+          ]
+        },
+        {
+          "name": "Pineau des Charentes",
+          "match": [
+            "pineau des charentes"
+          ]
+        },
+        {
+          "name": "Ratafia",
+          "match": [
+            "ratafia"
+          ]
+        },
+        {
+          "name": "Sauternes",
+          "match": [
+            "sauternes"
+          ]
+        },
+        {
+          "name": "Muscat Wine",
+          "match": [
+            "muscat",
+            "moscato"
+          ]
+        },
+        {
+          "name": "Lambrusco",
+          "match": [
+            "lambrusco"
+          ]
+        },
+        {
+          "name": "Peach Wine",
+          "match": [
+            "peach wine"
+          ]
+        },
+        {
+          "name": "Chocolate Wine",
+          "match": [
+            "chocolate wine"
+          ]
+        }
+      ],
+      "Beer": [
+        {
+          "name": "Lager",
+          "match": [
+            "lager",
+            "high life",
+            "kona long board"
+          ],
+          "family": [
+            "beer"
+          ]
+        },
+        {
+          "name": "Wheat Beer",
+          "match": [
+            "wheat beer",
+            "wit bier",
+            "witbier"
+          ]
+        },
+        {
+          "name": "IPA",
+          "match": [
+            "ipa"
+          ],
+          "not": [
+            "ipa syrup"
+          ]
         }
       ],
       "Bitters": [
@@ -1404,6 +1721,43 @@
           "match": [
             "ume bitters",
             "plum bitters"
+          ]
+        },
+        {
+          "name": "Cinnamon Bitters",
+          "match": [
+            "cinnamon bitters"
+          ]
+        },
+        {
+          "name": "Thai Chili Bitters",
+          "match": [
+            "thai chili bitters"
+          ]
+        },
+        {
+          "name": "Eucalyptus Bitters",
+          "match": [
+            "eucalyptus bitters"
+          ]
+        },
+        {
+          "name": "Wormwood Bitters",
+          "match": [
+            "wormwood bitters"
+          ]
+        },
+        {
+          "name": "Breckenridge Bitters",
+          "match": [
+            "breckenridge bitters"
+          ]
+        },
+        {
+          "name": "Dandelion & Burdock Bitters",
+          "match": [
+            "burdock bitters",
+            "burdock bitter"
           ]
         }
       ],

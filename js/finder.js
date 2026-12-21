@@ -1758,11 +1758,14 @@ const finder = (() => {
             <div class="print-drink-name">${drink.name}</div>
             <div class="print-drink-ingredients">${ingredientsLine}</div>
           </div>`;
-      }).join('');
+      });
       return `
         <div class="print-category">
-          <div class="print-category-title">${group.category}</div>
-          ${drinksHtml}
+          <div class="print-lead">
+            <div class="print-category-title">${group.category}</div>
+            ${drinksHtml[0] || ''}
+          </div>
+          ${drinksHtml.slice(1).join('')}
         </div>`;
     }).join('');
 
@@ -2267,7 +2270,7 @@ const finder = (() => {
   // Bumped with every change to this file, shown at the foot of Help. The
   // site is served with cache-control: max-age=600 and no revalidation, so a
   // phone can run an old copy for a while - this says which one it has.
-  const BUILD = '2026-12-20g';
+  const BUILD = '2026-12-20h';
 
   function openHelp() {
     const b = document.getElementById('finder-build');

@@ -88,11 +88,18 @@ A cocktail finder for a home bar. Static site, no build step, no framework.
   sync, so a new CSS rule may be missing while the markup that needs it is
   live. Prefer reusing an existing class. Hard-reload when testing, and expect
   the owner to need the same.
-- **`break-inside: avoid` on a section is not a promise.** It only holds when
-  the section fits the page; one too tall gets broken wherever it runs out of
-  room, which once split a drink across two sheets. `.print-drink` carries its
-  own `break-inside: avoid` so the break lands between drinks. Both spellings,
-  new and `page-break-*`, since Safari prefers the old one.
+- **Safari drops every `break-inside` once a `column-count` is in play.** When
+  printing it ignores the columns AND the keep-together rules, so the last
+  drink on page 1 left its ingredients on page 2 even though `.print-drink`
+  said `break-inside: avoid`. Columns are now only for browsers that are not
+  Safari (`@supports not (font: -apple-system-body)`). Sections may flow across
+  pages; `.print-drink` and `.print-lead` (heading plus first drink) stay whole.
+  Test print in Safari's engine, not only Chrome: a small Swift program with a
+  `WKWebView` and `printOperation(with:)` saves a real PDF, and PDFKit can check
+  that each name and its ingredients share a page.
+- **A real bottle with no checkbox lands under "To make".** Add it to
+  `bar-ingredients.json`, unticked. Not added because nobody could confirm them:
+  Aviary, foro, Pêche de Vie, crème de fleur, Magic Fire, corn liquor.
 - **A printed footer must not be `position: fixed`.** Fixed prints over the
   last lines of every page it shares with the menu. It is in the flow, and
   `.print-columns` carries a `min-height` so a one-page menu still pushes it
