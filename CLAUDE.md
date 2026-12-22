@@ -99,6 +99,9 @@ A cocktail finder for a home bar. Static site, no build step, no framework.
   `arrange()` tries every allowed order for the fewest pages, and type shrinks
   to 80% before a section is divided. Only 13 or more drinks in one section
   should ever run on.
+- **The logo on that menu is 90 units (`LOGO`) and the title 48; never shrink
+  either to make the title fit.** The owner noticed when the logo went to 68. The
+  letter spacing is what gives way.
 - **Test the PDF by pressing the real button.** A small Swift program with a
   `WKWebView` can keep the PDF it makes, and PDFKit can check which page each
   drink is on.

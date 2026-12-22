@@ -16,6 +16,7 @@ const TavernPDF = (() => {
   const FIRST = 169, TOP = 58;           // where drinks start: page 1, later pages
   const BOTTOM = 908;                    // and where they must stop
   const FOOT = 918;                      // the footer's rule, on the last page
+  const LOGO = 90;                       // the size the owner wants; do not shrink it
   // The owner's rule: these come after every other section.
   const LAST = ['Spritz / Sparkling', 'Amaro / Bitter-Forward', 'Brandy / Cognac'];
   const BODY = "'Copperplate','Copperplate Gothic Light','Baskerville',serif";
@@ -155,13 +156,15 @@ const TavernPDF = (() => {
     };
 
     if (first) {
-      const room = WIDE - 80;
-      const full = width(ctx, 'Terrible Tavern', STYLE.title);
-      const k = Math.min(1, room / full);
-      put('Terrible Tavern', scaled(STYLE.title, k), LEFT, 97);
+      // The logo and the letters keep their size; the space between the
+      // letters gives way until the title fits beside the logo.
+      const room = WIDE - LOGO - 12, name = 'Terrible Tavern', t = STYLE.title;
+      const bare = width(ctx, name, style(t.weight, t.size, 0, t.family));
+      const space = Math.max(0, Math.min(t.space, (room - bare) / (name.length - 1)));
+      put(name, style(t.weight, t.size, space, t.family), LEFT, 97);
       put(wrap(ctx, menu.subtitle, STYLE.sub, room)[0] || '', STYLE.sub, LEFT, 128);
       if (logo) {
-        const s = Math.min(68 / logo.width, 68 / logo.height);
+        const s = Math.min(LOGO / logo.width, LOGO / logo.height);
         ctx.drawImage(logo, RIGHT - logo.width * s, 95 - logo.height * s / 2,
                       logo.width * s, logo.height * s);
       }
