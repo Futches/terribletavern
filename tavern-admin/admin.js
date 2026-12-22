@@ -21,7 +21,7 @@ let lastRead = null;
 let readError = null;
 // Bumped whenever admin.js changes, shown at the foot of the page so it is
 // possible to tell at a glance whether a phone is running the current file.
-const BUILD = '2026-12-22a';
+const BUILD = '2026-12-22b';
 let activeTier = 2;
 let adminCustomItems = []; // [{name, category}]
 let recipeIngIndex = [];

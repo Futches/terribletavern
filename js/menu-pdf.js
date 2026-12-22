@@ -26,7 +26,7 @@ const TavernPDF = (() => {
   const STYLE = {
     title: style(700, 48, 9.6, "'Cinzel',serif"),
     sub:   style(400, 13.6, 1.36, BODY),
-    head:  style(700, 14.4, 4.32, BODY),
+    head:  style(700, 18.125, 5.4, BODY),   // 14.5pt, larger than a drink's name
     name:  style(700, 15.2, 1.82, BODY),
     ing:   style(400, 12.5, 0.75, BODY),
     foot:  style(400, 11.2, 0.9, BODY)
@@ -176,7 +176,7 @@ const TavernPDF = (() => {
       if (block.heading) {
         ctx.lineWidth = 1.5;
         ctx.strokeRect(LEFT + 0.75, y + 0.75, WIDE - 1.5, 30.5 * k);
-        put(block.heading, scaled(STYLE.head, k), MID, y + 21 * k, 'center');
+        put(block.heading, scaled(STYLE.head, k), MID, y + 22.3 * k, 'center');
         y += BOX * k;
       }
       block.names.forEach(t => { put(t, scaled(STYLE.name, k), MID, y + 14 * k, 'center'); y += NAME * k; });
