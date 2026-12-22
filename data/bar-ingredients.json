@@ -272,6 +272,9 @@
             "orange liqueur",
             "grand marnier",
             "curacao"
+          ],
+          "not": [
+            "blood orange liqueur"
           ]
         },
         {
@@ -288,6 +291,7 @@
             "st germain liqueur"
           ],
           "not": [
+            "elderflower leaves",
             "pamplemousse",
             "pampelmousse"
           ]
@@ -418,6 +422,9 @@
           "name": "Grapefruit",
           "match": [
             "grapefruit"
+          ],
+          "not": [
+            "nutmeg syrup"
           ]
         },
         {
@@ -941,6 +948,9 @@
           ],
           "family": [
             "herbal liqueur"
+          ],
+          "not": [
+            "mount rigi"
           ]
         },
         {
@@ -1980,6 +1990,9 @@
           ],
           "family": [
             "camomile"
+          ],
+          "not": [
+            "grappa"
           ]
         },
         {
@@ -2069,6 +2082,9 @@
           "name": "Basil",
           "match": [
             "basil"
+          ],
+          "not": [
+            "elderflower leaves"
           ]
         },
         {
@@ -2133,6 +2149,9 @@
           "match": [
             "nutmeg",
             "grated nutmeg"
+          ],
+          "not": [
+            "nutmeg syrup"
           ]
         },
         {

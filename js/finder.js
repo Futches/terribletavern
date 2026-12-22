@@ -292,6 +292,10 @@ const finder = (() => {
       `Saved "${name}" to this device. Publish it from Bar Admin to keep it for good.`;
   }
 
+  // Drinks whose names were misspelled when a menu may have been saved.
+  const RENAMED = { 'Dangerous Liason': 'Dangerous Liaison', 'Madamoiselle': 'Mademoiselle',
+                    'Unlikey Duo': 'Unlikely Duo' };
+
   function openSavedMenu(name) {
     const rec = liveMenus().find(m => m.name === name);
     if (!rec) return;
@@ -304,7 +308,7 @@ const finder = (() => {
     const menu = [];
     const missing = [];
     rec.drinks.forEach(dn => {
-      const drink = cocktails.find(d => d.name === dn);
+      const drink = cocktails.find(d => d.name === (RENAMED[dn] || dn));
       if (!drink) { missing.push(dn); return; }
       const dressed = Object.assign({}, drink, {
         _menuEligibility: Object.assign({}, menuEligibility(drink), { eligible: true })
@@ -2150,11 +2154,87 @@ const finder = (() => {
     return !/\s/.test(q) && ingredientWords().has(q);
   }
 
+  // ---- One ingredient, however it is written --------------------------------
+  // "St. Germain", "St Germaine" and "elderflower liqueur" are one bottle, so a
+  // search for any of them finds the drinks that use any of them. Both sides
+  // are put into one wording and compared. Only true synonyms belong here:
+  // Punt e Mes is a sweet vermouth, but someone who types it wants that bottle.
+  const SAME_THING = [
+    [/\belder flower\b/, 'elderflower'],
+    [/\bpassionfruit\b|\blilikoi\b/g, 'passion fruit'],
+    [/\bcream of coconut\b|\bcoco lopez\b/, 'coconut cream'],
+    [/\b(?:soda|sparkling|bubbly) water\b|^soda$/, 'club soda'],
+    [/\bagave nectar\b|^agave$/, 'agave syrup'],
+    [/\bsugar syrup\b|\bsugarcane simple\b/, 'simple syrup'],
+    [/^demerara$/, 'demerara syrup'],
+    [/^maple$/, 'maple syrup'],
+    [/^angostura$/, 'angostura bitters'],
+    [/\bapple jack\b/, 'applejack'],
+    [/\btomcat\b/, 'tom cat'],
+    [/\bcoldbrew\b/, 'cold brew'],
+    [/\bcamomm?ill?e\b/, 'chamomile'],
+    [/\bjalapena\b/, 'jalapeno'],
+    [/\bwhisky\b/, 'whiskey'],
+    [/\bchill?i\b/, 'chile'],
+    [/\b(?:italian vermouth|vermouth rosso|rosso vermouth)\b/, 'sweet vermouth'],
+    [/\b(?:bianco vermouth|blanco vermouth|white vermouth)\b/, 'blanc vermouth'],
+    [/\bpampelmousse\b/, 'pamplemousse'],
+    [/\bpamplemousse liqueur\b|^pamplemousse$/, 'grapefruit liqueur'],
+    [/\bcreme de banane\b|\bbanane du bresil\b/, 'banana liqueur'],
+    [/\bcreme de peche\b/, 'peach liqueur'],
+    [/\bcreme de mure\b/, 'blackberry liqueur'],
+    [/\bvanille de madagascar\b|\bmadagascar de vanille\b/, 'vanilla liqueur']
+  ];
+  const oneOfMany = w => /^bitters$|(?:ss|us|is)$/.test(w) ? w
+    : w.replace(/ies$/, 'y').replace(/(sh|ch|x)es$/, '$1').replace(/s$/, '');
+
+  // text, in the one wording. measured = a recipe line poured in ounces, where
+  // "0.75 oz lemon" can only mean the juice.
+  function oneWording(text, measured) {
+    let t = TavernMatch.fold(text).replace(/['\u2019]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
+      .replace(/^(?:freshly |fresh )?(?:grated|squeezed|pressed) (?=\S)/, '')
+      .replace(/^fresh(?:ly)? (?!ginger)(?=\S)/, '')
+      .split(' ').map(oneOfMany).join(' ');
+    SAME_THING.forEach(([re, name]) => { t = t.replace(re, name); });
+    if (measured && /^(?:lemon|lime|orange|grapefruit|pineapple|cranberry)$/.test(t)) t += ' juice';
+    // The liqueur, but not the leaves, the tonic or St. Germain's grapefruit one.
+    if (/\bst germaine?\b|\bsaint germain\b|\belderflower\b/.test(t) &&
+        !/\b(?:leave|leaf|tonic|cordial|syrup|pamplemousse)\b/.test(t)) t = 'st germain elderflower liqueur';
+    return t;
+  }
+
+  const wordings = new Map();              // every ingredient line, worked out once
+  function lineWording(line) {
+    let w = wordings.get(line);
+    if (w === undefined) {
+      w = oneWording(stripQuantity(line), /^\s*[\d.\/ ]+oz\b/i.test(line));
+      wordings.set(line, w);
+    }
+    return w;
+  }
+
+  // What to look for, worked out once per search rather than once per drink.
+  let lookingFor = { q: null };
+  function searchTerms(q) {
+    if (lookingFor.q === q) return lookingFor;
+    const whole = isCompleteWordQuery(q);
+    const same = q.length > 2 ? oneWording(q) : '';
+    const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    lookingFor = { q, whole,
+      // Several words must start on a word: "apple juice" is not in "pineapple juice".
+      typed: /\s/.test(q) ? new RegExp('(?<![\\p{L}\\p{N}])' + esc(q), 'iu') : null,
+      same: same.length > 2 ? new RegExp('(?<![a-z0-9])' + esc(same) + (whole ? '(?![a-z0-9])' : '')) : null };
+    return lookingFor;
+  }
+
   // The ingredient line that caused this drink to match, or null.
   function matchingIngredient(drink, q) {
-    const whole = isCompleteWordQuery(q);
-    return parseIngredients(drink.ingredients)
-      .find(i => whole ? keywordMatches(q, i.toLowerCase()) : i.toLowerCase().includes(q)) || null;
+    const { whole, typed, same } = searchTerms(q);
+    return parseIngredients(drink.ingredients).find(i => {
+      const line = i.toLowerCase();
+      if (whole ? keywordMatches(q, line) : typed ? typed.test(line) : line.includes(q)) return true;
+      return !!same && same.test(lineWording(i));
+    }) || null;
   }
 
   function drinkHasIngredient(drink, q) {
@@ -2167,11 +2247,12 @@ const finder = (() => {
     if (searchMode !== 'ingredient' || q.length < 2) return;
     if (!recipeIngIndex.length) recipeIngIndex = buildRecipeIngredientIndex();
     // Suggest distinct ingredient names containing the query, shortest (most generic) first
-    const seen = new Set();
+    // and only one spelling of each: they all find the same drinks.
+    const seen = new Set(), plainQ = TavernMatch.fold(q);
     recipeIngIndex
-      .filter(s => s.toLowerCase().includes(q))
+      .filter(s => TavernMatch.fold(s).includes(plainQ))
       .sort((a, b) => a.length - b.length)
-      .filter(s => { const k = s.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
+      .filter(s => { const k = oneWording(s); if (seen.has(k)) return false; seen.add(k); return true; })
       .slice(0, 6)
       .forEach(s => {
         const li = document.createElement('li');
@@ -2295,7 +2376,7 @@ const finder = (() => {
   // Bumped with every change to this file, shown at the foot of Help. The
   // site is served with cache-control: max-age=600 and no revalidation, so a
   // phone can run an old copy for a while - this says which one it has.
-  const BUILD = '2026-12-22b';
+  const BUILD = '2026-12-22c';
 
   function openHelp() {
     const b = document.getElementById('finder-build');

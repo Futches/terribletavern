@@ -109,6 +109,16 @@ A cocktail finder for a home bar. Static site, no build step, no framework.
   shows only when that bottle is missing, and `blends` can offer two owned
   bottles mixed. "Averna" got filler because the advice was filed under "amaro
   averna" and the recipe said only "Averna".
+- **Ingredient search treats spellings of one thing as one.** `SAME_THING` in
+  `js/finder.js` puts the query and each recipe line into one wording: St.
+  Germain, St Germaine and elderflower liqueur all find the same drinks. True
+  synonyms only; a brand is not a synonym for its category. Correcting a
+  spelling in the book can also change what a bottle matches ("Blood Orange
+  Liquor" to "Liqueur" became Cointreau), so diff bottles against ingredients
+  afterward. A renamed drink needs a line in `RENAMED`, or saved menus lose it.
+- **Many recipe amounts look machine-made.** About 480 drinks had none in the
+  owner's March 2026 spreadsheet and have them now, including "3-4 Cilantro
+  infused gin leaves" and "0.5 oz Bong". Ask before changing or trusting them.
 - **A real bottle with no checkbox lands under "To make".** Add it to
   `bar-ingredients.json`, unticked. Seven drinks whose bottle nobody could
   identify were deleted at the owner's request (2026-12-20); do not restore them.
